@@ -35,6 +35,7 @@ art-src/                  Source art and layered files (not yet created)
 - [Game Design Bible](docs/GAME_DESIGN_BIBLE.md)
 - [Pine Grove Vertical Slice](docs/VERTICAL_SLICE_PINEGROVE.md)
 - [The Four Seasons Window — Puzzle Spec](docs/PUZZLE_FOUR_SEASONS_WINDOW.md)
+- [Technical Architecture](docs/ARCHITECTURE.md)
 - [Tooling and Environment](docs/TOOLING.md)
 - [Decision Log](docs/DECISIONS.md)
 
