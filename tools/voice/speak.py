@@ -2,6 +2,7 @@
 
 python tools/voice/speak.py tools/voice/office.json
 """
+import difflib
 import json
 import pathlib
 import sys
@@ -9,9 +10,10 @@ import sys
 import numpy as np
 import soundfile as sf
 from kokoro import KPipeline
-from scipy.signal import butter, sosfilt
+from scipy.signal import butter, resample_poly, sosfilt
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
+TAKES = ROOT / "tools/_work/acting"
 OUT = ROOT / "game/TheInvisibleIntruder/Assets/_Project/Resources/Voice"
 RATE = 24000
 VISEMES = {
@@ -47,6 +49,59 @@ def mouth_cues(results):
     return cues
 
 
+def plain(word):
+    return "".join(c for c in word.lower() if c.isalnum())
+
+
+def acted_line(line, pipeline):
+    """Loads the kept take from act.py and spreads the script's phonemes over the measured word times."""
+    audio, rate = sf.read(TAKES / f"{line['id']}.wav", dtype="float32")
+    take = json.loads((TAKES / f"{line['id']}.json").read_text("utf8"))
+    if take["text"] != line["text"]:
+        raise SystemExit(f"{line['id']} was rewritten; run act.py again")
+    audio = resample_poly(audio, RATE, rate) if rate != RATE else audio
+    tokens = [t for t in pipeline.g2p(line["text"])[1] if t.phonemes and plain(t.text)]
+    heard = [w for w in take["words"] if plain(w["w"])]
+    times = [None] * len(tokens)
+    matcher = difflib.SequenceMatcher(None, [plain(t.text) for t in tokens], [plain(w["w"]) for w in heard], autojunk=False)
+    for block in matcher.get_matching_blocks():
+        for i in range(block.size):
+            times[block.a + i] = (heard[block.b + i]["a"], heard[block.b + i]["b"])
+    i = 0
+    while i < len(times):
+        if times[i] is None:
+            j = i
+            while j < len(times) and times[j] is None:
+                j += 1
+            start = times[i - 1][1] if i else 0.0
+            stop = times[j][0] if j < len(times) else len(audio) / RATE
+            if i and stop - start < .06 * (j - i):
+                start = times[i - 1][0] + (times[i - 1][1] - times[i - 1][0]) * .6
+                times[i - 1] = (times[i - 1][0], start)
+            step = max(0.0, stop - start) / (j - i)
+            for k in range(i, j):
+                times[k] = (start + step * (k - i), start + step * (k - i + 1))
+            i = j
+        i += 1
+    cues, end = [], 0.0
+    for token, (start, stop) in zip(tokens, times):
+        shapes = [LOOKUP[s] for s in token.phonemes if s in LOOKUP]
+        if not shapes:
+            continue
+        start = max(start, end)
+        stop = max(stop, start + .02)
+        if start - end > .12 and cues:
+            cues.append({"t": round(end, 3), "v": "sil"})
+        weights = [1.7 if s in VOWELS else 1.0 for s in shapes]
+        clock = start
+        for shape, weight in zip(shapes, weights):
+            cues.append({"t": round(clock, 3), "v": shape})
+            clock += (stop - start) * weight / sum(weights)
+        end = stop
+    cues.append({"t": round(end, 3), "v": "sil"})
+    return audio, cues
+
+
 def main():
     script_path = pathlib.Path(sys.argv[1])
     script = json.loads(script_path.read_text("utf8"))
@@ -54,18 +109,20 @@ def main():
     pipelines, lines = {}, []
     for line in script["lines"]:
         cast = script["voices"][line["speaker"]]
-        code = cast["voice"][0]
+        code = cast.get("voice", "a")[0]
         pipeline = pipelines.setdefault(code, None) or KPipeline(lang_code=code, repo_id="hexgrad/Kokoro-82M")
         pipelines[code] = pipeline
-        results = list(pipeline(line["text"], voice=cast["voice"], speed=cast["speed"]))
-        audio = np.concatenate([r.audio.numpy() for r in results])
+        if "acted" in cast:
+            audio, cues = acted_line(line, pipeline)
+        else:
+            results = list(pipeline(line["text"], voice=cast["voice"], speed=cast["speed"]))
+            audio, cues = np.concatenate([r.audio.numpy() for r in results]), mouth_cues(results)
         if cast.get("telephone"):
             band = butter(4, [380, 3100], "band", fs=RATE, output="sos")
             audio = np.tanh(sosfilt(band, audio) * 5) * .5 + np.random.default_rng(7).normal(0, .004, len(audio))
         audio = audio / max(1e-4, np.abs(audio).max()) * .82
         sf.write(OUT / f"{line['id']}.wav", audio, RATE, subtype="PCM_16")
-        cues = mouth_cues(results)
-        lines.append({**line, "duration": round(len(audio) / RATE, 3), "cues": cues})
+        lines.append({**{k: v for k, v in line.items() if k != "direction"}, "duration": round(len(audio) / RATE, 3), "cues": cues})
     (OUT / f"{script_path.stem}_lines.json").write_text(json.dumps({"lines": lines}, ensure_ascii=False, indent=1), "utf8")
     print(f"VOICE_OK {len(lines)} lines, {sum(l['duration'] for l in lines):.0f}s, {sum(len(l['cues']) for l in lines)} mouth cues")
 

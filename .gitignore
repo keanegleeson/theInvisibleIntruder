@@ -49,6 +49,7 @@ crashlytics-build.properties
 *.local
 tools/_work/
 tools/.venv/
+tools/.venv-acting/
 __pycache__/
 
 # OS files

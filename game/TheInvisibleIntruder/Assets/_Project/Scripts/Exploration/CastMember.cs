@@ -12,6 +12,7 @@ namespace TheInvisibleIntruder.Exploration
         {
             public string mesh;
             public string albedo;
+            public string normal;
             public bool transparent;
         }
 
@@ -50,6 +51,9 @@ namespace TheInvisibleIntruder.Exploration
         private float _nextBlink = 2f;
         private float _blinkStart = -10f;
         private float _emphasis;
+        private float _gesture;
+        private float _fright;
+        private bool _gesturing;
         private float _seed;
 
         public Vector3 FacePosition { get { return _bones["head"].position + Vector3.up * .07f; } }
@@ -78,6 +82,7 @@ namespace TheInvisibleIntruder.Exploration
             _line = line;
             _voice = voice;
             _mood = string.IsNullOrEmpty(line.mood) ? "neutral" : line.mood;
+            _gesturing = _mood != "afraid" && line.duration > 3.4f;
         }
 
         public void Listen()
@@ -106,13 +111,30 @@ namespace TheInvisibleIntruder.Exploration
                     material.mainTexture = Resources.Load<Texture2D>("Cast/" + key + "/" + part.albedo);
                 }
 
+                if (part != null && !string.IsNullOrEmpty(part.normal))
+                {
+                    material.SetTexture("_Relief", Resources.Load<Texture2D>("Cast/" + key + "/" + part.normal));
+                    material.SetFloat("_ReliefStrength", part.transparent ? 1f : .8f);
+                }
+
                 bool brows = renderer.name.StartsWith("eye", StringComparison.Ordinal);
-                material.SetFloat("_Cutoff", part != null && part.transparent ? (brows ? .42f : .45f) : 0f);
+                material.SetFloat("_Cutoff", part != null && part.transparent ? (brows ? .42f : .3f) : 0f);
                 material.SetFloat("_Skin", renderer.name == "body" ? 1f : 0f);
                 material.SetFloat("_Gloss", renderer.name == "low-poly" ? .95f : renderer.name == "body" ? .22f : part != null && part.transparent ? .35f : .04f);
                 if (renderer.name.StartsWith("teeth", StringComparison.Ordinal) || renderer.name.StartsWith("tongue", StringComparison.Ordinal))
                 {
                     material.SetColor("_Tint", new Color(.62f, .55f, .5f));
+                }
+
+                if (renderer.name == "low-poly")
+                {
+                    material.SetColor("_Tint", new Color(.86f, 1f, .92f));
+                }
+
+                if (renderer.name == "barrette")
+                {
+                    material.SetColor("_Tint", new Color(.62f, .60f, .56f));
+                    material.SetFloat("_Gloss", 1f);
                 }
 
                 Material[] slots = new Material[renderer.sharedMaterials.Length];
@@ -151,22 +173,98 @@ namespace TheInvisibleIntruder.Exploration
 
         private void Settle()
         {
-            Vector3 forward = transform.forward;
+            _bones["spine_01"].rotation = Quaternion.AngleAxis(-7f, Vector3.up) * Quaternion.AngleAxis(2.5f, transform.forward) * _bones["spine_01"].rotation;
+            _bones["neck_01"].rotation = Quaternion.AngleAxis(5f, Vector3.up) * Quaternion.AngleAxis(-3f, transform.forward) * _bones["neck_01"].rotation;
             foreach (string side in new[] { "l", "r" })
             {
-                Vector3 outward = _bones["upperarm_" + side].position - _bones["spine_03"].position;
-                outward = Vector3.Project(outward, transform.right).normalized;
-                Aim("upperarm_" + side, "lowerarm_" + side, Vector3.down + outward * .24f + forward * .16f);
-                Aim("lowerarm_" + side, "hand_" + side, forward * .8f - outward * .66f + Vector3.down * .3f);
-                Aim("hand_" + side, "middle_01_" + side, forward * .7f - outward * .8f + Vector3.down * .25f);
+                foreach (string finger in new[] { "index", "middle", "ring", "pinky" })
+                {
+                    Curl(finger, side, side == "l" ? 7f : 17f);
+                }
             }
 
             foreach (Transform bone in _bones.Values)
             {
                 _rest[bone] = bone.localRotation;
             }
+
+            PoseArms();
         }
 
+        private Vector3 Outward(string side)
+        {
+            return Vector3.Project(_bones["upperarm_" + side].position - _bones["spine_03"].position, transform.right).normalized;
+        }
+
+        /// <summary>One hand rests on the counter. The other sits on the hip, gestures in speech, or goes to the chest in fright.</summary>
+        private void PoseArms()
+        {
+            Vector3 forward = transform.forward;
+            Vector3 feet = transform.position;
+            Vector3 left = Outward("l");
+            Reach("l", feet + forward * .37f + left * .25f + Vector3.up * 1.092f, left * .8f - forward * .5f + Vector3.down * .3f, forward - left * .45f + Vector3.down * .06f, Vector3.down);
+
+            Vector3 right = Outward("r");
+            Vector3 hip = feet + right * .185f + Vector3.up * 1.045f + forward * .015f;
+            Vector3 open = feet + forward * (.27f + Drift(_seed + 61f, .8f) * .035f) + right * (.21f + Drift(_seed + 67f, .7f) * .05f) + Vector3.up * (1.17f + Drift(_seed + 71f, 1.1f) * .045f);
+            Vector3 chest = _bones["spine_03"].position + forward * .17f + right * .04f + Vector3.up * .15f;
+            float gesture = Mathf.SmoothStep(0f, 1f, _gesture);
+            float fright = Mathf.SmoothStep(0f, 1f, _fright);
+            Vector3 hand = Vector3.Lerp(Vector3.Lerp(hip, open, gesture), chest, fright) + forward * .07f * Mathf.Sin(fright * Mathf.PI);
+            Vector3 fingers = Vector3.Slerp(Vector3.Slerp(forward * .6f - right * .35f + Vector3.down * .5f, forward + right * .25f + Vector3.up * .15f, gesture), -right + Vector3.up * .35f + forward * .1f, fright);
+            Vector3 palm = Vector3.Slerp(Vector3.Slerp(-right - forward * .1f, -right * .8f + Vector3.up * .55f, gesture), -forward, fright);
+            Reach("r", hand, right * Mathf.Lerp(1f, .45f, Mathf.Max(gesture, fright)) - forward * Mathf.Lerp(.55f, .3f, Mathf.Max(gesture, fright)) + Vector3.down * .9f * Mathf.Max(gesture, fright), fingers, palm);
+        }
+
+        /// <summary>Two-bone reach: places the wrist, bends the elbow toward a hint and turns the palm.</summary>
+        private void Reach(string side, Vector3 wrist, Vector3 elbowHint, Vector3 fingers, Vector3 palm)
+        {
+            Transform upper = _bones["upperarm_" + side];
+            Transform lower = _bones["lowerarm_" + side];
+            Transform hand = _bones["hand_" + side];
+            upper.localRotation = _rest[upper];
+            lower.localRotation = _rest[lower];
+            hand.localRotation = _rest[hand];
+            float a = Vector3.Distance(upper.position, lower.position);
+            float b = Vector3.Distance(lower.position, hand.position);
+            Vector3 line = wrist - upper.position;
+            float reach = Mathf.Min(line.magnitude, (a + b) * .985f);
+            line.Normalize();
+            float along = (a * a - b * b + reach * reach) / (2f * reach);
+            Vector3 bend = Vector3.ProjectOnPlane(elbowHint, line).normalized;
+            Vector3 elbow = upper.position + line * along + bend * Mathf.Sqrt(Mathf.Max(0f, a * a - along * along));
+            Aim("upperarm_" + side, "lowerarm_" + side, elbow - upper.position);
+            Aim("lowerarm_" + side, "hand_" + side, upper.position + line * reach - lower.position);
+
+            Vector3 currentFingers = _bones["middle_01_" + side].position - hand.position;
+            Quaternion turn = Quaternion.LookRotation(fingers, palm) * Quaternion.Inverse(Quaternion.LookRotation(currentFingers, Palm(side)));
+            float angle;
+            Vector3 axis;
+            Vector3 forearm = (hand.position - lower.position).normalized;
+            Quaternion twist = new Quaternion(forearm.x * Vector3.Dot(new Vector3(turn.x, turn.y, turn.z), forearm), forearm.y * Vector3.Dot(new Vector3(turn.x, turn.y, turn.z), forearm), forearm.z * Vector3.Dot(new Vector3(turn.x, turn.y, turn.z), forearm), turn.w).normalized;
+            twist.ToAngleAxis(out angle, out axis);
+            Quaternion wanted = turn * hand.rotation;
+            lower.rotation = Quaternion.AngleAxis(Mathf.DeltaAngle(0f, angle) * .5f, axis) * lower.rotation;
+            hand.rotation = wanted;
+        }
+
+        private Vector3 Palm(string side)
+        {
+            Vector3 wrist = _bones["hand_" + side].position;
+            Vector3 normal = Vector3.Cross(_bones["middle_01_" + side].position - wrist, _bones["pinky_01_" + side].position - _bones["index_01_" + side].position);
+            return Vector3.Dot(normal, _bones["thumb_03_" + side].position - wrist) < 0f ? -normal : normal;
+        }
+
+        private void Curl(string finger, string side, float degrees)
+        {
+            Vector3 along = _bones["middle_01_" + side].position - _bones["hand_" + side].position;
+            Vector3 axis = Vector3.Cross(along, Palm(side));
+            for (int joint = 1; joint <= 3; joint++)
+            {
+                Transform bone = _bones[finger + "_0" + joint + "_" + side];
+                bone.rotation = Quaternion.AngleAxis(degrees, axis) * bone.rotation;
+            }
+        }
         private void Aim(string bone, string child, Vector3 direction)
         {
             Transform joint = _bones[bone];
@@ -260,6 +358,9 @@ namespace TheInvisibleIntruder.Exploration
             float breath = Mathf.Sin(Time.time * 1.45f + _seed);
             Turn("spine_02", Drift(_seed, .12f) * .8f, Drift(_seed + 5f, .10f) * 1.6f, Drift(_seed + 9f, .09f) * 1.1f);
             Turn("spine_03", -breath * .7f, 0f, 0f);
+            _gesture = Mathf.MoveTowards(_gesture, talking && _gesturing && _voice.time < _line.duration - .9f ? 1f : 0f, Time.deltaTime * 1.5f);
+            _fright = Mathf.MoveTowards(_fright, _mood == "afraid" ? 1f : 0f, Time.deltaTime * 1.3f);
+            PoseArms();
             Turn("neck_01", breath * .3f, Drift(_seed + 13f, .2f) * 2f, 0f);
             Turn("head", Drift(_seed + 21f, .7f) * (1f + _emphasis * 3.2f), Drift(_seed + 27f, .33f) * (2f + _emphasis * 3f), Drift(_seed + 33f, .4f) * (1.2f + _emphasis * 2.2f));
         }

@@ -32,15 +32,16 @@ namespace TheInvisibleIntruder.Exploration
             _canvas = canvas;
             _serif = Font.CreateDynamicFontFromOSFont(new[] { "Georgia", "Times New Roman" }, 32);
             _view = Layer("View");
-            _bar = Layer("Bar");
-            _modal = Layer("Modal");
+            _view.offsetMin = new Vector2(0, BarHeight);
+            _bar = Frame("Bar");
+            _modal = Frame("Modal");
             RectTransform fadeLayer = Layer("Fade");
             RectTransform cursorLayer = Layer("Cursor");
 
             Color brass = new Color(.66f, .47f, .22f);
-            Ui.Box(_bar, "Wood", 0, ViewHeight, 1920, BarHeight, new Color(.045f, .075f, .078f), false, true);
-            Ui.Box(_bar, "BrassEdge", 0, ViewHeight, 1920, 3, brass, false);
-            Ui.Box(_bar, "BrassLine", 0, ViewHeight + 8, 1920, 1, new Color(.66f, .47f, .22f, .45f), false);
+            Ui.Box(_bar, "Wood", -1920, ViewHeight, 5760, BarHeight + 4, new Color(.045f, .075f, .078f), false, true);
+            Ui.Box(_bar, "BrassEdge", -1920, ViewHeight, 5760, 3, brass, false);
+            Ui.Box(_bar, "BrassLine", -1920, ViewHeight + 8, 5760, 1, new Color(.66f, .47f, .22f, .45f), false);
             Ui.Box(_bar, "Slate", 210, ViewHeight + 20, 1500, BarHeight - 38, new Color(.012f, .02f, .022f), true);
             BarButton("Journal", 28, openJournal, brass);
             BarButton("Quit", 1738, quit, brass);
@@ -49,8 +50,10 @@ namespace TheInvisibleIntruder.Exploration
             _words.SetParent(_bar, false);
             Ui.Stretch(_words);
 
-            _fade = Ui.Box(fadeLayer, "Black", 0, 0, 1920, 1080, Color.black, false).GetComponent<Image>();
-            _caption = Style(Ui.CenteredLabel(fadeLayer, "Caption", "", 0, 440, 1920, 120, 44, Ui.Cream));
+            _fade = Ui.FullOverlay(fadeLayer, "Black", Color.black).GetComponent<Image>();
+            _fade.raycastTarget = false;
+            _caption = Style(Ui.CenteredLabel(fadeLayer, "Caption", "", 0, 0, 0, 0, 44, Ui.Cream));
+            Ui.Stretch(_caption.rectTransform);
 
             foreach (PointerKind kind in Enum.GetValues(typeof(PointerKind)))
             {
@@ -112,27 +115,31 @@ namespace TheInvisibleIntruder.Exploration
             CloseUpOpen = true;
             Ui.DestroyChildren(_view);
             Texture texture = Resources.Load<Texture2D>("Rooms/close_" + name);
-            RawImage picture = Ui.Picture(_view, "CloseUp", texture, 0, 0, 1920, ViewHeight);
-            float visible = ViewHeight / Ui.DesignHeight;
-            picture.uvRect = new Rect(0, (1 - visible) / 2, 1, visible);
+            RawImage picture = Ui.Background(_view, "CloseUp", texture);
+            float shape = _view.rect.width / _view.rect.height / ((float)texture.width / texture.height);
+            float across = Mathf.Min(1f, shape);
+            float down = Mathf.Min(1f, 1f / shape);
+            picture.uvRect = new Rect((1 - across) / 2, (1 - down) / 2, across, down);
         }
 
         public void OpenJournal(List<string> notes, string objective)
         {
             JournalOpen = true;
             Ui.DestroyChildren(_modal);
-            Ui.FullOverlay(_modal, "Dim", new Color(0, 0, 0, .55f));
-            Ui.Box(_modal, "Cover", 400, 70, 1120, 780, new Color(.20f, .065f, .05f), true);
-            RectTransform page = Ui.Box(_modal, "Page", 424, 88, 1072, 744, new Color(.93f, .88f, .76f), true);
+            Ui.Box(_modal, "Dim", -1920, -1080, 5760, 2160, new Color(0, 0, 0, .55f), false, true);
+            Ui.Box(_modal, "Cover", 210, 70, 1500, 780, new Color(.20f, .065f, .05f), true);
+            RectTransform page = Ui.Box(_modal, "Page", 234, 88, 1452, 744, new Color(.93f, .88f, .76f), true);
+            Ui.Box(page, "Fold", 724, 0, 3, 744, new Color(.35f, .25f, .15f, .35f), false);
             Color ink = new Color(.10f, .13f, .25f);
             Style(Ui.Label(page, "Title", "Pine Grove Camp", 60, 34, 900, 50, 38, ink, TextAnchor.MiddleLeft, FontStyle.Italic));
-            Style(Ui.Label(page, "Objective", objective, 60, 92, 950, 60, 23, new Color(.52f, .16f, .10f)));
-            float y = 166;
-            foreach (string note in notes)
+            Style(Ui.Label(page, "Objective", objective, 60, 92, 620, 60, 23, new Color(.52f, .16f, .10f)));
+            for (int i = 0; i < notes.Count; i++)
             {
-                Ui.Box(page, "Rule", 60, y - 8, 950, 1, new Color(.3f, .4f, .5f, .3f), false);
-                Style(Ui.Label(page, "Note", note, 60, y, 950, 68, 24, ink));
-                y += 76;
+                bool left = i < 6;
+                float x = left ? 60 : 780;
+                float y = left ? 166 + i * 92 : 52 + (i - 6) * 92;
+                Ui.Box(page, "Rule", x, y - 8, 620, 1, new Color(.3f, .4f, .5f, .3f), false);
+                Style(Ui.Label(page, "Note", notes[i], x, y, 620, 80, 22, ink));
             }
         }
 
@@ -148,6 +155,16 @@ namespace TheInvisibleIntruder.Exploration
             Button button = Ui.Button(_bar, label, x, ViewHeight + 56, 154, 66, () => action(), new Color(.075f, .13f, .135f), new Color(.90f, .78f, .56f), 25);
             Style(button.GetComponentInChildren<Text>());
             Ui.Box(_bar, label + "Line", x + 22, ViewHeight + 126, 110, 2, brass, false);
+        }
+
+        /// <summary>A 1920x1080 area that stays at the bottom centre, whatever shape the window is.</summary>
+        private RectTransform Frame(string name)
+        {
+            RectTransform rect = Layer(name);
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(.5f, 0f);
+            rect.anchoredPosition = Vector2.zero;
+            rect.sizeDelta = new Vector2(Ui.DesignWidth, Ui.DesignHeight);
+            return rect;
         }
 
         private RectTransform Layer(string name)

@@ -7,6 +7,18 @@
       "transparent": false
     },
     {
+      "mesh": "barrette",
+      "albedo": "",
+      "normal": "",
+      "transparent": false
+    },
+    {
+      "mesh": "elvs_adrienne_hair",
+      "albedo": "elvs_adrienne_hair_albedo",
+      "normal": "elvs_adrienne_hair_normal",
+      "transparent": true
+    },
+    {
       "mesh": "eyebrow009",
       "albedo": "eyebrow009_albedo",
       "normal": "",
@@ -25,32 +37,26 @@
       "transparent": false
     },
     {
+      "mesh": "punkduck_female_short_jeans",
+      "albedo": "punkduck_female_short_jeans_albedo",
+      "normal": "punkduck_female_short_jeans_normal",
+      "transparent": true
+    },
+    {
+      "mesh": "punkduck_sleeveless_shirt",
+      "albedo": "punkduck_sleeveless_shirt_albedo",
+      "normal": "punkduck_sleeveless_shirt_normal",
+      "transparent": false
+    },
+    {
       "mesh": "teeth_base",
       "albedo": "teeth_base_albedo",
       "normal": "",
       "transparent": false
     },
     {
-      "mesh": "toigo_curled_under_bob_with_bangs",
-      "albedo": "toigo_curled_under_bob_with_bangs_albedo",
-      "normal": "toigo_curled_under_bob_with_bangs_normal",
-      "transparent": true
-    },
-    {
-      "mesh": "toigo_fisherman_sweater",
-      "albedo": "toigo_fisherman_sweater_albedo",
-      "normal": "",
-      "transparent": false
-    },
-    {
       "mesh": "toigo_flats",
       "albedo": "toigo_flats_albedo",
-      "normal": "",
-      "transparent": false
-    },
-    {
-      "mesh": "toigo_wool_pants",
-      "albedo": "toigo_wool_pants_albedo",
       "normal": "",
       "transparent": false
     },

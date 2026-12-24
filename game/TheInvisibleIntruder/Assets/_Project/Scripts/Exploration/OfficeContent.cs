@@ -36,13 +36,14 @@ namespace TheInvisibleIntruder.Exploration
     /// <summary>Everything the player can touch and ask in the camp office. Positions match tools/blender/room_office.py.</summary>
     public static class OfficeContent
     {
-        public static readonly Vector3 LenaFeet = Room(.36f, 2.36f, 0f);
+        public static readonly Vector3 LenaFeet = Room(.36f, 2.24f, 0f);
 
         public static readonly Dictionary<string, Vector3> Viewpoints = new Dictionary<string, Vector3>
         {
             { "door", Room(.2f, -2f, 1.55f) },
             { "counter", Room(0f, .35f, 1.55f) },
-            { "stove", Room(2f, -.9f, 1.5f) }
+            { "stove", Room(2f, -.9f, 1.5f) },
+            { "shelf", Room(1.62f, -2.1f, 1.5f) }
         };
 
         /// <summary>Painted furniture that must hide a character standing behind it.</summary>
@@ -59,6 +60,17 @@ namespace TheInvisibleIntruder.Exploration
             new Hotspot { Id = "shell", From = "counter", Area = Area(-2.65f, 1.05f, .6f, -2.25f, 1.38f, .78f), Pointer = PointerKind.Look, Line = "look_shell" },
             new Hotspot { Id = "window", From = "counter", Area = Area(-3.7f, -1.9f, .95f, -3.5f, 2.2f, 2.25f), Pointer = PointerKind.Look, Line = "look_window" },
             new Hotspot { Id = "stove_look", From = "stove", Area = Area(2.5f, 0f, 0f, 3.2f, .7f, 1.4f), Pointer = PointerKind.Look, Line = "look_stove" },
+            new Hotspot { Id = "book_lodge", From = "shelf", Area = Area(2.93f, -2.10f, 1.21f, 3.15f, -2.02f, 1.52f), Pointer = PointerKind.Look, CloseUp = "book_lodge", Line = "look_book_lodge", Sound = "sfx_paper" },
+            new Hotspot { Id = "book_shells", From = "shelf", Area = Area(2.93f, -1.84f, 1.21f, 3.15f, -1.53f, 1.36f), Pointer = PointerKind.Look, CloseUp = "book_shells", Line = "look_book_shells", Sound = "sfx_paper" },
+            new Hotspot { Id = "book_boats", From = "shelf", Area = Area(2.87f, -1.76f, .91f, 3.15f, -1.70f, 1.15f), Pointer = PointerKind.Look, CloseUp = "book_boats", Line = "look_book_boats", Sound = "sfx_paper" },
+            new Hotspot { Id = "book_ghosts", From = "shelf", Area = Area(2.93f, -2.47f, 1.21f, 3.15f, -2.41f, 1.48f), Pointer = PointerKind.Look, CloseUp = "book_ghosts", Line = "look_book_ghosts", Sound = "sfx_paper" },
+            new Hotspot { Id = "encyclopedia", From = "shelf", Area = Area(2.93f, -2.5f, .91f, 3.2f, -1.98f, 1.15f), Pointer = PointerKind.Look, Line = "look_shelf" },
+            new Hotspot { Id = "to_shelf", From = "counter", Area = Area(2.85f, -2.76f, 0f, 3.5f, -1.44f, 1.97f), Pointer = PointerKind.Walk, WalkTo = "shelf" },
+            new Hotspot { Id = "to_shelf", From = "door", Area = Area(2.85f, -2.76f, 0f, 3.5f, -1.44f, 1.97f), Pointer = PointerKind.Walk, WalkTo = "shelf" },
+            new Hotspot { Id = "to_shelf", From = "stove", Area = Area(2.85f, -2.76f, 0f, 3.5f, -1.44f, 1.97f), Pointer = PointerKind.Walk, WalkTo = "shelf" },
+            new Hotspot { Id = "to_stove", From = "shelf", Area = Area(2f, -.7f, 0f, 3.6f, 1.1f, 2.4f), Pointer = PointerKind.Walk, WalkTo = "stove" },
+            new Hotspot { Id = "to_counter", From = "shelf", Area = Area(-1.8f, .6f, 0f, 1.5f, 3.1f, 2.2f), Pointer = PointerKind.Walk, WalkTo = "counter" },
+            new Hotspot { Id = "to_door", From = "shelf", Area = Area(-3.6f, -3.1f, 0f, .4f, .4f, 2.4f), Pointer = PointerKind.Walk, WalkTo = "door" },
             new Hotspot { Id = "to_stove", From = "counter", Area = Area(2f, -2.6f, 0f, 3.6f, 1.1f, 2.4f), Pointer = PointerKind.Walk, WalkTo = "stove" },
             new Hotspot { Id = "to_stove", From = "door", Area = Area(2f, -2.2f, 0f, 3.6f, 1.1f, 2.4f), Pointer = PointerKind.Walk, WalkTo = "stove" },
             new Hotspot { Id = "to_counter", From = "door", Area = Area(-1.8f, .3f, 0f, 1.5f, 3.1f, 2.2f), Pointer = PointerKind.Walk, WalkTo = "counter" },
@@ -77,7 +89,7 @@ namespace TheInvisibleIntruder.Exploration
 
         public static readonly Question[] Questions =
         {
-            new Question { Id = "seven", Text = "Cabin Seven is closed for repairs. So who has the key?", Lines = new[] { "nancy_ask_seven", "lena_seven_1", "lena_seven_2", "nancy_seven_1" }, Requires = new[] { "keys", "register" } },
+            new Question { Id = "seven", Text = "Cabin Seven is closed for repairs. So where's the key?", Lines = new[] { "nancy_ask_seven", "lena_seven_1", "lena_seven_2", "nancy_seven_1" }, Requires = new[] { "keys", "register" } },
             new Question { Id = "canoe", Text = "What have you seen on the lake?", Lines = new[] { "nancy_ask_canoe", "lena_canoe_1", "lena_canoe_2" } },
             new Question { Id = "offer", Text = "Who wants to buy the camp?", Lines = new[] { "nancy_ask_offer", "lena_offer_1", "lena_offer_2" } },
             new Question { Id = "guests", Text = "Who's staying here now?", Lines = new[] { "nancy_ask_guests", "lena_guests_1", "lena_guests_2" } }
@@ -91,6 +103,10 @@ namespace TheInvisibleIntruder.Exploration
             { "offer", "Offers to buy the camp shrink after every incident. The last came the very next morning." },
             { "guests", "Guests: Miss Pruitt, who paints, and Mr. Prizer in Cabin 12, who collects shells." },
             { "seven", "Somebody took the Cabin 7 key today while Lena was in the room. She never saw them." },
+            { "book_lodge", "The old lake lodges were built with staff corridors hidden inside the walls." },
+            { "book_shells", "Mr. Prizer gave the camp a shell book. He prints in small, neat block capitals." },
+            { "book_boats", "A thin towline sinks out of sight. Somebody marked that page in the camp's boat handbook." },
+            { "book_ghosts", "The White Lady story is decades old. Anyone at the camp could have read it." },
             { "pantry", "The door behind the counter is locked. Cold air comes from under it." }
         };
 

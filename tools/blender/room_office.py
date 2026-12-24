@@ -5,6 +5,7 @@ North (+Y) is the counter, west (-X) the lake windows, east (+X) the stove corne
 """
 import math
 import os
+import random
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -12,7 +13,7 @@ import bpy
 import kit
 from kit import box, cylinder, light, place, plain, text, wall, window
 
-VIEWPOINTS = {"door": (0.2, -2.0, 1.55), "counter": (0.0, 0.35, 1.55), "stove": (2.0, -0.9, 1.5)}
+VIEWPOINTS = {"door": (0.2, -2.0, 1.55), "counter": (0.0, 0.35, 1.55), "stove": (2.0, -0.9, 1.5), "shelf": (1.62, -2.1, 1.5)}
 W, D, H = 3.6, 3.1, 2.9
 
 
@@ -133,6 +134,200 @@ def register():
             obj.location = (x + .004, y - .01, 1.0766)
 
 
+def lathe(name, centre, profile, material, segments=48):
+    """Turns (radius, height) pairs around a vertical axis."""
+    verts, faces = [], []
+    for radius, z in profile:
+        for i in range(segments):
+            a = math.tau * i / segments
+            verts.append((centre[0] + radius * math.cos(a), centre[1] + radius * math.sin(a), z))
+    for ring in range(len(profile) - 1):
+        for i in range(segments):
+            j = (i + 1) % segments
+            faces.append((ring * segments + i, ring * segments + j, (ring + 1) * segments + j, (ring + 1) * segments + i))
+    faces += [tuple(range(segments))[::-1], tuple(range((len(profile) - 1) * segments, len(profile) * segments))]
+    mesh = bpy.data.meshes.new(name)
+    mesh.from_pydata(verts, [], faces)
+    mesh.materials.append(material)
+    for polygon in mesh.polygons:
+        polygon.use_smooth = len(polygon.vertices) == 4
+    obj = bpy.data.objects.new(name, mesh)
+    bpy.context.collection.objects.link(obj)
+    edge = obj.modifiers.new("Edges", "EDGE_SPLIT")
+    edge.split_angle = math.radians(38)
+    return obj
+
+
+def stove(x, y, iron):
+    """A cast-iron potbelly stove, its door and glowing mica panes facing the room."""
+    nickel = plain("Nickel", (.55, .50, .44), .25, 1)
+    glow = plain("Mica", (1, .30, .06), .4, emission=9)
+    for a in (45, 135, 225, 315):
+        lx, ly = x + .19 * math.cos(math.radians(a)), y + .19 * math.sin(math.radians(a))
+        lathe(f"StoveLeg{a}", (lx, ly), [(.034, .035), (.026, .06), (.018, .12), (.030, .19)], iron, 16)
+    lathe("StoveBody", (x, y), [(.24, .17), (.27, .19), (.27, .225), (.225, .24), (.205, .33), (.205, .36), (.235, .375), (.24, .39), (.262, .47), (.275, .56), (.268, .65),
+                                (.235, .74), (.20, .80), (.195, .84), (.225, .855), (.225, .88), (.17, .90), (.168, .97), (.215, .985), (.245, 1.0), (.245, 1.022), (.10, 1.03)], iron)
+    lathe("StoveBand", (x, y), [(.274, .545), (.283, .55), (.283, .575), (.274, .58)], nickel)
+    lathe("StovePipe", (x, y), [(.092, 1.028), (.092, 1.06), (.076, 1.065), (.076, H)], iron)
+    front = x - .285
+    box("StoveDoor", (front, y - .10, .43), (front + .06, y + .10, .67), iron, 1, bevel=.012)
+    for i in range(4):
+        z = .465 + i * .048
+        box(f"StovePane{i}", (front - .004, y - .070, z), (front + .01, y + .070, z + .026), glow, 1, bevel=.004)
+    box("StoveAsh", (x - .235, y - .075, .255), (x - .19, y + .075, .325), iron, 1, bevel=.008)
+    cylinder("StoveKnob", (front - .02, y - .082, .55), .012, .05, nickel, "x", 16)
+    cylinder("StoveAshKnob", (x - .25, y, .29), .012, .05, nickel, "x", 16)
+    kettle = plain("Enamel", (.09, .16, .30), .22)
+    kx, ky = x - .155, y - .04
+    lathe("Kettle", (kx, ky), [(.074, 1.03), (.082, 1.042), (.080, 1.085), (.056, 1.118), (.027, 1.126), (.026, 1.133), (.009, 1.137), (.012, 1.148), (.003, 1.156)], kettle)
+    spout = cylinder("KettleSpout", (kx, ky - .092, 1.092), .010, .085, kettle, segments=16)
+    spout.rotation_euler = (math.radians(42), 0, 0)
+    bpy.ops.mesh.primitive_torus_add(major_radius=.058, minor_radius=.0045, location=(kx, ky, 1.128), rotation=(0, math.pi / 2, 0))
+    bpy.context.active_object.data.materials.append(nickel)
+
+
+FRONT = 2.965
+
+
+def book(name, y, z, thick, tall, deep, colour, title=None, front=FRONT, lean=0.0, flat=False, band=True):
+    """One cloth-bound book: rounded spine toward the room, page block, gilt bands and an optional title."""
+    cloth = plain(f"Cloth{colour}", colour, .62)
+    paper = plain("PageEdges", (.70, .60, .42), .9)
+    gilt = plain("Gilt", (.75, .52, .20), .35, .9)
+    parts, half, steps = [], thick / 2, 10
+    curve = [(front + .010 * (1 - math.sin(math.pi * i / steps)), -half + thick * i / steps) for i in range(steps + 1)]
+    ring = curve + [(front + deep, half), (front + deep, -half)]
+    mesh = bpy.data.meshes.new(name)
+    n = len(ring)
+    mesh.from_pydata([(px, py, h) for h in (0, tall) for px, py in ring], [],
+                     [tuple(range(n))[::-1], tuple(range(n, 2 * n))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)])
+    mesh.materials.append(cloth)
+    for polygon in mesh.polygons:
+        polygon.use_smooth = polygon.index in range(2, 2 + steps)
+    cover = bpy.data.objects.new(name, mesh)
+    bpy.context.collection.objects.link(cover)
+    parts.append(cover)
+    inset = min(.0035, thick * .16)
+    parts.append(box(f"{name}Pages", (front + .014, -half + inset, .002), (front + deep - .002, half - inset, tall + .0008), paper, 1, bevel=0))
+    if band:
+        for h in (.10, .16, .84, .90):
+            strip = bpy.data.meshes.new(f"{name}Band")
+            pts = [(px - .0006, py) for px, py in curve]
+            m = len(pts)
+            strip.from_pydata([(px, py, tall * h + d) for d in (0, .0022) for px, py in pts], [], [(i, i + 1, m + i + 1, m + i) for i in range(m - 1)])
+            strip.materials.append(gilt)
+            obj = bpy.data.objects.new(strip.name, strip)
+            bpy.context.collection.objects.link(obj)
+            parts.append(obj)
+    if title:
+        size = min(thick * .56, tall * .66 / (len(title) * .62))
+        words = text(title, (front - .0012, 0, tall / 2), size, gilt, "west", .0004)
+        words.rotation_mode = "XYZ"
+        words.rotation_euler = (math.pi / 2, math.pi / 2, -math.pi / 2)
+        parts.append(words)
+    pivot = bpy.data.objects.new(f"{name}Pivot", None)
+    bpy.context.collection.objects.link(pivot)
+    for part in parts:
+        part.parent = pivot
+    if flat:
+        pivot.location, pivot.rotation_euler = (0, y - tall / 2, z + half), (-math.pi / 2, 0, 0)
+    else:
+        pivot.location, pivot.rotation_euler = (0, y, z), (lean, 0, 0)
+    return pivot
+
+
+SHELVES = {.10: .23, .37: .23, .64: .23, .91: .26, 1.21: .33, 1.58: .34}
+CLOTHS = [(.23, .045, .035), (.04, .10, .085), (.27, .17, .06), (.055, .065, .13), (.33, .27, .18), (.12, .06, .035), (.09, .11, .05), (.02, .02, .022), (.20, .10, .11)]
+
+
+def bookshelf():
+    """Books sit on the shelf's own boards, whose heights were measured from the model."""
+    place("wooden_bookshelf_worn", (W - .4, -2.1, 0), -90, .95)
+    place("book_encyclopedia_set_01", (W - .42, -2.02, .912), -90, .9)
+    pick = random.Random(46)
+
+    def row(shelf, start, stop, loose=.12):
+        y, index, leaning = start, 0, 0
+        while True:
+            thick = pick.choice((.018, .022, .027, .032, .038, .044))
+            if y + thick > stop:
+                return
+            tall = min(SHELVES[shelf] - .025, pick.uniform(.155, .245))
+            book(f"Book{shelf}{index}{start}", y + thick / 2, shelf + .001, thick, tall, min(.19, tall * .72), pick.choice(CLOTHS), front=FRONT + pick.uniform(0, .02), band=pick.random() < .6)
+            y += thick + .0012 + (.004 if pick.random() < loose else 0)
+            index += 1
+
+    def pile(shelf, y, count):
+        z = shelf + .001
+        for i in range(count):
+            thick, tall = pick.choice((.022, .028, .034)), pick.uniform(.19, .235)
+            book(f"Pile{shelf}{y}{i}", y + pick.uniform(-.008, .008), z, thick, tall, .15, pick.choice(CLOTHS), front=FRONT + pick.uniform(0, .015), flat=True)
+            z += thick + .001
+        return z
+
+    row(.10, -2.70, -2.05)
+    pile(.10, -1.86, 5)
+    row(.10, -1.70, -1.52)
+    row(.37, -2.70, -2.31)
+    row(.37, -2.02, -1.51)
+    pile(.37, -2.17, 3)
+    row(.64, -2.70, -1.96)
+    top = pile(.64, -1.78, 3)
+    place("brass_vase_01", (FRONT + .09, -1.58, .642), 0, .30)
+    row(.91, -2.70, -2.52)
+    row(.91, -1.96, -1.77)
+    row(.91, -1.68, -1.51)
+    row(1.21, -2.70, -2.475)
+    row(1.21, -2.405, -2.105)
+    row(1.21, -2.015, -1.86)
+    row(1.58, -2.70, -2.28)
+    pile(1.58, -2.12, 4)
+    row(1.58, -1.93, -1.51)
+    book("Lodges", -2.06, 1.211, .056, .285, .20, (.035, .13, .075), "LODGES OF THE LAKE COUNTRY", front=FRONT - .012)
+    book("Ghosts", -2.44, 1.211, .044, .25, .18, (.012, .012, .015), "GHOSTS OF THE LAKE", front=FRONT - .010)
+    book("Boats", -1.73, .911, .046, .215, .16, (.42, .045, .03), "SMALL BOATS", front=FRONT - .055)
+    pile_top = pile(1.21, -1.685, 1)
+    book("Shells", -1.685, pile_top, .050, .27, .19, (.05, .12, .27), "SEASHELLS OF THE WORLD", front=FRONT - .015, flat=True)
+    place("lambis_shell", (FRONT + .08, -1.685, pile_top + .051), 80, .9)
+
+
+def open_book(name, centre):
+    """Lays an open book on the counter, in place of the register, for its close-up."""
+    cx, cy, cz = centre
+    parts = []
+    width, height, steps = .205, .281, 24
+    for side, sign in (("left", -1), ("right", 1)):
+        verts, uvs = [], []
+        for i in range(steps + 1):
+            t = i / steps
+            lift = .004 + .020 * math.sin(math.pi * min(1, t * 1.15) ** .55) * (1 - t * .55)
+            for v in (0, 1):
+                verts.append((cx + sign * (.002 + width * t), cy - height / 2 + height * v, cz + lift))
+                uvs.append((t if sign > 0 else 1 - t, v))
+        faces = [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) if sign > 0 else (2 * i + 1, 2 * i + 3, 2 * i + 2, 2 * i) for i in range(steps)]
+        mesh = bpy.data.meshes.new(f"{name}{side}")
+        mesh.from_pydata(verts, [], faces)
+        layer = mesh.uv_layers.new(name="UVMap")
+        for loop in mesh.loops:
+            layer.data[loop.index].uv = uvs[loop.vertex_index]
+        for polygon in mesh.polygons:
+            polygon.use_smooth = True
+        paper = plain(f"Print{name}{side}", (1, 1, 1), .85)
+        image = paper.node_tree.nodes.new("ShaderNodeTexImage")
+        image.image = bpy.data.images.load(os.path.join(kit.WORK, "pages", f"{name}_{side}.png"))
+        shader = next(n for n in paper.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+        paper.node_tree.links.new(image.outputs[0], shader.inputs["Base Color"])
+        mesh.materials.append(paper)
+        obj = bpy.data.objects.new(mesh.name, mesh)
+        bpy.context.collection.objects.link(obj)
+        parts.append(obj)
+        block = plain("PageEdges", (.70, .60, .42), .9)
+        parts.append(box(f"{name}{side}Block", (min(cx, cx + sign * (width - .002)), cy - height / 2 + .001, cz - .010), (max(cx, cx + sign * (width - .002)), cy + height / 2 - .001, cz + .0035), block, 1, bevel=0))
+    colour = {"lodge": (.035, .13, .075), "shells": (.05, .12, .27), "boats": (.42, .045, .03), "ghosts": (.012, .012, .015)}[name]
+    parts.append(box(f"{name}Cover", (cx - width - .008, cy - height / 2 - .007, cz - .015), (cx + width + .008, cy + height / 2 + .007, cz - .010), plain(f"Cloth{colour}", colour, .62), 1, bevel=.002))
+    return parts
+
+
 def dressing():
     place("vintage_telephone_wall_clock", (1.25, D - .08, 1.52), 0)
     place("hanging_picture_frame_02", (.35, D - .08, 1.86), 0)
@@ -148,22 +343,13 @@ def dressing():
     place("fancy_picture_frame_01", (-2.35, D - .08, 1.8), 0, 1.15)
     place("drawer_cabinet", (-2.75, D - .36, 0), 0, .95)
     place("potted_plant_02", (-3.1, 2.35, 0), 40, .9)
-    place("barrel_stove", (2.85, .35, 0), -90)
     iron = plain("Iron", (.035, .033, .032), .55, .8)
-    cylinder("StovePipe", (2.85, .35, 1.85), .075, 2.1, iron)
+    stove(2.85, .35, iron)
     box("Hearth", (2.25, -.3, 0), (W - .08, 1.0, .035), plain("Slate", (.07, .072, .075), .75), bevel=.008)
     place("Rockingchair_01", (2.35, -1.35, -.1), 58)
-    place("wooden_bookshelf_worn", (W - .4, -2.1, 0), -90, .95)
-    place("book_encyclopedia_set_01", (W - .42, -2.05, 1.03), -90, .9)
-    for shelf, (z, start) in enumerate(((.16, 3), (.48, 30), (.79, 12), (1.37, 41), (1.68, 22))):
-        for i in range(13 - shelf):
-            y = -2.62 + i * .062 + (.12 if i > 7 else 0)
-            tall = .19 + ((i * 7 + start) % 5) * .016
-            hue = ((.30, .07, .05), (.06, .14, .13), (.34, .22, .08), (.09, .09, .16), (.42, .36, .26))[(i * 3 + start) % 5]
-            box(f"Book{shelf}_{i}", (W - .56, y, z), (W - .39, y + .045 + (i % 3) * .005, z + tall), plain(f"Cloth{hue}", hue, .75), 1, bevel=.004)
+    bookshelf()
     place("vintage_binocular", (-3.42, 1.0, 1.03), 60)
     place("standing_picture_frame_01", (-3.05, 2.6, 1.32), 15)
-    place("brass_vase_01", (W - .4, -1.62, .77), 0, .35)
     place("mantel_clock_01", (-2.55, D - .36, 1.79), 0, 1.0)
     place("life_jacket", (-W + .2, .15, 1.5), 90, .85)
     place("lifebuoy", (W - .16, 1.95, 1.75), -90, .9)
@@ -198,6 +384,7 @@ def lighting():
     light("RoomFill", "AREA", (0, -.4, H - .42), 46, (1, .74, .50), 3.2, target=(0, -.4, 0))
     light("CeilingBounce", "AREA", (0, -.3, .5), 26, (1, .62, .38), 3.0, target=(0, -.3, 3))
     light("WindowCool", "AREA", (-W + .3, .2, 1.65), 26, (.62, .70, 1.0), 1.8, target=(2, .2, 1.1))
+    light("Shelf", "AREA", (2.0, -2.1, 2.45), 15, (1, .74, .46), .5, target=(3.1, -2.1, 1.1))
     for name, x in (("Rack", -.85), ("Phone", 1.15)):
         light(name, "AREA", (x, 2.2, 2.5), 13, (1, .74, .46), .35, target=(x, 3.1, 1.6))
     for obj in bpy.data.objects:
@@ -228,6 +415,25 @@ def main():
         for name, eye, look, lens in (("keys", (-.85, 2.02, 1.70), (-.85, 3.0, 1.74), 25), ("register", (.27, 1.20, 1.55), (.27, 1.465, 1.07), 26)):
             kit.camera(eye, look, lens)
             kit.render(os.path.join(target, f"close_{name}.png"), 1920, 1080)
+    if mode == "books":
+        kit.cycles(96)
+        for obj in bpy.data.objects:
+            if obj.name.startswith(("Register", "Rule", "Entry", "Bell")):
+                obj.hide_render = True
+        light("Reading", "AREA", (-.35, 1.0, 1.95), 7, (1, .80, .56), .35, target=(.27, 1.48, 1.07))
+        target = os.path.join(kit.ROOT, "game", "TheInvisibleIntruder", "Assets", "_Project", "Resources", "Rooms")
+        for name in ("lodge", "shells", "boats", "ghosts"):
+            parts = open_book(name, (.27, 1.47, 1.071))
+            kit.camera((.27, 1.33, 1.60), (.27, 1.462, 1.07), 37)
+            kit.render(os.path.join(target, f"close_book_{name}.png"), 1920, 1200)
+            for part in parts:
+                part.hide_render = True
+    if mode == "shelf":
+        kit.cycles(48)
+        kit.camera(VIEWPOINTS["shelf"], (3.1, -2.1, 1.25), 26)
+        kit.render(os.path.join(kit.WORK, "previews", "shelf.png"), 1200, 900)
+        kit.camera(VIEWPOINTS["stove"], (2.85, .35, .75), 26)
+        kit.render(os.path.join(kit.WORK, "previews", "stove.png"), 1200, 900)
     if mode in ("draft", "pano"):
         final = mode == "pano"
         kit.cycles(72 if final else 40)

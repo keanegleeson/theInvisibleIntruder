@@ -124,7 +124,7 @@ def main():
                     entry[field] = f"{role}_{field}"
                     is_hair = role == cast.CAST[key]["hair"] and field == "albedo"
                     save_texture(image, os.path.join(folder, entry[field] + ".png"), 2048, tint if is_hair else None,
-                                 (.27, .165, .11) if role.startswith("eyebrow") else None)
+                                 cast.CAST[key].get("brow_tint", (.27, .165, .11)) if role.startswith("eyebrow") else None)
         print("PART", role, len(obj.data.vertices), entry["albedo"], entry["normal"], len(obj.data.shape_keys.key_blocks) if obj.data.shape_keys else 0)
         parts.append(entry)
     with open(os.path.join(folder, "parts.json"), "w") as handle:

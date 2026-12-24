@@ -36,6 +36,11 @@
 | 29 | 2026-12-24 | Full voice acting with free local AI voices (Kokoro) | Default, awaiting user review | Replaces #18. Scripts are JSON; voices can be recast or replaced by recordings without code changes |
 | 30 | 2026-12-24 | Original score composed in code with sampled instruments | Default, awaiting user review | Resolves #16 for now; replaces #24. GeneralUser GS SoundFont |
 | 31 | 2026-12-24 | Prove one finished room before rebuilding the rest | Accepted | The office preview gates the rest of Pine Grove, then stops 2 to 5 and the finale |
+| 32 | 2026-12-24 | Nancy keeps the Kokoro `af_heart` voice | Accepted by user after playthrough | Do not change |
+| 33 | 2026-12-24 | Lena is recast with a directed voice (Qwen3-TTS) and a more conversational script | Awaiting user review | Each line carries a written acting direction |
+| 34 | 2026-12-24 | Lena's look follows the user's reference photo | Requested by user | Auburn side-swept waves, silver clip, red, white and blue check sleeveless shirt |
+| 35 | 2026-12-24 | The full game gets a proper opening before Pine Grove | Requested by user | Build the prologue in VERTICAL_SLICE_PINEGROVE.md 3.1 as a first-person sequence, with titles |
+| 36 | 2026-12-24 | Furniture that looks usable should be usable | Requested by user | Bookshelf has its own standpoint and four readable books |
 
 ## Revision policy
 

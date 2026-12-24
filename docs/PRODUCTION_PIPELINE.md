@@ -6,7 +6,7 @@ How a room goes from script to playable. The office at Pine Grove is the referen
 |---|---|---|
 | Room | `tools/blender/room_office.py`, using `kit.py` | `Rooms/office_<standpoint>.png` (8192 x 4096), `Rooms/close_<item>.png` |
 | Character | `CAST` in `tools/blender/character.py`, exported by `export_character.py` | `Cast/<name>/` |
-| Dialogue | `tools/voice/office.json`, spoken by `speak.py` | `Voice/*.wav`, `Voice/office_lines.json` with mouth cues |
+| Dialogue | `tools/voice/office.json`. Lines with a `direction` are performed by `act.py`; the rest are spoken by `speak.py`, which also adds mouth cues | `Voice/*.wav`, `Voice/office_lines.json` with mouth cues |
 | Music and sound | `tools/music/compose.py` | `Sound/*.wav` |
 | Interaction | `Scripts/Exploration/OfficeContent.cs` | Hotspots, questions and journal notes |
 
@@ -19,10 +19,13 @@ $new = "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" # character
 
 & $py tools\fetch_polyhaven.py                                   # CC0 props, surfaces, skies
 & $py tools\fetch_characters.py                                  # MPFB and CC0 character packs
+& $py tools\blender\pages.py                                     # printed pages of the readable books
+& $lts -b --python tools\blender\room_office.py -- books         # book close-ups
 & $lts -b --python tools\blender\photo_lake.py                   # then apply the sepia pass to photo_lake.png
 & $lts -b --python tools\blender\room_office.py -- draft         # quick 2K views in tools\_work\draft
 & $lts -b --python tools\blender\room_office.py -- pano          # final 8K views in tools\_work\final
 & $new -b --python tools\blender\export_character.py -- lena
+& tools\.venv-acting\Scripts\python.exe tools\voice\act.py tools\voice\office.json   # directed takes, keeps the best
 & $py tools\voice\speak.py tools\voice\office.json
 & $py tools\music\compose.py
 powershell -ExecutionPolicy Bypass -File tools\build_office.ps1  # build, self-running tour, screenshots
@@ -34,6 +37,8 @@ Copy approved views from `tools\_work\draft` or `final` into `Resources/Rooms`.
 
 - **Two Blenders.** Blender 5.3 needs NVIDIA driver 580 or newer to use the GPU. This laptop has 526.47, so 5.3 silently renders on the CPU. The portable 4.5 LTS copy uses the GPU with the current driver.
 - **PyTorch is pinned to 2.8.0** in `tools/.venv`; newer versions break the voice engine.
+- **Acting needs its own environment.** `tools/.venv-acting` holds PyTorch 2.7.1 (cu118) and `qwen-tts`. It needs about 5 GB of graphics memory, so do not render at the same time.
+- **Test more than one window shape.** `build_office.ps1` plays the tour at 16:10; pass `-Height 900` for 16:9.
 - **Coordinates match.** Hotspots and occluders use the Blender room coordinates. An occluder is a box that shows the painted view but writes depth, so characters can stand behind furniture.
 - **Skin under clothing is removed** at export, so bodies cannot show through garments.
 - **Self-running tour.** `TheInvisibleIntruder.exe -tour <folder>` plays the scene through its normal code and saves screenshots.
@@ -43,7 +48,10 @@ Copy approved views from `tools\_work\draft` or `final` into `Resources/Rooms`.
 | Asset | Licence |
 |---|---|
 | Poly Haven props, surfaces, skies | CC0 |
-| MakeHuman system assets and the packs listed in `fetch_characters.py` | CC0 |
+| MakeHuman system assets and most packs listed in `fetch_characters.py` | CC0 |
+| "Adrienne" hair by Elvaerwyn (hair02 pack) | CC-BY, credit required |
+| Sleeveless shirt and short jeans by punkduck (shirts03 and pants03 packs); the check pattern is ours | CC-BY, credit required |
+| Qwen3-TTS voice models | Apache 2.0 |
 | Kokoro voice model | Apache 2.0 |
 | GeneralUser GS SoundFont | Free for music use; its author cannot trace every original sample, so review before any commercial release |
 | Segoe Script lettering in the register | Windows font; replace before any public release |

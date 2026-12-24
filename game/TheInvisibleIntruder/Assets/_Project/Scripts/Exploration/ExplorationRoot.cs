@@ -94,7 +94,20 @@ namespace TheInvisibleIntruder.Exploration
             _camera.nearClipPlane = .05f;
             _camera.farClipPlane = 200f;
             _camera.allowMSAA = true;
-            float bar = ExplorationHud.BarHeight / Ui.DesignHeight;
+            FitWindow();
+
+            Camera backdrop = new GameObject("Backdrop").AddComponent<Camera>();
+            backdrop.clearFlags = CameraClearFlags.SolidColor;
+            backdrop.backgroundColor = Color.black;
+            backdrop.cullingMask = 0;
+            backdrop.depth = _camera.depth - 1;
+        }
+
+        /// <summary>Fills everything above the bar with the view, in any window shape.</summary>
+        private void FitWindow()
+        {
+            float scale = Mathf.Min(Screen.width / Ui.DesignWidth, Screen.height / Ui.DesignHeight);
+            float bar = ExplorationHud.BarHeight * scale / Screen.height;
             _camera.rect = new Rect(0, bar, 1, 1 - bar);
         }
 
@@ -135,7 +148,7 @@ namespace TheInvisibleIntruder.Exploration
             CanvasScaler scaler = canvas.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(Ui.DesignWidth, Ui.DesignHeight);
-            scaler.matchWidthOrHeight = .5f;
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
             GameObject events = new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
             events.GetComponent<InputSystemUIInputModule>().AssignDefaultActions();
             _hud = new ExplorationHud(canvas.GetComponent<RectTransform>(), ToggleJournal, Application.Quit);
@@ -166,6 +179,7 @@ namespace TheInvisibleIntruder.Exploration
 
         private void Update()
         {
+            FitWindow();
             _music.volume = Mathf.MoveTowards(_music.volume, _ringing || _lamps < 1f ? 0f : _voice.isPlaying ? .17f : .34f, Time.deltaTime * .3f);
             float flicker = .10f + (Mathf.PerlinNoise(Time.time * 5.5f, 3f) - .5f) * .34f + (Mathf.PerlinNoise(Time.time * 13f, 8f) - .5f) * .12f;
             Vector3 fire = new Vector3(2.4f, .45f, .35f) - _camera.transform.position;
@@ -278,7 +292,7 @@ namespace TheInvisibleIntruder.Exploration
         {
             Ray ray = _camera.ScreenPointToRay(point);
             Bounds body = new Bounds(OfficeContent.LenaFeet + Vector3.up * 1.38f, new Vector3(.55f, .75f, .4f));
-            if (_place != "stove" && body.IntersectRay(ray))
+            if ((_place == "door" || _place == "counter") && body.IntersectRay(ray))
             {
                 return new Hotspot { Id = "lena", Pointer = PointerKind.Talk, WalkTo = _place == "counter" ? null : "counter" };
             }
@@ -505,7 +519,7 @@ namespace TheInvisibleIntruder.Exploration
             _voice.Stop();
             _skip = false;
             _lena.Listen();
-            yield return new WaitForSeconds(.22f);
+            yield return new WaitForSeconds(.3f);
         }
 
         private IEnumerator Focus(Vector3 target, float fieldOfView)
@@ -600,7 +614,7 @@ namespace TheInvisibleIntruder.Exploration
             StartCoroutine(Use(new Hotspot { Id = "lena" }));
             yield return SkipUntilChoice();
             yield return Shot(folder, "09_new_question");
-            Press("Cabin Seven is closed for repairs. So who has the key?");
+            Press("Cabin Seven is closed for repairs. So where's the key?");
             yield return new WaitUntil(() => _voice.isPlaying && _voice.clip.name == "lena_seven_2" || SkipNow());
             yield return new WaitForSeconds(1.2f);
             yield return Shot(folder, "10_lena_afraid");
@@ -609,6 +623,26 @@ namespace TheInvisibleIntruder.Exploration
             yield return new WaitForSeconds(1.6f);
             _yaw = 35f;
             yield return Shot(folder, "11_stove");
+            StartCoroutine(Use(Array.Find(OfficeContent.Hotspots, h => h.Id == "to_shelf" && h.From == "stove")));
+            yield return SkipUntilFree();
+            _yaw = 90f;
+            _pitch = -14f;
+            yield return Shot(folder, "11_shelf");
+            foreach (Hotspot book in Array.FindAll(OfficeContent.Hotspots, h => h.CloseUp != null && h.From == "shelf"))
+            {
+                StartCoroutine(Use(book));
+                yield return new WaitForSeconds(.6f);
+                yield return Shot(folder, "11_" + book.Id);
+                yield return SkipUntilFree();
+                _hud.CloseModal();
+            }
+
+            ToggleJournal();
+            yield return Shot(folder, "11_journal_full");
+            _hud.CloseModal();
+            _pitch = -3f;
+            StartCoroutine(Use(Array.Find(OfficeContent.Hotspots, h => h.Id == "to_stove" && h.From == "shelf")));
+            yield return SkipUntilFree();
             StartCoroutine(Use(Array.Find(OfficeContent.Hotspots, h => h.Id == "to_counter" && h.From == "stove")));
             yield return SkipUntilFree();
             StartCoroutine(Use(Array.Find(OfficeContent.Hotspots, h => h.Id == "phone")));

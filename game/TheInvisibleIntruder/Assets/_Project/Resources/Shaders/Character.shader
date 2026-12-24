@@ -4,6 +4,8 @@ Shader "Intruder/Character"
     Properties
     {
         _MainTex ("Colour", 2D) = "white" {}
+        _Relief ("Surface relief", 2D) = "bump" {}
+        _ReliefStrength ("Relief strength", Range(0, 1)) = 0
         _Tint ("Tint", Color) = (1, 1, 1, 1)
         _Cutoff ("Alpha cutoff", Range(0, 1)) = 0
         _Skin ("Skin softness", Range(0, 1)) = 0
@@ -25,9 +27,12 @@ Shader "Intruder/Character"
 
             TEXTURE2D(_MainTex);
             SAMPLER(sampler_MainTex);
+            TEXTURE2D(_Relief);
+            SAMPLER(sampler_Relief);
             CBUFFER_START(UnityPerMaterial)
                 float4 _MainTex_ST;
                 float4 _Tint;
+                float _ReliefStrength;
                 float _Cutoff;
                 float _Skin;
                 float _Gloss;
@@ -74,6 +79,21 @@ Shader "Intruder/Character"
                 }
 
                 float3 normal = normalize(input.normal) * (front ? 1 : -1);
+                if (_ReliefStrength > 0)
+                {
+                    float3 bump = UnpackNormal(SAMPLE_TEXTURE2D(_Relief, sampler_Relief, input.uv));
+                    float3 dx = ddx(input.world);
+                    float3 dy = ddy(input.world);
+                    float2 ux = ddx(input.uv);
+                    float2 uy = ddy(input.uv);
+                    float3 across = cross(dy, normal);
+                    float3 up = cross(normal, dx);
+                    float3 tangent = across * ux.x + up * uy.x;
+                    float3 bitangent = across * ux.y + up * uy.y;
+                    float size = rsqrt(max(max(dot(tangent, tangent), dot(bitangent, bitangent)), 1e-20));
+                    normal = normalize(normal * bump.z + (tangent * bump.x + bitangent * bump.y) * size * _ReliefStrength);
+                }
+
                 float3 view = normalize(_WorldSpaceCameraPos - input.world);
                 half3 diffuse = lerp(_RoomAmbientBottom.rgb, _RoomAmbientTop.rgb, normal.y * 0.5 + 0.5);
                 half3 shine = 0;

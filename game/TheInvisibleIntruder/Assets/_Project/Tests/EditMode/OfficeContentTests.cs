@@ -48,6 +48,20 @@ namespace TheInvisibleIntruder.Tests
         }
 
         [Test]
+        public void EveryViewAndCloseUp_HasItsPicture()
+        {
+            foreach (string place in OfficeContent.Viewpoints.Keys)
+            {
+                Assert.That(Resources.Load<Texture2D>("Rooms/office_" + place), Is.Not.Null, "Missing view " + place);
+            }
+
+            foreach (Hotspot hotspot in OfficeContent.Hotspots.Where(h => h.CloseUp != null))
+            {
+                Assert.That(Resources.Load<Texture2D>("Rooms/close_" + hotspot.CloseUp), Is.Not.Null, "Missing close-up " + hotspot.CloseUp);
+            }
+        }
+
+        [Test]
         public void QuestionRequirements_AreDiscoverable()
         {
             foreach (string need in OfficeContent.Questions.Where(q => q.Requires != null).SelectMany(q => q.Requires))

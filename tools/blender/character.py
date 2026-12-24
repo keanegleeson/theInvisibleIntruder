@@ -16,16 +16,21 @@ WORK = os.path.join(ROOT, "tools", "_work")
 
 CAST = {
     "lena": {
-        "macro": {"gender": 0.0, "age": 0.66, "muscle": 0.45, "weight": 0.56, "proportions": 0.6, "height": 0.5,
-                  "cupsize": 0.5, "firmness": 0.45, "race": {"asian": 0.0, "caucasian": 1.0, "african": 0.0}},
-        "targets": {"head/head-oval": 0.4, "nose/nose-scale-vert-incr": 0.15, "nose/nose-hump-incr": 0.2,
-                    "mouth/mouth-angles-up": 0.25, "cheek/l-cheek-bones-incr": 0.4, "cheek/r-cheek-bones-incr": 0.4,
-                    "chin/chin-width-decr": 0.2},
-        "skin": "middleage_caucasian_female",
-        "hair": "toigo_curled_under_bob_with_bangs",
-        "hair_tint": (0.13, 0.055, 0.028),
+        "macro": {"gender": 0.0, "age": 0.56, "muscle": 0.42, "weight": 0.40, "proportions": 0.75, "height": 0.55,
+                  "cupsize": 0.5, "firmness": 0.6, "race": {"asian": 0.0, "caucasian": 1.0, "african": 0.0}},
+        "targets": {"head/head-oval": 0.75, "head/head-fat-decr": 0.15, "nose/nose-scale-horiz-decr": 0.45, "nose/nose-point-up": 0.35,
+                    "nose/nose-point-width-decr": 0.3, "nose/nose-hump-decr": 0.3, "mouth/mouth-angles-up": 0.45, "mouth/mouth-scale-horiz-incr": 0.2,
+                    "mouth/mouth-upperlip-volume-incr": 0.2, "cheek/l-cheek-bones-incr": 0.5, "cheek/r-cheek-bones-incr": 0.5,
+                    "chin/chin-width-decr": 0.4, "eyes/l-eye-scale-incr": 0.3, "eyes/r-eye-scale-incr": 0.3,
+                    "eyebrows/eyebrows-trans-up": 0.4, "eyebrows/eyebrows-angle-down": 0.25},        "skin": "toigo_light_skin_with_natural_makeup",
+        "hair": "elvs_adrienne_hair",
+        "hair_tint": (0.095, 0.030, 0.015),
         "eyebrows": "eyebrow009",
-        "clothes": ["toigo_fisherman_sweater", "toigo_wool_pants", "toigo_flats"],
+        "clothes": ["punkduck_sleeveless_shirt", "punkduck_female_short_jeans", "toigo_flats"],
+        "plaid": "punkduck_sleeveless_shirt",
+        "bare_arms": True,
+        "brow_tint": (0.52, 0.32, 0.22),
+        "barrette": True,
     },
 }
 
@@ -77,7 +82,128 @@ def tint(obj, colour):
             shader.inputs["Roughness"].default_value = 0.42
 
 
-def build(key, skin_type="ENHANCED_SSS"):
+def barrette(body, rig, hair):
+    """A small silver clip on the swept-back side of the hair, moving with the head."""
+    from mathutils.bvhtree import BVHTree
+    head = rig.matrix_world @ rig.data.bones["head"].head_local
+    graph = bpy.context.evaluated_depsgraph_get()
+    tree = BVHTree.FromObject(hair, graph)
+    into = hair.matrix_world.inverted()
+
+    def touch(px, py):
+        """Finds the hair surface seen at a pixel of the 900x1000 portrait preview."""
+        eye = head + Vector((-0.30, -1.55, 0.08))
+        turn = (head + Vector((0.02, 0, 0.03)) - eye).to_track_quat("-Z", "Y")
+        ray = turn @ Vector(((px - 450) * .036 / 1000, (500 - py) * .036 / 1000, -.105))
+        hit = tree.ray_cast(into @ eye, (into.to_3x3() @ ray).normalized())[0]
+        return hair.matrix_world @ hit if hit else None
+
+    rim = [p for p in (touch(288 + 38 * math.cos(a), 330 + 30 * math.sin(a)) for a in [i * math.tau / 16 for i in range(16)]) if p]
+    near = min((p - head - Vector((-.3, -1.55, .08))).length for p in rim)
+    rim = [p for p in rim if (p - head - Vector((-.3, -1.55, .08))).length < near + .035]
+    spot = sum(rim, Vector()) / len(rim)
+    print("CLIP", len(rim), [round(c, 3) for c in spot - head])
+    normal = sum(((p - spot).cross(q - spot) for p, q in zip(rim, rim[1:])), Vector()).normalized()
+    if normal.dot(Vector((-.3, -1.55, .08))) < 0:
+        normal = -normal
+    along = Vector((.55, 0, -.75))
+    along = (along - normal * normal.dot(along)).normalized()
+    across = normal.cross(along)
+    loops = hair.data.uv_layers.active.data
+    closest = min(hair.data.loops, key=lambda l: ((hair.matrix_world @ hair.data.vertices[l.vertex_index].co) - rim[0]).length)
+    texel = loops[closest.index].uv.copy()
+    fill = bpy.data.meshes.new("fill")
+    fill.from_pydata([into @ (spot + along * .034 * math.cos(i * math.tau / 20) + across * .026 * math.sin(i * math.tau / 20) - normal * .006) for i in range(20)], [], [tuple(range(20))])
+    layer = fill.uv_layers.new(name=hair.data.uv_layers.active.name)
+    for i, loop in enumerate(fill.loops):
+        layer.data[i].uv = texel + Vector((.004 * math.cos(i * math.tau / 20), .004 * math.sin(i * math.tau / 20)))
+    for slot in hair.data.materials:
+        fill.materials.append(slot)
+    patch = bpy.data.objects.new("fill", fill)
+    patch.matrix_world = hair.matrix_world
+    bpy.context.collection.objects.link(patch)
+    patch.vertex_groups.new(name="head").add(list(range(20)), 1.0, "REPLACE")
+    bpy.ops.object.select_all(action="DESELECT")
+    patch.select_set(True)
+    hair.select_set(True)
+    bpy.context.view_layer.objects.active = hair
+    bpy.ops.object.join()
+    side = normal.cross(along)
+    verts, faces = [], []
+    for i in range(9):
+        t = i / 8 - .5
+        half = .0062 * (1 - (2 * t) ** 4) + .0008
+        for a, b in ((-half, .001), (-half * .6, .0042), (half * .6, .0042), (half, .001)):
+            verts.append(spot + along * t * .058 + side * a + normal * (b + .0035 - .010 * t * t * 4 * .4))
+    for i in range(8):
+        for j in range(4):
+            k = (j + 1) % 4
+            faces.append((4 * i + j, 4 * i + k, 4 * i + 4 + k, 4 * i + 4 + j))
+    mesh = bpy.data.meshes.new("barrette")
+    mesh.from_pydata(verts, [], faces)
+    mesh.uv_layers.new(name="UVMap")
+    metal = bpy.data.materials.new("barrette")
+    metal.use_nodes = True
+    shader = next(n for n in metal.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    shader.inputs["Base Color"].default_value, shader.inputs["Metallic"].default_value, shader.inputs["Roughness"].default_value = (.8, .78, .74, 1), 1, .25
+    mesh.materials.append(metal)
+    clip = bpy.data.objects.new("Human.barrette", mesh)
+    bpy.context.collection.objects.link(clip)
+    clip.vertex_groups.new(name="head").add(list(range(len(verts))), 1.0, "REPLACE")
+    clip.parent = rig
+    clip.modifiers.new("Armature", "ARMATURE").object = rig
+
+
+def plaid(obj, size=2048, check=.031):
+    """Weaves a red, blue and cream check into a garment's texture, following the body rather than the UV seams."""
+    import numpy as np
+    mesh = obj.data
+    points = np.array([v.co[:] for v in mesh.vertices])
+    centre = (points.min(0) + points.max(0)) / 2
+    radius = np.hypot(points[:, 0] - centre[0], points[:, 1] - centre[1]).mean()
+    place = np.zeros((size, size, 3))
+    known = np.zeros((size, size), bool)
+    layer = mesh.uv_layers.active.data
+    mesh.calc_loop_triangles()
+    for triangle in mesh.loop_triangles:
+        uv = np.array([layer[i].uv[:] for i in triangle.loops]) % 1.00001 * size
+        world = points[list(triangle.vertices)]
+        low, high = np.floor(uv.min(0) - 2).astype(int).clip(0, size - 1), np.ceil(uv.max(0) + 2).astype(int).clip(0, size - 1)
+        (ax, ay), (bx, by), (cx, cy) = uv
+        area = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy)
+        if abs(area) < 1e-9:
+            continue
+        xs, ys = np.meshgrid(np.arange(low[0], high[0] + 1) + .5, np.arange(low[1], high[1] + 1) + .5)
+        wa = ((by - cy) * (xs - cx) + (cx - bx) * (ys - cy)) / area
+        wb = ((cy - ay) * (xs - cx) + (ax - cx) * (ys - cy)) / area
+        slack = 2.5 / max(1.0, abs(area) ** .5)
+        inside = (wa > -slack) & (wb > -slack) & (wa + wb < 1 + slack)
+        rows, cols = ys[inside].astype(int), xs[inside].astype(int)
+        place[rows, cols] = wa[inside, None] * world[0] + wb[inside, None] * world[1] + (1 - wa - wb)[inside, None] * world[2]
+        known[rows, cols] = True
+    x, y, z = (place[..., i] - centre[i] for i in range(3))
+    across = np.arctan2(x, -y) * radius / check + .5
+    up = z / check
+    def stripe(v):
+        return np.clip((np.abs((v / 2) % 1 - .5) - .25) * 2 * check * 2000 / 6 + .5, 0, 1)[..., None]
+    cream, red, blue = np.array((.92, .88, .79)), np.array((.76, .12, .10)), np.array((.10, .24, .50))
+    warp = cream + (red - cream) * stripe(across)
+    weft = cream + (blue - cream) * stripe(up)
+    cloth = np.sqrt(warp * weft)
+    thread = 1 + .035 * np.sin(across * 2 * math.pi * 9)[..., None] * np.sin(up * 2 * math.pi * 9)[..., None]
+    cloth = np.where(known[..., None], cloth * thread, cream)
+    image = bpy.data.images.new("plaid", size, size)
+    image.pixels.foreach_set(np.concatenate([cloth, np.ones((size, size, 1))], -1).astype(np.float32).ravel())
+    image.pack()
+    for slot in obj.material_slots:
+        tree = slot.material.node_tree
+        for shader in [n for n in tree.nodes if n.type == "BSDF_PRINCIPLED"]:
+            node = tree.nodes.new("ShaderNodeTexImage")
+            node.image = image
+            tree.links.new(node.outputs[0], shader.inputs["Base Color"])
+
+
+def build(key,  skin_type="ENHANCED_SSS"):
     spec = CAST[key]
     macro = TargetService.get_default_macro_info_dict()
     macro.update(spec["macro"])
@@ -94,17 +220,21 @@ def build(key, skin_type="ENHANCED_SSS"):
         obj = HumanService.add_mhclo_asset(asset(sub, name), body, asset_type=kind, material_type="GAMEENGINE" if skin_type == "GAMEENGINE" else "MAKESKIN")
         if kind == "Hair" and "hair_tint" in spec and obj:
             tint(obj, spec["hair_tint"])
+        if name == spec.get("plaid"):
+            plaid(obj)
         if kind == "Clothes":
             garments.append(obj)
     bpy.context.view_layer.update()
-    fit_layers(body, garments)
+    fit_layers(body, garments, spec.get("bare_arms", False))
     FaceService.load_targets(body, load_microsoft_visemes=False, load_meta_visemes=True, load_arkit_faceunits=True)
     FaceService.interpolate_targets(body)
     rig = rig or next(o for o in bpy.data.objects if o.type == "ARMATURE")
+    if spec.get("barrette"):
+        barrette(body, rig, next(o for o in bpy.data.objects if o.name.endswith(spec["hair"])))
     return body, rig
 
 
-def fit_layers(body, garments):
+def fit_layers(body, garments, bare_arms=False):
     """Drops skin and under-layers hidden by clothing so nothing can clip through in any pose.
 
     Garments are listed outermost first.
@@ -139,7 +269,7 @@ def fit_layers(body, garments):
             a, b = edge.vertices
             near[a].add(b)
             near[b].add(a)
-        exposed = {g.index for g in obj.vertex_groups if g.name.startswith(("neck", "head", "hand", "foot", "ball"))}
+        exposed = {g.index for g in obj.vertex_groups if g.name.startswith(("neck", "head", "hand", "foot", "ball") + (("upperarm", "lowerarm", "pelvis", "spine_01") if bare_arms else ()))}
         covered -= {v.index for v in obj.data.vertices if any(g.group in exposed and g.weight > 0.02 for g in v.groups)}
         for _ in range(inset):
             covered = {i for i in covered if near[i] <= covered}
@@ -149,8 +279,8 @@ def fit_layers(body, garments):
         print("COVERED", obj.name, len(covered), "of", len(mixed))
 
     trees = [surface(g) for g in garments]
-    hide(body, trees, 0.045, 2)
-    for index in range(1, len(garments)):
+    hide(body, trees, 0.018 if bare_arms else 0.045, 3 if bare_arms else 2)
+    for index in range(1, 1 if bare_arms else len(garments)):
         if "shoe" not in garments[index].name.lower() and "flats" not in garments[index].name.lower():
             hide(garments[index], trees[:index], 0.04, 2)
 
@@ -212,7 +342,7 @@ def main():
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     use_gpu(scene)
-    scene.cycles.samples = 128
+    scene.cycles.samples = 64
     scene.cycles.use_denoising = True
     scene.render.resolution_x, scene.render.resolution_y = 900, 1000
     scene.view_settings.view_transform = "AgX"
@@ -228,9 +358,9 @@ def main():
     area("Rim", head + Vector((0.9, 1.4, 0.8)), head, 0.7, 60, (1.0, 0.72, 0.45))
     camera = bpy.data.objects.new("Camera", bpy.data.cameras.new("Camera"))
     bpy.context.collection.objects.link(camera)
-    camera.data.lens = 60
-    camera.location = chest + Vector((0, -1.65, 0.12))
-    camera.rotation_euler = (chest - camera.location).to_track_quat("-Z", "Y").to_euler()
+    camera.data.lens = 105
+    camera.location = head + Vector((-0.30, -1.55, 0.08))
+    camera.rotation_euler = (head + Vector((0.02, 0, 0.03)) - camera.location).to_track_quat("-Z", "Y").to_euler()
     scene.camera = camera
 
     os.makedirs(os.path.join(WORK, "previews"), exist_ok=True)
@@ -242,14 +372,14 @@ def main():
     if hair_test:
         scene.cycles.samples = 40
         scene.render.resolution_x, scene.render.resolution_y = 450, 450
-        camera.data.lens = 95
+        camera.data.lens = 62
         for style in hair_test:
             for old in [o for o in bpy.data.objects if o.name.endswith(tuple(hair_test + [CAST[key]["hair"]]))]:
                 bpy.data.objects.remove(old)
             tint(HumanService.add_mhclo_asset(asset("hair", style), body, asset_type="Hair"), CAST[key]["hair_tint"])
             scene.render.filepath = os.path.join(WORK, "previews", f"hair_{style}.png")
             bpy.ops.render.render(write_still=True)
-        print("CHARACTER_OK hair")
+        print("CHARACTER_OK hair", [o.name for o in bpy.data.objects])
         return
     for name, weights in faces.items():
         set_face(**weights)
