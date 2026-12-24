@@ -68,8 +68,8 @@ namespace TheInvisibleIntruder.EditorTools
             camera.backgroundColor = new Color(0.055f, 0.105f, 0.12f, 1f);
             cameraObject.AddComponent<AudioListener>();
 
-            GameObject app = new GameObject("SmokeBootstrap");
-            app.AddComponent<SmokeBootstrap>();
+            GameObject app = new GameObject("GameRoot");
+            app.AddComponent<GameRoot>();
 
             bool saved = EditorSceneManager.SaveScene(scene, BootScenePath);
             if (!saved)

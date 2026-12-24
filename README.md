@@ -2,7 +2,7 @@
 
 A desktop point-and-click mystery adventure based on *The Invisible Intruder* (Nancy Drew Mystery Stories #46, 1969), built in Unity 6.7 LTS.
 
-> **Status:** Production setup complete. Unity 6.7.1f1 LTS project is created, EditMode puzzle tests are in place, and the first Windows x64 IL2CPP smoke build launches cleanly. The Pine Grove Camp vertical slice is in production.
+> **Status:** Playable vertical slice. The full Pine Grove Camp slice (prologue → hub exploration → Four Seasons Window → Harvest Kitchen → Night Watch roster and lake set piece → Case Board → resolution and Intruder cliffhanger) runs in the Windows x64 IL2CPP build, with 19 EditMode tests passing and a complete scripted playthrough verified visually with zero exceptions in the player log. All art is still procedural/prototype UI art and the score is a silent `IAudioService` stub — final art, music, and audio polish are the next production pass.
 
 ## Creative direction
 
@@ -25,7 +25,7 @@ See [docs/VERTICAL_SLICE_PINEGROVE.md](docs/VERTICAL_SLICE_PINEGROVE.md).
 
 ```text
 docs/                     Design bible, slice plan, decisions, tooling notes
-game/TheInvisibleIntruder Unity 6.7 project (Windows IL2CPP; smoke build at Builds/Smoke, git-ignored)
+game/TheInvisibleIntruder Unity 6.7 project (Windows IL2CPP; playable build at Builds/Smoke/TheInvisibleIntruder.exe, git-ignored)
 audio-src/                Source scores, stems, and DAW projects (not yet created)
 art-src/                  Source art and layered files (not yet created)
 ```

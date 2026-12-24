@@ -1,6 +1,8 @@
 # Technical Architecture — Vertical Slice
 
 > Working plan for the Unity implementation. Confirm/adjust during the tech spike; keep this file current when the structure changes.
+>
+> **As-built note (24 December 2026):** the slice now implements this plan in a leaner form. One `Boot.unity` scene holds a `GameRoot` that builds the whole uGUI canvas in code. Scripts live in `Assets/_Project/Scripts/` under `Core/` (`GameRoot`, `GameState`, `GameContent`, `StoryContent`, `PhoneContent`, `SaveService`, `AudioService`), `Puzzles/` (the two tested logic engines), `Screens/` (`PhoneOverlay`, `FourSeasonsScreen`, `NightWatchScreen`, `SoupScreen`, `CaseBoardScreen`), and `UI/` (`Ui`, `Art`). Content is defined in C# with stable snake_case ids rather than ScriptableObjects for now (decision #23), art is procedural (decision #25), and audio is the silent `IAudioService` stub (decision #24). Autosave is a single JSON slot at `Application.persistentDataPath/saves/autosave.json` with normalize-on-load repair. The sections below remain the target structure for the full game.
 
 ## 1. Project layout
 

@@ -1,7 +1,10 @@
 {
     "name": "TheInvisibleIntruder.Runtime",
     "rootNamespace": "TheInvisibleIntruder",
-    "references": [],
+    "references": [
+        "UnityEngine.UI",
+        "Unity.InputSystem"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

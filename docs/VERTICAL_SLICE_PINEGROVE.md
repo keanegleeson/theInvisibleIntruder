@@ -1,5 +1,7 @@
 # Pine Grove Vertical Slice — Build Plan
 
+> **Status (24 December 2026):** **Playable end to end in the Windows x64 IL2CPP build.** Prologue, hub exploration, phone calls, Four Seasons Window, Harvest Kitchen, Night Watch roster and lake set piece, Case Board, resolution, cliffhanger, ending, journal, hints, phone chooser, and pause menu are implemented and visually verified in one scripted playthrough. Remaining gaps against the definition of done below: final (non-procedural) art, real music/ambience/SFX, settings/accessibility screens, keyboard-only navigation, and outside playtesting.
+
 > **Milestone:** Prologue + the complete Pine Grove Camp stop. Windows 64-bit `.exe`. 60–75 minutes. All-original assets. No placeholder art or audio in the signed-off build.
 
 ## 1. Definition of done

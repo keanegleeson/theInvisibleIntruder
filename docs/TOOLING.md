@@ -117,6 +117,16 @@ Results:
    - no exceptions or errors in the player log.
 6. Build output is ignored by Git (only source/project settings are committed).
 
+## Runtime slice build and playthrough (verified 24 December 2026)
+
+The runtime game (`GameRoot`, screens, phone overlay, save service, content definitions) replaced the temporary `SmokeBootstrap` screen and is now built into `Builds/Smoke/TheInvisibleIntruder.exe`.
+
+- **EditMode tests:** **19 passed, 0 failed** — the original 11 puzzle tests plus `ContentIntegrityTests` (story graph validity and reachability from every entry node, evidence catalog and unique ids, objective walk, note unlocking, watch prerequisites including the crate flag, phone-friend reachability, `SaveService` normalize/repair).
+- **Build:** `TheInvisibleIntruder.EditorTools.ProjectSetup.SetupAndSmokeBuild` → `Succeeded`, 0 errors, 1 warning, ~1,047 MB in `Builds/Smoke/` (includes symbols/backup folder; release packaging will strip them).
+- **Launch check:** `TheInvisibleIntruder.exe -screen-width 1600 -screen-height 900 -screen-fullscreen 0 -logFile ...` starts windowed, stays responsive, window title `The Invisible Intruder`, zero exceptions/errors in the player log.
+- **Scripted playthrough (UI automation):** a helper (`%TEMP%\ti-ui.ps1`, not in the repo) drives real mouse clicks/keystrokes at scaled design coordinates and captures screenshots. Verified visually through the whole slice: title screen, prologue (Carson and Hannah phone calls with topics and hints), arrival at Pine Grove, the lake tip overlay, office hub (Lena, Elias, crate unlock), dock clues (cleat, fresh mud, tow rig / rag), kitchen (pantry search, recipe card), soup minigame (wrong-ingredient and wrong-method rejection, completion), Four Seasons Window (wrong placement rejected, hint, correct solve, map fragment), waterline scouting with George, Night Watch roster (incomplete roster rejected, solve, dialogue and stakeout set piece with both choices), Case Board (wrong verdict rejected, correct verdict), resolution story, ending screen, new game plus, journal tabs, hints overlay, phone chooser, and pause menu.
+- **State gates verified in play:** waterline scouting requires `cleat_found` plus the crate open; Night Watch is locked until the crate is open, Lena and Elias have been met, and the cleat has been found; the Case Board unlocks only after the Night Watch set piece completes.
+
 ### Notes for future builds
 
 - The `Builds/Smoke/TheInvisibleIntruder_BackUpThisFolder_ButDontShipItWithYourGame` folder and debug symbols are development artifacts; release packaging will exclude them.
