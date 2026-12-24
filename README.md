@@ -2,7 +2,7 @@
 
 A desktop point-and-click mystery adventure based on *The Invisible Intruder* (Nancy Drew Mystery Stories #46, 1969), built in Unity 6.7 LTS.
 
-> **Status:** Playable vertical slice. The full Pine Grove Camp slice (prologue → hub exploration → Four Seasons Window → Harvest Kitchen → Night Watch roster and lake set piece → Case Board → resolution and Intruder cliffhanger) runs in the Windows x64 IL2CPP build, with 19 EditMode tests passing and a complete scripted playthrough verified visually with zero exceptions in the player log. All art is still procedural/prototype UI art and the score is a silent `IAudioService` stub — final art, music, and audio polish are the next production pass.
+> **Status:** Being rebuilt as a first-person adventure. The first finished room, the Pine Grove office, is playable with a voiced, lip-synced character, original music and a small deduction. The earlier menu-based version of the whole Pine Grove story still exists as a reference for plot and puzzles. The remaining rooms, stops 2 to 5 and the finale are not built yet. See [docs/PRODUCTION_PIPELINE.md](docs/PRODUCTION_PIPELINE.md).
 
 ## Creative direction
 

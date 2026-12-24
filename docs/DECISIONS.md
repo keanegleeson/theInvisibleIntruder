@@ -31,6 +31,12 @@
 | 25 | 2026-12-24 | All slice art is procedural prototype art generated in code | Default (temporary) | Painted backgrounds, character portraits, phone-call art, and the Four Seasons panels are drawn procedurally in `UI/Art.cs` and `Screens/*`. Original and consistent, but placeholder-quality; replacing it with painted PNGs under `Assets/_Project/Art` is the next polish pass. |
 | 26 | 2026-12-24 | Phone-friend rule is enforced by tests, not just prose | Accepted — derived from #19 | `ContentIntegrityTests` fails if any Carson or Hannah story node is not a phone call, and `PhoneContent` is the only place they speak. |
 
+| 27 | 2026-12-24 | **Presentation overhaul: first-person exploration of pre-rendered 3D rooms** | Accepted, user request | Replaces #10, #22 and #25. Rooms are modelled in Blender and rendered as 360-degree views per standpoint. No scene tabs or action-button menus |
+| 28 | 2026-12-24 | Real-time 3D characters with lip-sync | Default, awaiting user review of Lena | MPFB/MakeHuman CC0 assets, lit in Unity to match each room |
+| 29 | 2026-12-24 | Full voice acting with free local AI voices (Kokoro) | Default, awaiting user review | Replaces #18. Scripts are JSON; voices can be recast or replaced by recordings without code changes |
+| 30 | 2026-12-24 | Original score composed in code with sampled instruments | Default, awaiting user review | Resolves #16 for now; replaces #24. GeneralUser GS SoundFont |
+| 31 | 2026-12-24 | Prove one finished room before rebuilding the rest | Accepted | The office preview gates the rest of Pine Grove, then stops 2 to 5 and the finale |
+
 ## Revision policy
 
 User said: "Ok we can revise as we go, but we can stick to defaults for now." All **Default** items can be revisited during production. Anything that changes the slice's scope, rating, or public-release posture should be logged here before implementation.

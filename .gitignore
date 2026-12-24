@@ -48,6 +48,8 @@ crashlytics-build.properties
 .env.*
 *.local
 tools/_work/
+tools/.venv/
+__pycache__/
 
 # OS files
 .DS_Store

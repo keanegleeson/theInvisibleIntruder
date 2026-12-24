@@ -1,0 +1,50 @@
+{
+  "voices": {
+    "Lena Hart": { "voice": "af_bella", "speed": 0.93 },
+    "Nancy Drew": { "voice": "af_heart", "speed": 1.0 },
+    "A Polite Voice": { "voice": "bm_george", "speed": 0.82, "telephone": true }
+  },
+  "lines": [
+    { "id": "lena_greet_1", "speaker": "Lena Hart", "mood": "worried", "text": "You must be Nancy Drew. Thank heaven. I was beginning to think you'd turned around at the gate." },
+    { "id": "lena_greet_2", "speaker": "Lena Hart", "mood": "wry", "text": "Most people do, lately." },
+    { "id": "nancy_greet_1", "speaker": "Nancy Drew", "mood": "neutral", "text": "It takes more than a gate, Miss Hart. Helen said you've had some trouble on the lake." },
+    { "id": "lena_greet_3", "speaker": "Lena Hart", "mood": "worried", "text": "Trouble. That's a kind word for it. Ask me anything you like. I've run out of people who don't laugh." },
+
+    { "id": "nancy_ask_canoe", "speaker": "Nancy Drew", "mood": "neutral", "text": "What have you seen out there?" },
+    { "id": "lena_canoe_1", "speaker": "Lena Hart", "mood": "worried", "text": "A canoe. My canoe. Going out past the dock at dusk, straight as a ruler, with nobody in it." },
+    { "id": "lena_canoe_2", "speaker": "Lena Hart", "mood": "worried", "text": "And there was no wind, Nancy. I stood right at that window. The water was like glass." },
+
+    { "id": "nancy_ask_offer", "speaker": "Nancy Drew", "mood": "neutral", "text": "Helen mentioned somebody wants to buy the camp." },
+    { "id": "lena_offer_1", "speaker": "Lena Hart", "mood": "stern", "text": "Oh, they want it. Every time something happens on the lake, a new letter comes. And the number gets smaller." },
+    { "id": "lena_offer_2", "speaker": "Lena Hart", "mood": "stern", "text": "The last one came the morning after the canoe. The very next morning. Now how would they know to write it?" },
+
+    { "id": "nancy_ask_guests", "speaker": "Nancy Drew", "mood": "neutral", "text": "Who's staying here now?" },
+    { "id": "lena_guests_1", "speaker": "Lena Hart", "mood": "wry", "text": "Hardly a soul. There's Miss Pruitt, who paints. And old Mister Prizer, in twelve. He collects shells." },
+    { "id": "lena_guests_2", "speaker": "Lena Hart", "mood": "warm", "text": "He's a dear. Quiet as a mouse. Half the time I forget he's here at all." },
+
+    { "id": "nancy_ask_seven", "speaker": "Nancy Drew", "mood": "neutral", "text": "Your register says Cabin Seven is closed for repairs. So who has the key?" },
+    { "id": "lena_seven_1", "speaker": "Lena Hart", "mood": "surprised", "text": "Nobody has the key. It's right there on the..." },
+    { "id": "lena_seven_2", "speaker": "Lena Hart", "mood": "afraid", "text": "That was there this morning. Nancy, I dusted that board this morning. I've been in this room all day." },
+    { "id": "nancy_seven_1", "speaker": "Nancy Drew", "mood": "neutral", "text": "Then somebody walked in, took it, and walked out. And you never saw them." },
+
+    { "id": "nancy_bye", "speaker": "Nancy Drew", "mood": "neutral", "text": "I'll take a look around, if you don't mind." },
+    { "id": "lena_bye", "speaker": "Lena Hart", "mood": "warm", "text": "Please do. And Nancy? If that telephone rings, let me answer it." },
+    { "id": "lena_again", "speaker": "Lena Hart", "mood": "warm", "text": "Find anything? I'd settle for a reasonable explanation. I'd even settle for an unreasonable one." },
+
+    { "id": "look_keys", "speaker": "Nancy Drew", "mood": "neutral", "text": "Twelve cabins, eleven keys. Number seven is missing." },
+    { "id": "look_register", "speaker": "Nancy Drew", "mood": "neutral", "text": "So many cancellations. And Cabin Seven is closed for repairs." },
+    { "id": "look_both", "speaker": "Nancy Drew", "mood": "neutral", "text": "Closed for repairs, but somebody has the key. I should ask Lena about that." },
+    { "id": "look_window", "speaker": "Nancy Drew", "mood": "neutral", "text": "You can see the whole lake from here. Which means anyone on the lake can see in." },
+    { "id": "look_stove", "speaker": "Nancy Drew", "mood": "neutral", "text": "Warm. It's August. But I suppose the nights come in cold off the water." },
+    { "id": "look_phone", "speaker": "Nancy Drew", "mood": "neutral", "text": "I should call Dad and Hannah tonight. But not with somebody listening." },
+    { "id": "look_shell", "speaker": "Nancy Drew", "mood": "neutral", "text": "A spider conch. That's a long way from any ocean." },
+    { "id": "look_radio", "speaker": "Nancy Drew", "mood": "neutral", "text": "Army surplus. It could reach every boat on the lake. Or listen to them." },
+    { "id": "look_door", "speaker": "Nancy Drew", "mood": "neutral", "text": "I'm not leaving yet. I've only just walked in." },
+    { "id": "look_pantry", "speaker": "Nancy Drew", "mood": "neutral", "text": "Locked. There's a draft coming from under it, though. An awfully cold one." },
+
+    { "id": "voice_call_1", "speaker": "A Polite Voice", "mood": "neutral", "text": "Good evening, Miss Drew. I did so hope it would be you." },
+    { "id": "voice_call_2", "speaker": "A Polite Voice", "mood": "neutral", "text": "Do tell Lena not to fret about the key. I find I sleep so much better in seven." },
+    { "id": "nancy_call_1", "speaker": "Nancy Drew", "mood": "neutral", "text": "Who is this? Where are you?" },
+    { "id": "voice_call_3", "speaker": "A Polite Voice", "mood": "neutral", "text": "Why, Miss Drew. I'm where I have always been. Inside." }
+  ]
+}

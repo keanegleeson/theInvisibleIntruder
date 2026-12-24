@@ -24,7 +24,7 @@ We cannot out-budget a 3D studio. We can out-design it.
 ## 2. Format, platform, and length
 
 - **Platform:** Windows 64-bit desktop first (Unity 6.7 LTS); Mac/Linux later if wanted.
-- **Presentation:** illustrated 2.5D point-and-click adventure. Painted 16:9 environments, character portraits, restrained parallax and lighting; not full first-person 3D.
+- **Presentation:** first-person point-and-click adventure. Pre-rendered 3D rooms seen as 360-degree views from fixed standpoints, with real-time 3D characters, close-ups and spoken dialogue.
 - **Resolution:** 1920×1080 base, 16:9, scalable.
 - **Input:** mouse + keyboard; full keyboard navigation for dialogue and puzzles.
 - **Full game target:** 5–6 hours main story, plus optional Puzzle Book and cookbook content.
@@ -268,7 +268,7 @@ For our own craft, we will also keep a short reference study of *Psycho*'s pacin
 
 ## 11. Art direction
 
-- **Style:** hand-painted 2.5D illustration — 1960s travel-poster warmth and storybook ink line giving way to gothic shadow; not pixel art, not photoreal 3D.
+- **Style:** richly dressed pre-rendered 3D rooms with warm practical lamps giving way to gothic shadow; period props, readable clues, no flat menu screens.
 - **Palette:** lake teal, harvest amber, barn red, ink blue, shell ivory, warm porch yellow. Night scenes are blue-green with small warm practical lights.
 - **Environments:** layered 16:9 plates with a background, midground set dressing, foreground frame, light overlay, and particle touches (mist, dust, fireflies, water shimmer). Day/dusk/night variants through lighting and overlays rather than full repaints.
 - **Characters:** expressive painted bust portraits for dialogue, with pose/expression swaps; ensemble illustrations for group scenes; distinct 1969 silhouettes and colors. No reuse of Her Interactive models/UI or book cover art. Carson and Hannah are depicted only in phone-call art (a warm home-side vignette or portrait in the telephone UI), never as in-person scene portraits.
@@ -289,8 +289,8 @@ For our own craft, we will also keep a short reference study of *Psycho*'s pacin
 ## 13. Scope guardrails
 
 - The vertical slice is the only build target until it is polished and playtested.
-- No full voice acting in v1; text-led dialogue with strong voice writing, portraits, music, and sound.
-- No 3D environments, no multiplayer, no mobile, no console certification.
+- Every line of dialogue is voiced and subtitled.
+- No free-roaming real-time 3D, no multiplayer, no mobile, no console certification.
 - No content outside the slice enters the project until the slice is signed off, except data stubs that the slice needs.
 - Every system must earn its place in the 60–75 minute slice; if a feature cannot be shown there, it waits.
 
