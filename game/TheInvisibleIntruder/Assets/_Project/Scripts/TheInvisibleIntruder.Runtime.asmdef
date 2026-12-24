@@ -1,0 +1,14 @@
+{
+    "name": "TheInvisibleIntruder.Runtime",
+    "rootNamespace": "TheInvisibleIntruder",
+    "references": [],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

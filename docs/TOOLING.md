@@ -23,8 +23,9 @@ This comfortably meets Unity 6.7 LTS for a 2D/2.5D project. If we ever move to f
 | Unity Hub | 4.0.4 | Installed per-user via winget (`Unity.UnityHub`) |
 | Unity CLI | 1.4.0 | Installed per-user via winget (`Unity.CLI`); command is `unity` |
 | Unity ID / license | Keane Gleeson | Signed in; free **Unity Personal** license activated via CLI |
-| Visual Studio Community 2026 | 18.13.2 | `vs_Community_2026.exe` launched with ManagedGame + NativeDesktop workloads + recommended components |
-| Unity Editor | 6000.7.1f1 (pending) | Installing with `windows-il2cpp` module; verify with `unity editors -i` |
+| Visual Studio Community 2026 | 18.13.2 | Installed with **Game development with Unity** + **Desktop development with C++** workloads; MSVC 14.52.37025 and Windows SDK 10.0.26100.0 present |
+| Unity Editor | 6000.7.1f1 (d6f3d73be958) | Installed at `C:\Program Files\Unity\Hub\Editor\6000.7.1f1\Editor\Unity.exe` with **Windows Build Support (IL2CPP)**; `unity editors -i` lists it |
+| .NET SDK | 11.0.101 | At `C:\Program Files\dotnet\dotnet.exe` (not on the default PowerShell PATH in this session) |
 
 ## Useful commands
 
@@ -44,9 +45,22 @@ unity modules 6000.7.1f1
 # Install / repair the editor (needs UAC approval)
 unity install 6000.7.1f1 -m windows-il2cpp --accept-eula --yes
 
-# Create the project once the editor is installed
-unity projects create TheInvisibleIntruder --output-dir "C:\Users\keane\Documents\theInvisibleIntruder\game" --editor-version 6000.7.1f1 --template 2d
+# Project already created in game/TheInvisibleIntruder with the 2D (URP) template.
+
+# Configure project, create Boot scene, and build the Windows IL2CPP smoke player
+& "C:\Program Files\Unity\Hub\Editor\6000.7.1f1\Editor\Unity.exe" -batchmode -nographics -quit `
+  -projectPath "C:\Users\keane\Documents\theInvisibleIntruder\game\TheInvisibleIntruder" `
+  -executeMethod TheInvisibleIntruder.EditorTools.ProjectSetup.SetupAndSmokeBuild `
+  -logFile "$env:TEMP\unity-smoke-build.log"
+
+# Run EditMode tests
+& "C:\Program Files\Unity\Hub\Editor\6000.7.1f1\Editor\Unity.exe" -batchmode -nographics -runTests `
+  -testPlatform EditMode -testResults "$env:TEMP\ti-editmode-results.xml" `
+  -projectPath "C:\Users\keane\Documents\theInvisibleIntruder\game\TheInvisibleIntruder" `
+  -logFile "$env:TEMP\ti-editmode-tests.log"
 ```
+
+> `unity projects create` requires the parent output directory to exist, and the Unity Editor install needs UAC approval even though Unity Hub and CLI can be installed per-user.
 
 ## Planned but not installed yet
 
@@ -74,25 +88,46 @@ unity projects create TheInvisibleIntruder --output-dir "C:\Users\keane\Document
 - Editor install requires UAC elevation even when Unity Hub/CLI were installed per-user.
 - Visual Studio Community is free for this use; signing in to Visual Studio is optional for building.
 
-## Verification checklist once installs finish
+## Verification checklist (completed 24 December 2026)
 
 ```powershell
 unity editors -i
 unity license status
-& "${env:ProgramFiles}\Microsoft Visual Studio\18\Community\Common7\IDE\devenv.exe" --version  # may open GUI; check install instead
 Test-Path "${env:ProgramFiles}\Microsoft Visual Studio\18\Community\VC\Tools\MSVC"
 Test-Path "C:\Program Files (x86)\Windows Kits\10\Include"
 ```
 
-Expected: Unity 6000.7.1f1 installed with `windows-il2cpp`, license assigned, MSVC C++ toolchain and Windows 10/11 SDK present for IL2CPP.
+Results:
 
-## First smoke test
+- Unity **6000.7.1f1** installed with `windows-il2cpp`; editor lists the Windows module.
+- License status: Unity Personal **Assigned**.
+- Visual Studio 18.13.2 registered; MSVC 14.52.37025 present; Windows SDK 10.0.26100.0 present.
+- `unity projects create TheInvisibleIntruder --output-dir ...\game --editor-version 6000.7.1f1 --template 2d` succeeded and registered the project with Unity Hub.
 
-1. Create the 2D (URP) Unity project under `game/TheInvisibleIntruder/`.
-2. Open once in batch mode to import packages and confirm no license errors.
-3. Add a minimal scene and build script; run a Windows x64 IL2CPP build to `Builds/Smoke/`.
-4. Launch the resulting `.exe` and confirm a window opens, logs are clean, and `Application.persistentDataPath` is writable.
-5. Commit the project skeleton and first green build log.
+## First smoke test (passed)
+
+1. Created the project from the **2D (URP)** template; removed template tutorial assets.
+2. Added `ProjectSetup.cs` (editor) and `SmokeBootstrap.cs` (temporary boot screen).
+3. `ProjectSetup.SetupAndSmokeBuild` configured Windows x64 / IL2CPP, created `Assets/_Project/Scenes/Boot.unity`, and built `Builds/Smoke/TheInvisibleIntruder.exe`.
+4. Build report: **Succeeded**, 0 errors, 0 warnings; output size about 1.04 GB (includes symbols/backup folder in the smoke build).
+5. Launched the `.exe` directly (not through Unity) with `-screen-width 1280 -screen-height 720 -screen-fullscreen 0 -logFile ...`:
+   - process alive and responding after 8 seconds;
+   - window title `The Invisible Intruder`;
+   - Direct3D 12 on NVIDIA GeForce RTX 3060 Laptop GPU;
+   - no exceptions or errors in the player log.
+6. Build output is ignored by Git (only source/project settings are committed).
+
+### Notes for future builds
+
+- The `Builds/Smoke/TheInvisibleIntruder_BackUpThisFolder_ButDontShipItWithYourGame` folder and debug symbols are development artifacts; release packaging will exclude them.
+- Design/puzzle tests live in `Assets/_Project/Tests/EditMode` and run under Unity Test Framework (EditMode).
+- Runtime scripts now use `TheInvisibleIntruder.Runtime.asmdef`; editor scripts use `TheInvisibleIntruder.Editor.asmdef`; tests reference the runtime assembly.
+
+### Test run (passed)
+
+- `unity -batchmode -nographics -runTests -testPlatform EditMode` executed **11 tests: 11 passed, 0 failed, 0 skipped**.
+- Coverage so far: `FourSeasonsPuzzle` unique-solution, canonical solution, rejected alternative orders, canonical attributes, incomplete board; `NightWatchRosterPuzzle` unique-solution, canonical roster, near-miss clue C6, clue C5 violation, duplicate-hour validation.
+- The Unity smoke build was rebuilt after adding the assembly definitions and puzzle code: **Succeeded**, 0 errors, 0 warnings; the final `.exe` launched again, stayed responsive, and logged zero exceptions.
 
 ## Cost and licensing cautions
 

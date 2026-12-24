@@ -57,7 +57,7 @@ The slice should feel like a complete short Nancy Drew game: a threatening call,
 
 ### 3.4 Night Watch roster
 
-- **Logic puzzle:** Night Watch Roster. Assign four companion pairs to four posts and start times using witness statements and constraints. The solution unlocks the lake stakeout and gives each pair a useful vantage point.
+- **Logic puzzle:** Night Watch Roster. Assign four companion pairs to four posts and start times using witness statements and constraints. The solution unlocks the lake stakeout and gives each pair a useful vantage point. Full rules and solution in [PUZZLE_NIGHT_WATCH_ROSTER.md](PUZZLE_NIGHT_WATCH_ROSTER.md).
 
 ### 3.5 Hannah's Harvest Kitchen — mushroom barley soup
 

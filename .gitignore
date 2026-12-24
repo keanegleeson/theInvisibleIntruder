@@ -21,6 +21,7 @@
 *.sln
 *.slnx
 *.suo
+*.vsconfig
 *.tmp
 *.user
 *.userprefs
