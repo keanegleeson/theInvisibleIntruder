@@ -63,6 +63,8 @@ namespace TheInvisibleIntruder.Exploration
                 _slots[i] = right ? InnContent.PipeAnswer[i] : i;
             }
 
+            Advise("");
+
             Show();
         }
 
@@ -208,6 +210,7 @@ namespace TheInvisibleIntruder.Exploration
         public void Set(int strands)
         {
             _held = strands;
+            Advise("");
             Show();
         }
 
@@ -268,7 +271,8 @@ namespace TheInvisibleIntruder.Exploration
         private const float WallX = 760f;
         private const float LampX = 90f;
         private const float Ground = 452f;
-        private const float Foot = 26f;
+        private const float Foot = 27.75f;
+        private const float LampHeight = 3f;
         private readonly RawImage _shadow;
         private readonly RawImage _figure;
         private readonly RectTransform _upper;
@@ -285,7 +289,7 @@ namespace TheInvisibleIntruder.Exploration
         {
             _solved = solved;
             Write("What Ned sees: the lamp, a paper man one foot tall, and the wall", 60, 138, 760, 36, 25, Red, FontStyle.Italic);
-            RectTransform room = Ui.Box(Page, "Room", 60, 180, 740, 330, new Color(.13f, .11f, .10f), false);
+            RectTransform room = Ui.Box(Page, "Room", 60, 180, 740, 330, new Color(.47f, .42f, .36f), false);
             room.gameObject.AddComponent<RectMask2D>();
             _patch = Ui.Box(room, "Dark", WallX - 74, 0, 10, 0, new Color(.02f, .02f, .02f), false);
             Ui.Box(room, "Wall", WallX - 64, 0, 44, 330, new Color(.86f, .82f, .72f), false);
@@ -294,8 +298,8 @@ namespace TheInvisibleIntruder.Exploration
             _upper = Ray(room);
             _lower = Ray(room);
             _figure = Ui.Picture(room, "Figure", null, 0, 0, 30, 60);
-            Ui.CircleDot(room, "Glow", LampX - 60 - 22, Ground - 180 - 44, 44, new Color(1f, .74f, .36f, .35f));
-            Ui.CircleDot(room, "Flame", LampX - 60 - 8, Ground - 180 - 30, 16, new Color(1f, .90f, .62f));
+            Ui.CircleDot(room, "Glow", LampX - 60 - 22, Ground - 180 - LampHeight - 22, 44, new Color(1f, .74f, .36f, .35f));
+            Ui.CircleDot(room, "Flame", LampX - 60 - 8, Ground - 180 - LampHeight - 8, 16, new Color(1f, .90f, .62f));
             for (int i = 1; i < 6; i++)
             {
                 float x = LampX - 60 + (WallX - 64 - LampX + 60) * i * 4 / InnContent.WallFeet;
@@ -334,12 +338,13 @@ namespace TheInvisibleIntruder.Exploration
         {
             _picked = figure;
             _distance = distance;
+            Advise("");
             Show();
         }
 
         private static RectTransform Ray(Transform parent)
         {
-            RectTransform ray = Ui.Box(parent, "Ray", 0, 0, 10, 2, new Color(1f, .82f, .46f, .55f), false);
+            RectTransform ray = Ui.Box(parent, "Ray", 0, 0, 10, 2, new Color(1f, .90f, .58f, .95f), false);
             ray.pivot = new Vector2(0f, .5f);
             return ray;
         }
@@ -378,9 +383,9 @@ namespace TheInvisibleIntruder.Exploration
             float wallX = WallX - 64;
             float floor = Ground - 180;
             float x = lampX + (wallX - lampX) * _distance / InnContent.WallFeet;
-            float lampY = floor - 22;
-            float size = Foot * 1.6f;
-            _figure.color = new Color(.95f, .88f, .74f);
+            float lampY = floor - LampHeight;
+            float size = Foot;
+            _figure.color = Color.white;
             Ui.Place(_figure.rectTransform, x - size * shape / 2, floor - size, size * shape, size);
             float top = lampY + (floor - size - lampY) * (wallX - lampX) / (x - lampX);
             Aim(_upper, lampX, lampY, wallX, top);

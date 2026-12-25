@@ -162,7 +162,7 @@ namespace TheInvisibleIntruder.Exploration
 
         private float MenuButton(string label, float y, Action action)
         {
-            Button button = Ui.Button(_menu, label, 126, y, 480, 64, () => action(), new Color(.075f, .13f, .135f, .92f), new Color(.95f, .86f, .68f), 27, false, TextAnchor.MiddleLeft);
+            Button button = Ui.Button(_menu, label, 126, y, 540, 64, () => action(), new Color(.075f, .13f, .135f, .92f), new Color(.95f, .86f, .68f), 27, false, TextAnchor.MiddleLeft);
             Style(button.GetComponentInChildren<Text>());
             return y + 80;
         }

@@ -96,6 +96,7 @@ namespace TheInvisibleIntruder.Exploration
         };
 
         private Performer[] _players;
+        private GameObject _lakeLamp;
 
         public override string Key { get { return "inn"; } }
         public override string Title { get { return "The Mountaintop Inn"; } }
@@ -519,12 +520,13 @@ namespace TheInvisibleIntruder.Exploration
             yield return new WaitForSeconds(2f);
             Root.Known.Add("finished");
             yield return Root.Fade(1f, 2f, null);
+            Object.Destroy(_lakeLamp);
             yield return Root.Card("The tour continues at the Shell Collection\n<size=26>End of this section. Thank you for playing.</size>", 6f);
             Root.ShowMenu();
         }
 
         /// <summary>The lamp across the lake, flashing HOME in Morse code until the scene ends.</summary>
-        private static IEnumerator Signal()
+        private IEnumerator Signal()
         {
             const int size = 64;
             Texture2D glow = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
@@ -537,7 +539,8 @@ namespace TheInvisibleIntruder.Exploration
             glow.Apply();
             GameObject lamp = GameObject.CreatePrimitive(PrimitiveType.Quad);
             Object.Destroy(lamp.GetComponent<Collider>());
-            lamp.name = "GhostSignal";
+            lamp.name = "LakeLamp";
+            _lakeLamp = lamp;
             lamp.transform.position = InnContent.LakeLamp;
             lamp.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
             lamp.transform.localScale = Vector3.one * 5f;
@@ -730,7 +733,12 @@ namespace TheInvisibleIntruder.Exploration
             yield return Root.Shot(folder, "i32_choice");
             Root.Press(Hand);
             yield return new WaitUntil(() => Root.SpokenId == "nancy_p_4" || Root.SkipNow());
-            yield return Root.Shot(folder, "i33_signal");
+            for (int i = 0; i < 5; i++)
+            {
+                yield return Root.Shot(folder, "i33_signal" + i);
+                yield return new WaitForSeconds(.27f);
+            }
+
             yield return new WaitUntil(() => Root.SpokenId == "ned_p_5" || Root.SkipNow());
             yield return new WaitForSeconds(1f);
             yield return Root.Shot(folder, "i34_together");

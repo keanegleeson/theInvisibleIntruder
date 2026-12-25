@@ -157,7 +157,7 @@ def figures():
         mask = image.resize((w, h), Image.LANCZOS)
         figure = Image.new("RGBA", (w, h), (12, 10, 12, 0))
         figure.putalpha(mask)
-        figure.save(unity / f"figure_{name}.png")
+        figure.crop((0, mask.point(lambda v: 255 * (v > 60)).getbbox()[1], w, h)).save(unity / f"figure_{name}.png")  # the head touches the top edge, so its height can be measured
         soft = Image.new("L", (w + 160, h + 160), 0)
         soft.paste(mask, (80, 80))
         shade = Image.new("RGBA", soft.size, (12, 10, 12, 0))
