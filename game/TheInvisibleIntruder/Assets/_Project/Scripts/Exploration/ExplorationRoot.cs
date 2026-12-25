@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using TheInvisibleIntruder.Core;
 using TheInvisibleIntruder.UI;
 using UnityEngine;
@@ -27,6 +28,7 @@ namespace TheInvisibleIntruder.Exploration
 
         private const float WideView = 52f;
         private const float TalkView = 23f;
+        public static readonly string[] HintLabels = { "Call Hannah. (A gentle nudge)", "Call Father. (A straight answer)", "Never mind." };
 
         private readonly HashSet<string> _asked = new HashSet<string>();
         private readonly List<string> _notes = new List<string>();
@@ -60,6 +62,7 @@ namespace TheInvisibleIntruder.Exploration
         public float Lamps { get; set; }
         public bool LeaveTalk { get; set; }
         public bool Hush { get; set; }
+        public string Place { get { return _place; } }
         public bool Busy { get; private set; }
         public bool Solving { get { return Puzzle != null; } }
         public bool InMenu { get; private set; }
@@ -83,6 +86,8 @@ namespace TheInvisibleIntruder.Exploration
             Ui.Init();
             VoiceLibrary.Load("office");
             VoiceLibrary.Load("tent");
+            VoiceLibrary.Load("barn");
+            VoiceLibrary.Load("hints");
             BuildCamera();
             Shader shader = Resources.Load<Shader>("Shaders/Panorama");
             _view = new Material(shader);
@@ -171,7 +176,7 @@ namespace TheInvisibleIntruder.Exploration
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
             GameObject events = new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
             events.GetComponent<InputSystemUIInputModule>().AssignDefaultActions();
-            Hud = new ExplorationHud(canvas.GetComponent<RectTransform>(), ToggleJournal, LeaveToMenu);
+            Hud = new ExplorationHud(canvas.GetComponent<RectTransform>(), ToggleJournal, CallHome, LeaveToMenu);
         }
 
         private AudioSource Source(float volume, bool loop)
@@ -286,7 +291,7 @@ namespace TheInvisibleIntruder.Exploration
             Hud.CloseModal();
             Hud.ClearWords();
             Progress saved = Load();
-            Hud.ShowMenu(saved != null ? (Action)(() => Resume(saved)) : null, () => Begin(new OfficeChapter()), () => Begin(new TentChapter()), Application.Quit);
+            Hud.ShowMenu(saved != null ? (Action)(() => Resume(saved)) : null, () => Begin(new OfficeChapter()), () => Begin(new TentChapter()), () => Begin(new BarnChapter()), Application.Quit);
         }
 
         private void LeaveToMenu()
@@ -308,7 +313,9 @@ namespace TheInvisibleIntruder.Exploration
         public void Begin(Chapter chapter)
         {
             StopAllCoroutines();
+            List<string> carried = Known.Where(k => k.StartsWith("ned_", StringComparison.Ordinal)).ToList();
             Forget();
+            Known.UnionWith(carried);
             StartCoroutine(Open(chapter, chapter.StartPlace, chapter.StartYaw));
         }
 
@@ -319,7 +326,7 @@ namespace TheInvisibleIntruder.Exploration
             Known.UnionWith(saved.known);
             _asked.UnionWith(saved.asked);
             _notes.AddRange(saved.notes);
-            Chapter chapter = saved.chapter == "tent" ? (Chapter)new TentChapter() : new OfficeChapter();
+            Chapter chapter = saved.chapter == "barn" ? new BarnChapter() : saved.chapter == "tent" ? (Chapter)new TentChapter() : new OfficeChapter();
             StartCoroutine(Open(chapter, saved.place, 0f));
         }
 
@@ -507,7 +514,7 @@ namespace TheInvisibleIntruder.Exploration
             foreach (Performer performer in _chapter.Cast)
             {
                 float floor = performer.Posture == Posture.Standing ? .1f : 1.0f;
-                Bounds body = new Bounds(performer.Feet + Vector3.up * (floor + 1.76f) / 2f, new Vector3(.5f, 1.76f - floor, .4f));
+                Bounds body = new Bounds(_chapter.Feet(performer) + Vector3.up * (floor + 1.76f) / 2f, new Vector3(.5f, 1.76f - floor, .4f));
                 if (Visible(performer) && body.IntersectRay(ray))
                 {
                     person = performer;
@@ -610,7 +617,7 @@ namespace TheInvisibleIntruder.Exploration
 
             if (newSet)
             {
-                Turn(_chapter.Set(_place) == "back" ? -20f : 0f, -4f);
+                Turn(_chapter.Facing(_place, place), -4f);
             }
 
             Arrive(place);
@@ -633,7 +640,7 @@ namespace TheInvisibleIntruder.Exploration
             _place = place;
             _camera.fieldOfView = WideView;
             _camera.transform.position = _chapter.Viewpoints[place];
-            Texture2D texture = Resources.Load<Texture2D>("Rooms/" + _chapter.Key + "_" + place);
+            Texture2D texture = Resources.Load<Texture2D>("Rooms/" + _chapter.Key + "_" + _chapter.View(place));
             _view.mainTexture = texture;
             _occluder.mainTexture = texture;
             foreach (KeyValuePair<GameObject, string> block in _blocks)
@@ -643,7 +650,9 @@ namespace TheInvisibleIntruder.Exploration
 
             foreach (Performer performer in _chapter.Cast)
             {
-                _cast[performer.Key].gameObject.SetActive(Visible(performer));
+                CastMember member = _cast[performer.Key];
+                member.gameObject.SetActive(Visible(performer));
+                member.Stand(_chapter.Feet(performer), performer.LooksAt);
             }
 
             SwapLoop(_music, _chapter.Music(place));
@@ -655,7 +664,7 @@ namespace TheInvisibleIntruder.Exploration
             CastMember member = _cast[performer.Key];
             LeaveTalk = false;
             _scene = true;
-            yield return Focus(member.FacePosition + Vector3.down * .10f, TalkView, .8f);
+            yield return Focus(member.FacePosition + Vector3.down * .10f, Mathf.Min(TalkView, CloseView(member.FacePosition)), .8f);
             if (Known.Add("met_" + performer.Key) && performer.Greeting != null)
             {
                 yield return SayAll(performer.Greeting);
@@ -751,8 +760,7 @@ namespace TheInvisibleIntruder.Exploration
                 Vector3 heading = (face - _camera.transform.position).normalized;
                 if (Vector3.Angle(_camera.transform.forward, heading) > 4f || _camera.fieldOfView > TalkView + 6f)
                 {
-                    float distance = Vector3.Distance(face, _camera.transform.position);
-                    yield return Focus(face, Mathf.Clamp(2f * Mathf.Atan(.47f / distance) * Mathf.Rad2Deg, 15f, 30f), .55f);
+                    yield return Focus(face, CloseView(face), .55f);
                 }
             }
 
@@ -784,6 +792,11 @@ namespace TheInvisibleIntruder.Exploration
             }
 
             yield return new WaitForSeconds(_touring ? .02f : .3f);
+        }
+
+        private float CloseView(Vector3 face)
+        {
+            return Mathf.Clamp(2f * Mathf.Atan(.47f / Vector3.Distance(face, _camera.transform.position)) * Mathf.Rad2Deg, 15f, 30f);
         }
 
         public IEnumerator Focus(Vector3 target, float fieldOfView, float seconds)
@@ -889,15 +902,54 @@ namespace TheInvisibleIntruder.Exploration
             Play("sfx_paper");
         }
 
+        // ------------------------------------------------------------------ CALLING HOME
+
+        /// <summary>Nancy's car telephone. Hannah gives a nudge, and her father gives the answer.</summary>
+        public void CallHome()
+        {
+            if (_chapter == null || InMenu || Solving || Busy || Hud.CloseUpOpen || Hud.JournalOpen)
+            {
+                return;
+            }
+
+            Play("sfx_click");
+            if (_chapter.HintKey == null)
+            {
+                Hud.ShowNote(_chapter.QuietHint);
+                return;
+            }
+
+            StartCoroutine(Run(Telephone()));
+        }
+
+        private IEnumerator Telephone()
+        {
+            int choice = -1;
+            yield return Choose(HintLabels, i => choice = i);
+            if (choice == 2)
+            {
+                yield break;
+            }
+
+            string name = choice == 0 ? "hannah" : "carson";
+            Play("sfx_dial");
+            yield return new WaitForSeconds(_touring ? .2f : 3.9f);
+            yield return Say(name + (Known.Add("called_" + name) ? "_hi_1" : "_hi_2"));
+            yield return Say(name + "_" + _chapter.HintKey);
+            yield return Say(name + "_bye");
+            Play("sfx_click");
+            Hud.ClearWords();
+        }
+
         // ------------------------------------------------------------------ SELF-RUNNING CHECK
 
-        /// <summary>Plays both chapters through their real code paths and saves screenshots. Run with: -tour folder</summary>
+        /// <summary>Plays the chapters through their real code paths and saves screenshots. Run with: -tour folder</summary>
         private IEnumerator Tour(string folder)
         {
             _touring = true;
             Directory.CreateDirectory(folder);
             string[] arguments = Environment.GetCommandLineArgs();
-            Chapter first = Array.IndexOf(arguments, "-tent") >= 0 ? (Chapter)new TentChapter() : new OfficeChapter();
+            Chapter first = Array.IndexOf(arguments, "-barn") >= 0 ? new BarnChapter() : Array.IndexOf(arguments, "-tent") >= 0 ? (Chapter)new TentChapter() : new OfficeChapter();
             gameObject.AddComponent<TourGuide>().Lead(this, first, folder);
             yield break;
         }
@@ -975,13 +1027,21 @@ namespace TheInvisibleIntruder.Exploration
         {
             yield return null;
             root.Begin(first);
-            yield return new WaitUntil(() => root.Current == first && !root.Busy);
+            yield return new WaitUntil(() => root.Current == first && !root.InMenu);
             yield return first.Tour(folder);
             if (first is OfficeChapter)
             {
                 int notes = root.NoteCount;
                 yield return new WaitUntil(() => root.Current is TentChapter || root.SkipNow());
                 Debug.Log("[Tour] OFFICE_OK notes=" + notes);
+                first = root.Current;
+                yield return first.Tour(folder);
+            }
+
+            if (first is TentChapter)
+            {
+                yield return new WaitUntil(() => root.Current is BarnChapter && !root.InMenu || root.SkipNow());
+                Debug.Log("[Tour] TENT_OK");
                 yield return root.Current.Tour(folder);
             }
 

@@ -52,6 +52,13 @@ namespace TheInvisibleIntruder.Exploration
             }
         }
 
+        public override string HintKey
+        {
+            get { return Ringing ? null : !Knows("met_lena") ? "o_meet" : KnowsAll("keys", "register") ? "o_ask" : "o_look"; }
+        }
+
+        public override string QuietHint { get { return "The office telephone is ringing. I should answer that one first."; } }
+
         public override RoomLight Light(string place)
         {
             return Lamps;

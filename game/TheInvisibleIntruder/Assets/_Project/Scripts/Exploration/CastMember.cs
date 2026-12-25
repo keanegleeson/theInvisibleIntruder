@@ -39,6 +39,9 @@ namespace TheInvisibleIntruder.Exploration
             { "afraid", new Dictionary<string, float> { { "browInnerUp", .85f }, { "eyeWideLeft", .55f }, { "eyeWideRight", .55f }, { "mouthStretchLeft", .22f }, { "mouthStretchRight", .22f } } }
         };
 
+        /// <summary>How much further out a broad character's hands hang, in metres.</summary>
+        private static readonly Dictionary<string, float> Builds = new Dictionary<string, float> { { "burt", .075f }, { "ned", .03f }, { "dave", .02f } };
+
         private readonly Dictionary<string, List<Shape>> _shapes = new Dictionary<string, List<Shape>>(StringComparer.Ordinal);
         private readonly Dictionary<string, float> _weights = new Dictionary<string, float>(StringComparer.Ordinal);
         private readonly Dictionary<string, Transform> _bones = new Dictionary<string, Transform>(StringComparer.Ordinal);
@@ -56,6 +59,7 @@ namespace TheInvisibleIntruder.Exploration
         private bool _gesturing;
         private float _seed;
         private Posture _posture;
+        private float _girth;
 
         public Vector3 FacePosition { get { return _bones["head"].position + Vector3.up * .07f; } }
 
@@ -71,10 +75,9 @@ namespace TheInvisibleIntruder.Exploration
             go.name = key;
             CastMember member = go.AddComponent<CastMember>();
             member._posture = posture;
+            Builds.TryGetValue(key, out member._girth);
             member.Dress(key);
-            Vector3 facing = lookAt - feet;
-            facing.y = 0;
-            go.transform.SetPositionAndRotation(feet, Quaternion.LookRotation(facing));
+            member.Stand(feet, lookAt);
             member.Settle();
             if (posture == Posture.Standing)
             {
@@ -82,6 +85,13 @@ namespace TheInvisibleIntruder.Exploration
             }
 
             return member;
+        }
+
+        public void Stand(Vector3 feet, Vector3 lookAt)
+        {
+            Vector3 facing = lookAt - feet;
+            facing.y = 0;
+            transform.SetPositionAndRotation(feet, Quaternion.LookRotation(facing));
         }
 
         /// <summary>A soft pool of shade that ties the feet to the painted ground.</summary>
@@ -241,7 +251,7 @@ namespace TheInvisibleIntruder.Exploration
             float board = _posture == Posture.Seated ? .80f - feet.y : 1.092f;
             if (_posture == Posture.Standing)
             {
-                Reach("l", feet + left * .285f + forward * (.05f + Drift(_seed + 51f, .2f) * .02f) + Vector3.up * .83f, left * .5f - forward, Vector3.down + forward * .22f, -left);
+                Reach("l", feet + left * (.285f + _girth) + forward * (.05f + Drift(_seed + 51f, .2f) * .02f) + Vector3.up * .83f, left * .5f - forward, Vector3.down + forward * .22f, -left);
             }
             else
             {
@@ -250,7 +260,7 @@ namespace TheInvisibleIntruder.Exploration
 
             Vector3 right = Outward("r");
             bool seated = _posture == Posture.Seated;
-            Vector3 hip = seated ? feet + forward * .36f + right * .17f + Vector3.up * board : feet + right * .185f + Vector3.up * 1.045f + forward * .015f;
+            Vector3 hip = seated ? feet + forward * .36f + right * .17f + Vector3.up * board : feet + right * (.185f + _girth) + Vector3.up * (1.045f + _girth * .8f) + forward * .015f;
             Vector3 open = feet + forward * (.27f + Drift(_seed + 61f, .8f) * .035f) + right * (.21f + Drift(_seed + 67f, .7f) * .05f) + Vector3.up * (1.17f + Drift(_seed + 71f, 1.1f) * .045f);
             Vector3 chest = _bones["spine_03"].position + forward * .17f + right * .04f + Vector3.up * .15f;
             if (seated)

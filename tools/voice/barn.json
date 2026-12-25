@@ -1,0 +1,118 @@
+{
+  "voices": {
+    "Nancy Drew": { "voice": "af_heart", "speed": 1.0 },
+    "A Polite Voice": { "voice": "bm_george", "speed": 0.82, "telephone": true },
+    "Ned Nickerson": {
+      "persona": "A friendly American man of twenty-one with a warm, clear, relaxed baritone. Easygoing, sincere, a little teasing, with real feeling underneath. Natural, intimate conversation with the girl he loves. Never an announcer.",
+      "sample": "I drove around the lake twice, and I still couldn't find the turn. So if anybody asks, I was checking the perimeter. You look tired. Did you get any sleep at all?",
+      "hertz": 125
+    },
+    "Burt Eddleton": {
+      "persona": "A big, good-natured American college football player of twenty-one with a deep, slow, solid voice. Plain, calm, a little shy, unhurried. Natural conversation with an old friend.",
+      "sample": "I'm not saying I believe in it. I'm just saying I've been sitting here two hours, and nobody told me the horse had a schedule. You want half of this sandwich?",
+      "hertz": 100
+    },
+    "Dave Evans": {
+      "persona": "A quick, lively American man of twenty-one with a light, bright tenor voice. A joker, grinning as he talks, energetic and warm. Natural conversation with friends, playful but not silly.",
+      "sample": "Now, a horse will tell you everything, if you just look at its feet. My uncle taught me that. He also taught me poker, so I wouldn't trust all of it.",
+      "hertz": 145
+    }
+  },
+  "lines": [
+    { "id": "ned_hi_1", "speaker": "Ned Nickerson", "mood": "warm", "text": "There she is. I was starting to think Madame talked you into a second sitting." },
+    { "id": "nancy_bhi_1", "speaker": "Nancy Drew", "mood": "neutral", "text": "Ned, are you all right? That voice knew you were alone by the car." },
+    { "id": "ned_hi_told", "speaker": "Ned Nickerson", "mood": "warm", "text": "I'm fine. And you told me about him yourself, so I knew to keep the doors locked. Thanks for that." },
+    { "id": "ned_hi_waits", "speaker": "Ned Nickerson", "mood": "stern", "text": "I'm fine. But I had to hear about that phone call from George. I'd rather have heard it from you." },
+    { "id": "ned_hi_2", "speaker": "Ned Nickerson", "mood": "neutral", "text": "Anyway, we've got a horse problem. A white one. It glows, it runs along the back wall, and then it isn't there." },
+
+    { "id": "nancy_ask_horse", "speaker": "Nancy Drew", "mood": "neutral", "text": "Did you see it yourself?" },
+    { "id": "ned_horse_1", "speaker": "Ned Nickerson", "mood": "neutral", "text": "Last night, about nine. A white horse with a rider, no head on him. And I'll tell you what bothered me. There wasn't a sound." },
+    { "id": "ned_horse_2", "speaker": "Ned Nickerson", "mood": "wry", "text": "I heard hoofbeats after. Like somebody remembered." },
+    { "id": "nancy_ask_owner", "speaker": "Nancy Drew", "mood": "neutral", "text": "What does the owner say?" },
+    { "id": "ned_owner_1", "speaker": "Ned Nickerson", "mood": "neutral", "text": "Mrs. Coulter's gone to her sister's. Half her guests left, and then somebody took the deed to the place, right out of a locked box." },
+    { "id": "ned_owner_2", "speaker": "Ned Nickerson", "mood": "stern", "text": "The lock wasn't broken. It was locked again afterward. Who robs a house and tidies up?" },
+    { "id": "nancy_ask_us", "speaker": "Nancy Drew", "mood": "neutral", "text": "Are we all right, you and I?" },
+    { "id": "ned_us_1", "speaker": "Ned Nickerson", "mood": "warm", "text": "We're always all right. I just want to be standing next to you when it happens. Not hearing about it later." },
+    { "id": "ned_again", "speaker": "Ned Nickerson", "mood": "warm", "text": "Still here. Still not a ghost." },
+    { "id": "ned_bye", "speaker": "Ned Nickerson", "mood": "neutral", "text": "Go have a look. I'll keep an eye on the road." },
+
+    { "id": "dave_hi_1", "speaker": "Dave Evans", "mood": "wry", "text": "Evening, Nancy. Before you ask, it wasn't me. I'd have done it with a cape." },
+    { "id": "nancy_dhi_1", "speaker": "Nancy Drew", "mood": "neutral", "text": "You were my first suspect. What do you make of these tracks?" },
+    { "id": "dave_hi_2", "speaker": "Dave Evans", "mood": "neutral", "text": "There's four sets. Three of them, I could tell you what the horse had for breakfast. The other one gives me the creeps." },
+    { "id": "nancy_ask_tracks", "speaker": "Nancy Drew", "mood": "neutral", "text": "Walk me through the tracks, Dave." },
+    { "id": "dave_tracks_1", "speaker": "Dave Evans", "mood": "neutral", "text": "A walking horse sets down one foot at a time, nice and even. When he trots, they land in pairs, one front, one back, on opposite corners." },
+    { "id": "dave_tracks_2", "speaker": "Dave Evans", "mood": "neutral", "text": "And when he gallops, there's a moment he's not touching the ground at all. So you get four prints, and then a great big gap." },
+    { "id": "dave_tracks_done", "speaker": "Dave Evans", "mood": "surprised", "text": "Every one of those is a left front foot. That's not a horse, Nancy. That's a fellow with a horseshoe on a stick." },
+    { "id": "nancy_ask_dhorse", "speaker": "Nancy Drew", "mood": "neutral", "text": "Could somebody hide a real horse out here?" },
+    { "id": "dave_horse_1", "speaker": "Dave Evans", "mood": "wry", "text": "You can't hide a horse. They're enormous, and they gossip. Old Juniper's in the pasture, and she never even looked up." },
+    { "id": "dave_again", "speaker": "Dave Evans", "mood": "wry", "text": "Back for more horse facts? I've got hundreds." },
+    { "id": "dave_bye", "speaker": "Dave Evans", "mood": "neutral", "text": "Watch your step. That part wasn't a ghost." },
+
+    { "id": "burt_hi_1", "speaker": "Burt Eddleton", "mood": "warm", "text": "Hey, Nancy. George said to sit here and watch the door. So I'm watching the door." },
+    { "id": "nancy_uhi_1", "speaker": "Nancy Drew", "mood": "neutral", "text": "Has anyone come through it?" },
+    { "id": "burt_hi_2", "speaker": "Burt Eddleton", "mood": "worried", "text": "No. That's what I don't like. Somebody walked around up there tonight, and nobody came through the door." },
+    { "id": "nancy_ask_steps", "speaker": "Nancy Drew", "mood": "neutral", "text": "You heard footsteps in the loft?" },
+    { "id": "burt_steps_1", "speaker": "Burt Eddleton", "mood": "neutral", "text": "Slow ones. Like somebody's grandfather, getting up for a glass of water. I went up, and it was just hay." },
+    { "id": "burt_steps_2", "speaker": "Burt Eddleton", "mood": "worried", "text": "But it smelled like peppermint. And I don't think hay does that." },
+    { "id": "nancy_ask_book", "speaker": "Nancy Drew", "mood": "neutral", "text": "Did the guests write down what they saw?" },
+    { "id": "burt_book_1", "speaker": "Burt Eddleton", "mood": "neutral", "text": "It's all in the guest book, on that table. They signed it like a petition. Then they went home." },
+    { "id": "burt_again", "speaker": "Burt Eddleton", "mood": "warm", "text": "Door's still there." },
+    { "id": "burt_bye", "speaker": "Burt Eddleton", "mood": "neutral", "text": "I'll be here. Holler if you need something lifted." },
+
+    { "id": "look_barn_sign", "speaker": "Nancy Drew", "mood": "neutral", "text": "The Red Barn Guesthouse. Supper at six, music on Saturdays. It must have been a happy place." },
+    { "id": "look_prints", "speaker": "Nancy Drew", "mood": "neutral", "text": "Four lines of hoofprints. I'm no expert, but one of them looks awfully tidy." },
+    { "id": "look_window_up", "speaker": "Nancy Drew", "mood": "neutral", "text": "There's a little window, high up in the loft. It would have a fine view of just about everything." },
+    { "id": "look_whitewash", "speaker": "Nancy Drew", "mood": "neutral", "text": "That wall's been whitewashed. Everything else out here needs paint, and somebody chose that." },
+    { "id": "look_guestbook", "speaker": "Nancy Drew", "mood": "neutral", "text": "Four people, four places, four different times. If I put them in order, I might see what they have in common." },
+    { "id": "times_done", "speaker": "Nancy Drew", "mood": "neutral", "text": "The pond, the orchard, the gate, the wall. You can't see all four from the ground. But you could from that window in the loft." },
+    { "id": "look_deedbox", "speaker": "Nancy Drew", "mood": "neutral", "text": "This is where Mrs. Coulter kept the deed. It's empty, except for one peppermint." },
+    { "id": "look_tack", "speaker": "Nancy Drew", "mood": "neutral", "text": "One old horseshoe is missing from the row. Left front, I'd bet." },
+    { "id": "look_ladder_no", "speaker": "Nancy Drew", "mood": "neutral", "text": "I could climb up there. But I'd like to know what I'm looking for first." },
+    { "id": "look_piano", "speaker": "Nancy Drew", "mood": "neutral", "text": "It's still in tune. Somebody's been playing it, too. There's no dust on the keys." },
+
+    { "id": "look_lantern", "speaker": "Nancy Drew", "mood": "neutral", "text": "It's a magic lantern. People gave picture shows with these a hundred years ago. And it's still warm." },
+    { "id": "lantern_done", "speaker": "Nancy Drew", "mood": "neutral", "text": "There's our horse. Painted on glass, about three inches high." },
+    { "id": "look_coconut", "speaker": "Nancy Drew", "mood": "neutral", "text": "Coconut shells, and a tray of gravel. That's how they do hoofbeats on the radio." },
+    { "id": "look_paint", "speaker": "Nancy Drew", "mood": "neutral", "text": "Paint that glows in the dark. And a horseshoe, on the end of a stick." },
+    { "id": "look_schedule", "speaker": "Nancy Drew", "mood": "neutral", "text": "The same neat capitals. It's a timetable. And the last line is about Ned." },
+    { "id": "look_peephole", "speaker": "Nancy Drew", "mood": "neutral", "text": "There's a gap between these two walls. It's just wide enough for one careful person." },
+
+    { "id": "nancy_plan_1", "speaker": "Nancy Drew", "mood": "neutral", "text": "I know how he does it, Ned. I'm going to run the horse myself, right now, and see who comes to find out why." },
+    { "id": "ned_plan_1", "speaker": "Ned Nickerson", "mood": "worried", "text": "All right. Where do you want me?" },
+    { "id": "nancy_plan_share", "speaker": "Nancy Drew", "mood": "neutral", "text": "There's a card up there with your name on it. He's planning something. So stay where I can see you, please." },
+    { "id": "ned_plan_share", "speaker": "Ned Nickerson", "mood": "warm", "text": "My name? Well, I'm flattered. Okay. Right here, flashlight on. You'll see me the whole time." },
+    { "id": "nancy_plan_hide", "speaker": "Nancy Drew", "mood": "neutral", "text": "Just stay by the car. It's nothing, really. I'll explain it all later." },
+    { "id": "ned_plan_hide", "speaker": "Ned Nickerson", "mood": "stern", "text": "Later. Sure. You know, that's the part you always say." },
+
+    { "id": "nancy_show_1", "speaker": "Nancy Drew", "mood": "neutral", "text": "Dave, Burt, watch the trees! Here comes the horse!" },
+    { "id": "dave_show_1", "speaker": "Dave Evans", "mood": "surprised", "text": "Oh, that is beautiful! That's the best thing I've ever seen, and I hate it!" },
+    { "id": "burt_show_1", "speaker": "Burt Eddleton", "mood": "worried", "text": "Nancy? There's nobody out here. Nobody's coming." },
+    { "id": "voice_b_1", "speaker": "A Polite Voice", "mood": "neutral", "text": "A charming picture, Miss Drew. You have a gift for it." },
+    { "id": "voice_b_2", "speaker": "A Polite Voice", "mood": "neutral", "text": "And while everyone was looking at the horse, nobody at all was looking at Mr. Nickerson." },
+    { "id": "nancy_show_2", "speaker": "Nancy Drew", "mood": "afraid", "text": "Ned? Ned!" },
+
+    { "id": "look_flashlight", "speaker": "Nancy Drew", "mood": "worried", "text": "His flashlight, still on. He didn't drop it. Somebody set it down, very gently." },
+    { "id": "look_drag", "speaker": "Nancy Drew", "mood": "neutral", "text": "Two sets of footprints, going up to the barn wall. And none coming back." },
+    { "id": "dave_gone_1", "speaker": "Dave Evans", "mood": "worried", "text": "I looked away for ten seconds. Ten seconds, Nancy. He was right there." },
+    { "id": "burt_gone_1", "speaker": "Burt Eddleton", "mood": "stern", "text": "Nobody came past me. I'd swear to it. He didn't go out, so he must have gone in." },
+
+    { "id": "ned_c_1", "speaker": "Ned Nickerson", "mood": "worried", "text": "Okay. Okay, Nickerson. You're in a cellar, your head hurts, and somebody has tucked a blanket around you." },
+    { "id": "ned_c_2", "speaker": "Ned Nickerson", "mood": "neutral", "text": "He said he was sorry about the damp. Who says that?" },
+    { "id": "ned_look_lift", "speaker": "Ned Nickerson", "mood": "neutral", "text": "It's an old grain lift. If I hang the right weight on that hook, the gate should come up." },
+    { "id": "ned_look_tag", "speaker": "Ned Nickerson", "mood": "neutral", "text": "Four gallons exactly, it says. And they left me a five and a three. Naturally." },
+    { "id": "ned_look_tunnel", "speaker": "Ned Nickerson", "mood": "neutral", "text": "That tunnel goes a long way. I can feel air moving. It must run clear up the mountain." },
+    { "id": "ned_look_supper", "speaker": "Ned Nickerson", "mood": "wry", "text": "A sandwich, with the crusts cut off, and a peppermint. I'm being kidnapped by somebody's grandfather." },
+    { "id": "ned_look_scrap", "speaker": "Ned Nickerson", "mood": "neutral", "text": "It's part of a map. Tunnels, under all five places. Nancy's going to want this." },
+    { "id": "ned_lift_done", "speaker": "Ned Nickerson", "mood": "surprised", "text": "Come on, come on. Yes! Going up." },
+
+    { "id": "nancy_r_1", "speaker": "Nancy Drew", "mood": "neutral", "text": "Ned! Are you hurt? Where did he take you?" },
+    { "id": "ned_r_1", "speaker": "Ned Nickerson", "mood": "neutral", "text": "Down. There are tunnels, Nancy, under everything. I never saw his face. He was behind me before I heard a thing." },
+    { "id": "ned_r_told", "speaker": "Ned Nickerson", "mood": "worried", "text": "You warned me, and I stood right there, and it still happened. So whose fault is that?" },
+    { "id": "ned_r_hid", "speaker": "Ned Nickerson", "mood": "stern", "text": "He had my name on a card, and you knew. You looked right at me and said it was nothing." },
+    { "id": "nancy_r_2", "speaker": "Nancy Drew", "mood": "worried", "text": "I should have been down there with you. I couldn't lose you, Ned." },
+    { "id": "ned_r_2", "speaker": "Ned Nickerson", "mood": "stern", "text": "Then stop leaving me by the car. I don't want to be somebody you come home to, after. I want to be in it." },
+    { "id": "nancy_r_3", "speaker": "Nancy Drew", "mood": "worried", "text": "I was trying to keep you safe." },
+    { "id": "ned_r_3", "speaker": "Ned Nickerson", "mood": "worried", "text": "I know. But that wasn't your call. Not by yourself." },
+    { "id": "burt_r_1", "speaker": "Burt Eddleton", "mood": "worried", "text": "I hate to butt in. But there's a light on, way up the mountain. Isn't the inn supposed to be closed?" }
+  ]
+}

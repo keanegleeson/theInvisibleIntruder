@@ -75,6 +75,29 @@ namespace TheInvisibleIntruder.Exploration
             Root = root;
         }
 
+        /// <summary>The step the player is on, matching the hannah_ and carson_ lines in tools/voice/hints.json. Null when nobody can be called.</summary>
+        public virtual string HintKey { get { return null; } }
+
+        /// <summary>A written hint for moments when there is no telephone.</summary>
+        public virtual string QuietHint { get { return "This isn't the moment for a telephone call."; } }
+
+        /// <summary>Which painted view to show for a place, for scenes that change it.</summary>
+        public virtual string View(string place)
+        {
+            return place;
+        }
+
+        /// <summary>Which way Nancy faces after walking into a different set.</summary>
+        public virtual float Facing(string from, string to)
+        {
+            return 0f;
+        }
+
+        public virtual Vector3 Feet(Performer performer)
+        {
+            return performer.Feet;
+        }
+
         public virtual float StartYaw { get { return 0f; } }
 
         public virtual string Set(string place)

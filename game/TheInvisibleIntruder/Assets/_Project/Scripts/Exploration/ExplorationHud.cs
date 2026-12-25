@@ -29,7 +29,7 @@ namespace TheInvisibleIntruder.Exploration
         public bool CloseUpOpen { get; private set; }
         public bool JournalOpen { get; private set; }
 
-        public ExplorationHud(RectTransform canvas, Action openJournal, Action openMenu)
+        public ExplorationHud(RectTransform canvas, Action openJournal, Action openPhone, Action openMenu)
         {
             _canvas = canvas;
             _serif = Font.CreateDynamicFontFromOSFont(new[] { "Georgia", "Times New Roman" }, 32);
@@ -46,8 +46,9 @@ namespace TheInvisibleIntruder.Exploration
             Ui.Box(_bar, "BrassEdge", -1920, ViewHeight, 5760, 3, brass, false);
             Ui.Box(_bar, "BrassLine", -1920, ViewHeight + 8, 5760, 1, new Color(.66f, .47f, .22f, .45f), false);
             Ui.Box(_bar, "Slate", 210, ViewHeight + 20, 1500, BarHeight - 38, new Color(.012f, .02f, .022f), true);
-            BarButton("Journal", 28, openJournal, brass);
-            BarButton("Menu", 1738, openMenu, brass);
+            BarButton("Journal", 28, 26, openJournal, brass);
+            BarButton("Phone", 28, 98, openPhone, brass);
+            BarButton("Menu", 1738, 56, openMenu, brass);
             GameObject words = new GameObject("Words", typeof(RectTransform));
             _words = words.GetComponent<RectTransform>();
             _words.SetParent(_bar, false);
@@ -92,6 +93,13 @@ namespace TheInvisibleIntruder.Exploration
             Style(Ui.Label(_words, "Line", line.text, 246, ViewHeight + 64, 1428, 84, 29, Ui.Cream));
         }
 
+        /// <summary>A thought or notice in the bar, with no voice.</summary>
+        public void ShowNote(string text)
+        {
+            Ui.DestroyChildren(_words);
+            Style(Ui.Label(_words, "Note", text, 246, ViewHeight + 32, 1428, 110, 27, new Color(.90f, .84f, .70f), TextAnchor.MiddleLeft, FontStyle.Italic));
+        }
+
         public void ShowQuestions(List<Question> questions, HashSet<string> asked, Action<Question> ask, Action leave)
         {
             Ui.DestroyChildren(_words);
@@ -120,7 +128,7 @@ namespace TheInvisibleIntruder.Exploration
             }
         }
 
-        public void ShowMenu(Action resume, Action office, Action tent, Action quit)
+        public void ShowMenu(Action resume, Action office, Action tent, Action barn, Action quit)
         {
             _bar.gameObject.SetActive(false);
             Ui.DestroyChildren(_menu);
@@ -141,6 +149,7 @@ namespace TheInvisibleIntruder.Exploration
 
             y = MenuButton("Stop One: Pine Grove Camp", y, office);
             y = MenuButton("Stop Two: Madame Tarantella", y, tent);
+            y = MenuButton("Stop Three: The Red Barn", y, barn);
             MenuButton("Quit", y, quit);
         }
 
@@ -209,11 +218,11 @@ namespace TheInvisibleIntruder.Exploration
             Ui.DestroyChildren(_modal);
         }
 
-        private void BarButton(string label, float x, Action action, Color brass)
+        private void BarButton(string label, float x, float y, Action action, Color brass)
         {
-            Button button = Ui.Button(_bar, label, x, ViewHeight + 56, 154, 66, () => action(), new Color(.075f, .13f, .135f), new Color(.90f, .78f, .56f), 25);
+            Button button = Ui.Button(_bar, label, x, ViewHeight + y, 154, 62, () => action(), new Color(.075f, .13f, .135f), new Color(.90f, .78f, .56f), 25);
             Style(button.GetComponentInChildren<Text>());
-            Ui.Box(_bar, label + "Line", x + 22, ViewHeight + 126, 110, 2, brass, false);
+            Ui.Box(_bar, label + "Line", x + 22, ViewHeight + y + 65, 110, 2, brass, false);
         }
 
         /// <summary>A 1920x1080 area that stays at the bottom centre, whatever shape the window is.</summary>

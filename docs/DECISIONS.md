@@ -47,6 +47,13 @@
 | 40 | 2026-12-24 | Build one stop at a time and review it before the next | Requested by user | Madame Tarantella first, then Red Barn, Mountaintop Inn and the finale |
 | 41 | 2026-12-24 | Madame Tarantella is Mabel Grubb of Trenton, a former vaudeville performer | Default | She was paid by notes and never met the man behind them. "Mr. Shore" is Elias Prizer, never said aloud |
 | 42 | 2026-12-24 | Main menu with chapter choice and automatic saving | Default | The save is "tour.json" in the game's saves folder |
+| 43 | 2026-12-24 | Bess is recast lower: warm and girly, but a normal speaking voice | Requested by user | Her old clip measured about 402 Hz, the new one about 222 Hz. Inspired by the sunny quality the user described, not a copy of any real person's voice |
+| 44 | 2026-12-24 | Nancy can telephone home for hints at every step | Requested by user | Hannah gives a nudge, Carson gives the answer. A "Phone" button on the bar stands for the car telephone. The cellar has no phone, so Ned thinks aloud instead |
+| 45 | 2026-12-24 | The Red Barn is built as Stop Three | Requested by user | Hoofprints, guest book, magic lantern, Ned's kidnapping, a playable cellar escape and the argument |
+| 46 | 2026-12-24 | The choice about telling Ned carries from the tent into the barn | Default | It changes a few lines and never the outcome |
+| 47 | 2026-12-24 | Groundwork for the inn and the finale is written, with two puzzles proven solvable | Requested by user | STOP_FOUR_MOUNTAINTOP_INN.md and STOP_FIVE_ROOM_OF_SKULLS.md. Not playable |
+| 48 | 2026-12-24 | "Mrs. Shore" is a dress form and a tape recorder | Awaiting user review | The *Psycho*-inspired half of the ending. Needs a yes before any voices are recorded |
+| 49 | 2026-12-24 | Rita and Rod Rodriguez are left out of the inn | Default | Leaves room for the scene where Nancy and Ned make up |
 
 ## Revision policy
 

@@ -773,4 +773,5 @@ def main():
     print("ROOM_OK", mode)
 
 
-main()
+if __name__ == "__main__":
+    main()

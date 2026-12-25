@@ -221,35 +221,54 @@ namespace TheInvisibleIntruder.Exploration
         }
     }
 
-    /// <summary>Who sat where on Thursday? Four guests, four belongings, five remarks from Madame's cards.</summary>
-    public sealed class SeatingPanel : PuzzlePanel
+    /// <summary>A two-part logic grid: four slots, each needing one name from two lists, with rules that must all hold.</summary>
+    public sealed class GridPuzzle
     {
-        private readonly int[] _guest = { -1, -1, -1, -1 };
-        private readonly int[] _item = { -1, -1, -1, -1 };
-        private readonly Button[] _guestButtons = new Button[4];
-        private readonly Button[] _itemButtons = new Button[4];
+        public string Title;
+        public string Task;
+        public string Heading;
+        public string Aside;
+        public string Gap;
+        public string Source;
+        public string[] Slots;
+        public string[] First;
+        public string[] Second;
+        public string FirstBlank;
+        public string SecondBlank;
+        public SeatingRule[] Rules;
+        public int[] FirstAnswer;
+        public int[] SecondAnswer;
+    }
+
+    public sealed class GridPanel : PuzzlePanel
+    {
+        private readonly GridPuzzle _puzzle;
+        private readonly int[] _first = { -1, -1, -1, -1 };
+        private readonly int[] _second = { -1, -1, -1, -1 };
+        private readonly Button[] _firstButtons = new Button[4];
+        private readonly Button[] _secondButtons = new Button[4];
         private readonly Action _solved;
 
-        public SeatingPanel(ExplorationHud hud, Action<string> play, Action solved, Action leave)
-            : base(hud, play, "Thursday's Sitting", "Four guests sat in a row. Click a card to change who sat there and what they wore.")
+        public GridPanel(ExplorationHud hud, Action<string> play, GridPuzzle puzzle, Action solved, Action leave)
+            : base(hud, play, puzzle.Title, puzzle.Task)
         {
+            _puzzle = puzzle;
             _solved = solved;
-            Write("Madame's remarks", 60, 138, 700, 36, 27, Red, FontStyle.Italic);
-            for (int i = 0; i < TentContent.SeatingRules.Length; i++)
+            Write(puzzle.Heading, 60, 138, 700, 36, 27, Red, FontStyle.Italic);
+            for (int i = 0; i < puzzle.Rules.Length; i++)
             {
-                Write("\u2022  " + TentContent.SeatingRules[i].Text, 60, 180 + i * 44, 1380, 40, 26, Ink);
+                Write("\u2022  " + puzzle.Rules[i].Text, 60, 180 + i * 44, 1380, 40, 26, Ink);
             }
 
-            Write("One more guest came: a Mr. Shore. And somebody wore a shell pin.", 60, 402, 1380, 36, 24, Brown, FontStyle.Italic);
-            string[] seats = { "Far left", "Second", "Third", "Far right" };
+            Write(puzzle.Aside, 60, 402, 1380, 36, 24, Brown, FontStyle.Italic);
             for (int i = 0; i < 4; i++)
             {
-                int seat = i;
+                int slot = i;
                 float x = 60 + i * 348;
                 Ui.Box(Page, "Card", x, 456, 336, 270, new Color(.82f, .75f, .60f), true);
-                Write(seats[i], x, 468, 336, 36, 24, Brown, FontStyle.Italic, TextAnchor.MiddleCenter);
-                _guestButtons[i] = Press("Who?", x + 18, 514, 300, 86, () => Turn(_guest, seat, TentContent.Guests, _guestButtons, "Who?"), false, 27);
-                _itemButtons[i] = Press("Wearing what?", x + 18, 618, 300, 86, () => Turn(_item, seat, TentContent.Wore, _itemButtons, "Wearing what?"), false, 25);
+                Write(puzzle.Slots[i], x, 468, 336, 36, 24, Brown, FontStyle.Italic, TextAnchor.MiddleCenter);
+                _firstButtons[i] = Press(puzzle.FirstBlank, x + 18, 514, 300, 86, () => Turn(_first, slot, puzzle.First, _firstButtons, puzzle.FirstBlank), false, 27);
+                _secondButtons[i] = Press(puzzle.SecondBlank, x + 18, 618, 300, 86, () => Turn(_second, slot, puzzle.Second, _secondButtons, puzzle.SecondBlank), false, 25);
             }
 
             Press("Leave it for now", 1000, Tall - 86, 210, 60, leave, false, 21);
@@ -258,34 +277,32 @@ namespace TheInvisibleIntruder.Exploration
 
         public void Fill()
         {
-            int[] guests = { 3, 0, 2, 1 };
-            int[] items = { 3, 0, 2, 1 };
             for (int i = 0; i < 4; i++)
             {
-                while (_guest[i] != guests[i]) { Turn(_guest, i, TentContent.Guests, _guestButtons, "Who?"); }
-                while (_item[i] != items[i]) { Turn(_item, i, TentContent.Wore, _itemButtons, "Wearing what?"); }
+                while (_first[i] != _puzzle.FirstAnswer[i]) { Turn(_first, i, _puzzle.First, _firstButtons, _puzzle.FirstBlank); }
+                while (_second[i] != _puzzle.SecondAnswer[i]) { Turn(_second, i, _puzzle.Second, _secondButtons, _puzzle.SecondBlank); }
             }
         }
 
         /// <summary>Moves a card to the next name nobody else is using.</summary>
-        private void Turn(int[] picks, int seat, string[] names, Button[] buttons, string blank)
+        private void Turn(int[] picks, int slot, string[] names, Button[] buttons, string blank)
         {
             Play("sfx_paper");
             Advise("");
             do
             {
-                picks[seat] = picks[seat] == names.Length - 1 ? -1 : picks[seat] + 1;
+                picks[slot] = picks[slot] == names.Length - 1 ? -1 : picks[slot] + 1;
             }
-            while (picks[seat] >= 0 && Taken(picks, seat));
-            Ui.SetButtonLabel(buttons[seat], picks[seat] < 0 ? blank : names[picks[seat]]);
-            Mark(buttons[seat], picks[seat] >= 0);
+            while (picks[slot] >= 0 && Taken(picks, slot));
+            Ui.SetButtonLabel(buttons[slot], picks[slot] < 0 ? blank : names[picks[slot]]);
+            Mark(buttons[slot], picks[slot] >= 0);
         }
 
-        private static bool Taken(int[] picks, int seat)
+        private static bool Taken(int[] picks, int slot)
         {
             for (int i = 0; i < picks.Length; i++)
             {
-                if (i != seat && picks[i] == picks[seat])
+                if (i != slot && picks[i] == picks[slot])
                 {
                     return true;
                 }
@@ -296,29 +313,320 @@ namespace TheInvisibleIntruder.Exploration
 
         private void Check()
         {
-            Dictionary<string, int> seats = new Dictionary<string, int>();
+            Dictionary<string, int> places = new Dictionary<string, int>();
             for (int i = 0; i < 4; i++)
             {
-                if (_guest[i] < 0 || _item[i] < 0)
+                if (_first[i] < 0 || _second[i] < 0)
                 {
-                    Advise("There are still gaps in the row.");
+                    Advise(_puzzle.Gap);
                     return;
                 }
 
-                seats[TentContent.Guests[_guest[i]]] = i;
-                seats[TentContent.Wore[_item[i]]] = i;
+                places[_puzzle.First[_first[i]]] = i;
+                places[_puzzle.Second[_second[i]]] = i;
             }
 
-            foreach (SeatingRule rule in TentContent.SeatingRules)
+            foreach (SeatingRule rule in _puzzle.Rules)
             {
-                if (!rule.Test(seats))
+                if (!rule.Test(places))
                 {
-                    Advise("That can't be right. The card says: " + rule.Text);
+                    Advise("That can't be right. " + _puzzle.Source + rule.Text);
                     return;
                 }
             }
 
             _solved();
+        }
+    }
+
+    /// <summary>Four lines of hoofprints. Which came from a horse, and what was the horse doing?</summary>
+    public sealed class TracksPanel : PuzzlePanel
+    {
+        private readonly int[] _picked = { -1, -1, -1, -1 };
+        private readonly Button[,] _buttons = new Button[4, 4];
+        private readonly Action _done;
+
+        public TracksPanel(ExplorationHud hud, Action<string> play, Action done)
+            : base(hud, play, "Four Lines of Hoofprints", "Here they are, drawn to scale, left to right. Decide what made each line. Big prints are front feet, small ones are hind feet.")
+        {
+            _done = done;
+            for (int row = 0; row < 4; row++)
+            {
+                float y = 150 + row * 148;
+                Ui.Box(Page, "Mud", 60, y, 800, 134, new Color(.80f, .72f, .56f), true);
+                Ui.Picture(Page, "Tracks", Resources.Load<Texture2D>("Rooms/tracks_" + BarnContent.TrackSheets[row]), 70, y + 12, 780, 109);
+                for (int i = 0; i < 4; i++)
+                {
+                    int line = row;
+                    int answer = i;
+                    _buttons[row, i] = Press(BarnContent.TrackAnswers[i], 884 + i % 2 * 282, y + 6 + i / 2 * 64, 272, 56, () => Pick(line, answer));
+                }
+            }
+
+            Press(CheckLabel, 1130, Tall - 86, 310, 60, Check, true, 25);
+        }
+
+        public void Fill(bool right)
+        {
+            for (int i = 0; i < 4; i++)
+            {
+                Pick(i, right ? BarnContent.TrackKey[i] : 0);
+            }
+
+            if (!right)
+            {
+                Check();
+            }
+        }
+
+        private void Pick(int line, int answer)
+        {
+            _picked[line] = answer;
+            Play("sfx_click");
+            Advise("");
+            for (int i = 0; i < 4; i++)
+            {
+                Mark(_buttons[line, i], i == answer);
+            }
+        }
+
+        private void Check()
+        {
+            for (int i = 0; i < 4; i++)
+            {
+                if (_picked[i] < 0)
+                {
+                    Advise("I haven't decided about all of them yet.");
+                    return;
+                }
+
+                if (_picked[i] != BarnContent.TrackKey[i])
+                {
+                    Advise("Look again at line " + (i + 1) + ". " + BarnContent.TrackNudges[i]);
+                    return;
+                }
+            }
+
+            _done();
+        }
+    }
+
+    /// <summary>The magic lantern: a lens turns its picture over both ways, and must be drawn out to suit the distance.</summary>
+    public sealed class LanternPanel : PuzzlePanel
+    {
+        private static readonly string[] Sheets = { "ghost_horse_blur", "ghost_horse_soft", "ghost_horse" };
+        private readonly RawImage _slide;
+        private readonly RawImage _wall;
+        private readonly Button[] _lens = new Button[3];
+        private readonly Action _solved;
+        private bool _inverted;
+        private bool _reversed;
+        private int _focus;
+
+        public LanternPanel(ExplorationHud hud, Action<string> play, Action solved, Action leave)
+            : base(hud, play, "The Magic Lantern", "Make the wall show what the guests saw: a sharp white horse, right way up, running left toward the pond.")
+        {
+            _solved = solved;
+            Write("The slide, in its holder", 60, 156, 520, 34, 25, Red, FontStyle.Italic);
+            Ui.Box(Page, "Frame", 60, 196, 480, 360, new Color(.24f, .13f, .06f), true);
+            Ui.Box(Page, "Glass", 78, 214, 444, 324, new Color(.07f, .09f, .13f), false);
+            _slide = Ui.Picture(Page, "Slide", Resources.Load<Texture2D>("Rooms/ghost_horse"), 84, 218, 432, 316);
+            Write("The white wall, sixty feet away", 600, 156, 840, 34, 25, Red, FontStyle.Italic);
+            Ui.Box(Page, "Wall", 600, 196, 840, 520, new Color(.10f, .115f, .15f), false);
+            for (int i = 0; i < 21; i++)
+            {
+                Ui.Box(Page, "Board", 600 + i * 40, 196, 38, 520, new Color(.17f, .19f, .24f), false);
+            }
+
+            _wall = Ui.Picture(Page, "Beam", null, 690, 206, 660, 495);
+            Press("Turn it upside down", 60, 574, 232, 56, () => { _inverted = !_inverted; Moved(); }, false, 21);
+            Press("Turn it back to front", 308, 574, 232, 56, () => { _reversed = !_reversed; Moved(); }, false, 21);
+            string[] names = { "Lens: near", "Lens: middle", "Lens: far" };
+            for (int i = 0; i < 3; i++)
+            {
+                int stop = i;
+                _lens[i] = Press(names[i], 60 + i * 163, 646, 154, 56, () => { _focus = stop; Moved(); }, false, 21);
+            }
+
+            Press("Leave it for now", 1000, Tall - 86, 210, 60, leave, false, 21);
+            Press(CheckLabel, 1226, Tall - 86, 214, 60, Check, true, 21);
+            Show();
+        }
+
+        public static bool Works(bool inverted, bool reversed, int focus)
+        {
+            return inverted && reversed && focus == 2;
+        }
+
+        public void Set(bool inverted, bool reversed, int focus)
+        {
+            _inverted = inverted;
+            _reversed = reversed;
+            _focus = focus;
+            Show();
+        }
+
+        private void Moved()
+        {
+            Play("sfx_slide");
+            Advise("");
+            Show();
+        }
+
+        private void Show()
+        {
+            _slide.uvRect = Turned(_inverted, _reversed);
+            _wall.texture = Resources.Load<Texture2D>("Rooms/" + Sheets[_focus]);
+            _wall.uvRect = Turned(!_inverted, !_reversed);
+            _wall.color = new Color(1, 1, 1, .62f + .19f * _focus);
+            for (int i = 0; i < 3; i++)
+            {
+                Mark(_lens[i], i == _focus);
+            }
+        }
+
+        private static Rect Turned(bool inverted, bool reversed)
+        {
+            return new Rect(reversed ? 1 : 0, inverted ? 1 : 0, reversed ? -1 : 1, inverted ? -1 : 1);
+        }
+
+        private void Check()
+        {
+            if (Works(_inverted, _reversed, _focus))
+            {
+                _solved();
+            }
+            else if (!_inverted)
+            {
+                Advise("A horse on its head wouldn't frighten anybody. Light crosses over as it goes through a lens.");
+            }
+            else if (!_reversed)
+            {
+                Advise("It's running the wrong way. The lens swaps left and right, too.");
+            }
+            else
+            {
+                Advise("It's only a smudge. That wall is a good long way off, and the lens should be set for it.");
+            }
+        }
+    }
+
+    /// <summary>Two pails and a barrel. The lift wants four gallons, and there is no four-gallon pail.</summary>
+    public sealed class Pails
+    {
+        public const int Big = 5;
+        public const int Small = 3;
+        public const int Wanted = 4;
+
+        public static readonly string[] Moves = { "Fill the 5", "Empty the 5", "Pour 5 into 3", "Fill the 3", "Empty the 3", "Pour 3 into 5" };
+
+        public int Five { get; private set; }
+        public int Three { get; private set; }
+
+        public Pails(int five = 0, int three = 0)
+        {
+            Five = five;
+            Three = three;
+        }
+
+        public Pails After(int move)
+        {
+            int down = Math.Min(Five, Small - Three);
+            int up = Math.Min(Three, Big - Five);
+            switch (move)
+            {
+                case 0: return new Pails(Big, Three);
+                case 1: return new Pails(0, Three);
+                case 2: return new Pails(Five - down, Three + down);
+                case 3: return new Pails(Five, Small);
+                case 4: return new Pails(Five, 0);
+                default: return new Pails(Five + up, Three - up);
+            }
+        }
+    }
+
+    public sealed class PailPanel : PuzzlePanel
+    {
+        private const float Unit = 58f;
+        private readonly RectTransform[] _water = new RectTransform[2];
+        private readonly Text[] _amount = new Text[2];
+        private readonly Action _solved;
+        private Pails _pails = new Pails();
+
+        public PailPanel(ExplorationHud hud, Action<string> play, Action solved, Action leave)
+            : base(hud, play, "The Grain Lift", "The hook needs a weight of exactly four gallons. There's a rain barrel with a tap, a five-gallon pail and a three-gallon pail.")
+        {
+            _solved = solved;
+            Color wood = new Color(.36f, .21f, .11f);
+            Color dark = new Color(.13f, .08f, .05f);
+            Color iron = new Color(.20f, .19f, .19f);
+            for (int i = 0; i < 2; i++)
+            {
+                int size = i == 0 ? Pails.Big : Pails.Small;
+                float x = i == 0 ? 170 : 560;
+                float wide = i == 0 ? 270 : 220;
+                float tall = size * Unit;
+                float floor = 640;
+                Ui.Box(Page, "Pail", x - 14, floor - tall - 18, wide + 28, tall + 32, wood, true);
+                Ui.Box(Page, "Inside", x, floor - tall - 6, wide, tall + 6, dark, false);
+                _water[i] = Ui.Box(Page, "Water", x, floor, wide, 0, new Color(.22f, .43f, .52f), false);
+                for (int k = 1; k < size; k++)
+                {
+                    Ui.Box(Page, "Mark", x, floor - k * Unit, 34, 2, new Color(.85f, .75f, .55f, .7f), false);
+                }
+
+                Ui.Box(Page, "Hoop", x - 16, floor - 34, wide + 32, 12, iron, false);
+                Ui.Box(Page, "Hoop", x - 16, floor - tall + 12, wide + 32, 12, iron, false);
+                _amount[i] = Write("", x - 40, 664, wide + 80, 40, 27, Ink, FontStyle.Normal, TextAnchor.MiddleCenter);
+            }
+
+            for (int i = 0; i < Pails.Moves.Length; i++)
+            {
+                int move = i;
+                Press(Pails.Moves[i], 900, 196 + i * 74, 540, 62, () => Move(move), false, 25);
+            }
+
+            Press("Hang the big pail on the hook", 900, 652, 540, 66, Hang, true, 25);
+            Press("Leave it for now", 1226, Tall - 86, 214, 60, leave, false, 21);
+            Show();
+        }
+
+        public void Move(int move)
+        {
+            Pails next = _pails.After(move);
+            if (next.Five == _pails.Five && next.Three == _pails.Three)
+            {
+                Play("sfx_click");
+                return;
+            }
+
+            Play("sfx_water");
+            _pails = next;
+            Advise("");
+            Show();
+        }
+
+        public void Hang()
+        {
+            Play("sfx_lever");
+            if (_pails.Five == Pails.Wanted)
+            {
+                _solved();
+                return;
+            }
+
+            Play("sfx_groan");
+            Advise(_pails.Five == 0 ? "An empty pail won't lift anything." : _pails.Five < Pails.Wanted ? "The gate shivers, and stays put. That's too light." : "It lurches and jams. That's too heavy.");
+        }
+
+        private void Show()
+        {
+            int[] held = { _pails.Five, _pails.Three };
+            for (int i = 0; i < 2; i++)
+            {
+                Ui.Place(_water[i], i == 0 ? 170 : 560, 640 - held[i] * Unit, i == 0 ? 270 : 220, held[i] * Unit);
+                _amount[i].text = held[i] + (held[i] == 1 ? " gallon" : " gallons");
+            }
         }
     }
 }

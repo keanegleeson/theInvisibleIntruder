@@ -81,6 +81,20 @@ namespace TheInvisibleIntruder.Exploration
             }
         }
 
+        public override string HintKey
+        {
+            get
+            {
+                if (Knows("distracted")) { return Ready ? "t_confront" : !Knows("machine") ? "t_machine" : !Knows("orders") ? "t_desk" : "t_seats"; }
+                return !Knows("seance") ? "t_meet" : Knows("sorted") ? "t_lure" : KnowsAll("b_lavender", "ball") ? "t_sort" : "t_look";
+            }
+        }
+
+        public override float Facing(string from, string to)
+        {
+            return Set(from) == "back" ? -20f : 0f;
+        }
+
         public override string Set(string place)
         {
             return place == "field" || place == "generator" ? "field" : place == "back" ? "back" : "parlor";
@@ -290,7 +304,7 @@ namespace TheInvisibleIntruder.Exploration
 
             Root.Hud.ClearWords();
             bool solved = false;
-            yield return Root.Solve(done => new SeatingPanel(Root.Hud, Root.Play, () => { solved = true; done(); }, done));
+            yield return Root.Solve(done => new GridPanel(Root.Hud, Root.Play, TentContent.Seating, () => { solved = true; done(); }, done));
             if (solved && !Knows("seated"))
             {
                 Root.Learn("seated");
@@ -342,8 +356,8 @@ namespace TheInvisibleIntruder.Exploration
             Root.Scene(false);
             yield return new WaitForSeconds(1.2f);
             yield return Root.Fade(1f, .8f, null);
-            yield return Root.Card("The tour continues at the Red Barn\n<size=26>End of this section. Thank you for playing.</size>", 6f);
-            Root.ShowMenu();
+            yield return new WaitForSeconds(.8f);
+            Root.Begin(new BarnChapter());
         }
 
         /// <summary>Nancy answers a claim with evidence. A wrong pick gets a retort and another try.</summary>
@@ -460,7 +474,7 @@ namespace TheInvisibleIntruder.Exploration
             yield return Root.Do("cards");
             yield return new WaitUntil(() => Root.Solving || Root.SkipNow());
             yield return null;
-            ((SeatingPanel)Root.Puzzle).Fill();
+            ((GridPanel)Root.Puzzle).Fill();
             yield return Root.Shot(folder, "t16_seating");
             Root.Press(PuzzlePanel.CheckLabel);
             yield return Root.UntilFree();
@@ -486,9 +500,6 @@ namespace TheInvisibleIntruder.Exploration
             yield return new WaitUntil(() => Root.SpokenId == "voice_t_1" || Root.SkipNow());
             yield return new WaitForSeconds(1f);
             yield return Root.Shot(folder, "t21_voice");
-            yield return new WaitUntil(() => Root.InMenu || Root.SkipNow());
-            yield return new WaitForSeconds(1.5f);
-            yield return Root.Shot(folder, "t22_menu");
         }
     }
 }

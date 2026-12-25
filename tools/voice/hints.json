@@ -1,0 +1,63 @@
+{
+  "voices": {
+    "Hannah Gruen": {
+      "persona": "A woman of about sixty with a warm, soft, motherly alto and a gentle Midwestern accent. Unhurried, kind, a little amused, talking on the telephone from her own kitchen to a girl she raised. Natural and intimate.",
+      "sample": "Well, I've got bread in the oven and nowhere to be, so you take your time, dear. Tell me what's bothering you. And have you had anything to eat today?",
+      "telephone": "soft",
+      "hertz": 190
+    },
+    "Carson Drew": {
+      "persona": "A man of about fifty with a warm, deep, steady baritone and a clear American accent. A thoughtful lawyer talking on the telephone to his grown daughter. Calm, dry, affectionate, direct. Natural conversation, never a narrator.",
+      "sample": "I trust your judgment, Nancy, I always have. But let's look at what we can actually prove. Start with the facts, and tell me what they have in common.",
+      "telephone": "soft",
+      "hertz": 110
+    }
+  },
+  "lines": [
+    { "id": "hannah_hi_1", "speaker": "Hannah Gruen", "mood": "warm", "text": "Drew residence. Oh, Nancy! I was hoping that was you." },
+    { "id": "hannah_hi_2", "speaker": "Hannah Gruen", "mood": "warm", "text": "Hello, dear. Are you stuck, or just hungry?" },
+    { "id": "carson_hi_1", "speaker": "Carson Drew", "mood": "warm", "text": "Carson Drew. Nancy? Good. Tell me where things stand." },
+    { "id": "carson_hi_2", "speaker": "Carson Drew", "mood": "warm", "text": "Hello, Nancy. All right, let's think it through together." },
+    { "id": "hannah_bye", "speaker": "Hannah Gruen", "mood": "warm", "text": "Be careful, now. And wear a sweater." },
+    { "id": "carson_bye", "speaker": "Carson Drew", "mood": "warm", "text": "Call me any time. I mean that." },
+
+    { "id": "hannah_o_meet", "speaker": "Hannah Gruen", "mood": "neutral", "text": "I'd start by saying hello to the poor woman. She asked you to come, after all." },
+    { "id": "carson_o_meet", "speaker": "Carson Drew", "mood": "neutral", "text": "Lena Hart is your client. She's behind the counter. Go and talk to her first." },
+    { "id": "hannah_o_look", "speaker": "Hannah Gruen", "mood": "neutral", "text": "Anybody who runs a camp keeps careful track of who's in which cabin. See if everything adds up." },
+    { "id": "carson_o_look", "speaker": "Carson Drew", "mood": "neutral", "text": "Compare the guest register on the counter with the key board on the wall. One cabin won't match." },
+    { "id": "hannah_o_ask", "speaker": "Hannah Gruen", "mood": "neutral", "text": "If something's missing, I'd ask the person who dusts around it." },
+    { "id": "carson_o_ask", "speaker": "Carson Drew", "mood": "neutral", "text": "Cabin Seven is closed, but its key is gone. Ask Lena about it directly." },
+
+    { "id": "hannah_t_meet", "speaker": "Hannah Gruen", "mood": "neutral", "text": "George got there ahead of you, didn't she? That girl doesn't miss much." },
+    { "id": "carson_t_meet", "speaker": "Carson Drew", "mood": "neutral", "text": "Talk to George, outside the tent. Then go in through the red curtains." },
+    { "id": "hannah_t_look", "speaker": "Hannah Gruen", "mood": "neutral", "text": "My aunt used to read tea leaves. Half of it was watching people come in the door. Have a good look at that table, and ask Bess what she remembers." },
+    { "id": "carson_t_look", "speaker": "Carson Drew", "mood": "neutral", "text": "Look closely at the crystal ball, and ask Bess about her grandmother. After that, go over the reading with her." },
+    { "id": "hannah_t_sort", "speaker": "Hannah Gruen", "mood": "neutral", "text": "Some things are true of everybody, dear. Some she could see for herself. It's whatever is left over that would worry me." },
+    { "id": "carson_t_sort", "speaker": "Carson Drew", "mood": "neutral", "text": "Ask Bess to go over what Madame said. Being generous, or laughing to be polite, fits anyone. The lavender and the greeting, she noticed. Only the key had to come from somebody else." },
+    { "id": "hannah_t_lure", "speaker": "Hannah Gruen", "mood": "neutral", "text": "You can't poke around with the lady sitting right there. Bess could talk the ears off a cornfield. Let her." },
+    { "id": "carson_t_lure", "speaker": "Carson Drew", "mood": "neutral", "text": "Ask Bess to take Madame outside. Then go through the dark curtain, at the back of the parlor." },
+    { "id": "hannah_t_machine", "speaker": "Hannah Gruen", "mood": "neutral", "text": "It's like any recipe. Read the card all the way through before you touch a thing." },
+    { "id": "carson_t_machine", "speaker": "Carson Drew", "mood": "neutral", "text": "Pull the bellows first. Then the rain, the valve, the pipe, and the iron sheet last." },
+    { "id": "hannah_t_desk", "speaker": "Hannah Gruen", "mood": "neutral", "text": "People always leave the important papers right where they were working." },
+    { "id": "carson_t_desk", "speaker": "Carson Drew", "mood": "neutral", "text": "Read the card in the middle of Madame's desk. I'd like to know who's giving her instructions." },
+    { "id": "hannah_t_seats", "speaker": "Hannah Gruen", "mood": "neutral", "text": "When I seat a dinner party, I start with the fussiest guest and work outward." },
+    { "id": "carson_t_seats", "speaker": "Carson Drew", "mood": "neutral", "text": "From left to right, it's Mr. Shore with the shell pin, Mrs. Halloran with the brooch, Miss Pruitt in the hat, and Mr. Voss in the gloves." },
+    { "id": "hannah_t_confront", "speaker": "Hannah Gruen", "mood": "neutral", "text": "You've got it all now, haven't you? I can hear it in your voice. Go and have it out with her." },
+    { "id": "carson_t_confront", "speaker": "Carson Drew", "mood": "neutral", "text": "Go back to the parlor. Show her the thunder machine first, then the card with your names, and then the guest cards." },
+
+    { "id": "hannah_b_meet", "speaker": "Hannah Gruen", "mood": "neutral", "text": "Is Ned there with you? Then why are you talking to me? Go and talk to him." },
+    { "id": "carson_b_meet", "speaker": "Carson Drew", "mood": "neutral", "text": "Speak to Ned in the yard. He's been there all afternoon, and he'll know what's happened." },
+    { "id": "hannah_b_tracks", "speaker": "Hannah Gruen", "mood": "neutral", "text": "Dave grew up around horses. If there's something wrong with those tracks, he'll be the one to see it." },
+    { "id": "carson_b_tracks", "speaker": "Carson Drew", "mood": "neutral", "text": "Look at the hoofprints in the yard, then go over them with Dave. A walk is even. A trot lands in pairs. A gallop leaves a long gap. The one left over isn't a horse at all." },
+    { "id": "hannah_b_times", "speaker": "Hannah Gruen", "mood": "neutral", "text": "Four people saw that horse. I'd want to know where each of them was standing, and when." },
+    { "id": "carson_b_times", "speaker": "Carson Drew", "mood": "neutral", "text": "Use the guest book on the table inside. In order, it was Mr. Lyle at the pond, Mrs. Beck at the orchard, Mr. Ames at the gate, and Miss Dunn by the wall." },
+    { "id": "hannah_b_loft", "speaker": "Hannah Gruen", "mood": "neutral", "text": "If everybody's looking out, dear, I'd be looking up." },
+    { "id": "carson_b_loft", "speaker": "Carson Drew", "mood": "neutral", "text": "One window overlooks all four places, and it's in the hayloft. Take the ladder, inside the barn." },
+    { "id": "hannah_b_lantern", "speaker": "Hannah Gruen", "mood": "neutral", "text": "Your father's vacation slides always come out upside down the first time. Every single year." },
+    { "id": "carson_b_lantern", "speaker": "Carson Drew", "mood": "neutral", "text": "A lens turns a picture over, so the slide goes in upside down and backward. Then set the lens to far, because that wall is sixty feet away." },
+    { "id": "hannah_b_plan", "speaker": "Hannah Gruen", "mood": "neutral", "text": "Whatever you're planning, tell Ned. I mean all of it, Nancy." },
+    { "id": "carson_b_plan", "speaker": "Carson Drew", "mood": "neutral", "text": "You have what you need. Go down and tell Ned what you mean to do." },
+    { "id": "hannah_b_gone", "speaker": "Hannah Gruen", "mood": "worried", "text": "Oh, Nancy. All right. Breathe. He was standing right there, so start right there." },
+    { "id": "carson_b_gone", "speaker": "Carson Drew", "mood": "stern", "text": "I'm calling the sheriff on the other line. Look at the spot where Ned was standing, and see where the trail goes." }
+  ]
+}

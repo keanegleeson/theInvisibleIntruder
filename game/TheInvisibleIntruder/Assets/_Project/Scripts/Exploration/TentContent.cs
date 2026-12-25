@@ -158,6 +158,14 @@ namespace TheInvisibleIntruder.Exploration
             new SeatingRule { Text = "The gray gloves were nowhere beside the brooch.", Test = s => Mathf.Abs(s["gray gloves"] - s["a pearl brooch"]) != 1 }
         };
 
+        public static readonly GridPuzzle Seating = new GridPuzzle
+        {
+            Title = "Thursday's Sitting", Task = "Four guests sat in a row. Click a card to change who sat there and what they wore.", Heading = "Madame's remarks",
+            Aside = "One more guest came: a Mr. Shore. And somebody wore a shell pin.", Gap = "There are still gaps in the row.", Source = "The card says: ",
+            Slots = new[] { "Far left", "Second", "Third", "Far right" }, First = Guests, Second = Wore, FirstBlank = "Who?", SecondBlank = "Wearing what?", Rules = SeatingRules,
+            FirstAnswer = new[] { 3, 0, 2, 1 }, SecondAnswer = new[] { 3, 0, 2, 1 }
+        };
+
         public static readonly Dictionary<string, string> JournalNotes = new Dictionary<string, string>
         {
             { "g_thunder", "George heard thunder inside the tent only. She felt it in her feet before she heard it." },

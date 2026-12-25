@@ -1,0 +1,640 @@
+fileFormatVersion: 2
+guid: 4608769ab86e2274ebfb9ca15c9a14b9
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 250927194889749661
+    second: tracks_trot_0
+  - first:
+      213: 4586109815353202828
+    second: tracks_trot_1
+  - first:
+      213: -1750222641882722882
+    second: tracks_trot_2
+  - first:
+      213: -7182681805787661753
+    second: tracks_trot_3
+  - first:
+      213: -8631211765593930162
+    second: tracks_trot_4
+  - first:
+      213: -7064855049920606399
+    second: tracks_trot_5
+  - first:
+      213: 8451569423667776912
+    second: tracks_trot_6
+  - first:
+      213: 4050501697875207904
+    second: tracks_trot_7
+  - first:
+      213: -7959075555386393773
+    second: tracks_trot_8
+  - first:
+      213: -7922068041302969972
+    second: tracks_trot_9
+  - first:
+      213: 6061999866691927468
+    second: tracks_trot_10
+  - first:
+      213: -3126288531263635155
+    second: tracks_trot_11
+  - first:
+      213: -6681075996796609350
+    second: tracks_trot_12
+  - first:
+      213: 7144312831466345280
+    second: tracks_trot_13
+  - first:
+      213: -1705527119774485107
+    second: tracks_trot_14
+  - first:
+      213: -6583151194428194051
+    second: tracks_trot_15
+  - first:
+      213: 599581556037944336
+    second: tracks_trot_16
+  - first:
+      213: 3490500079699045147
+    second: tracks_trot_17
+  - first:
+      213: -1501211097578322459
+    second: tracks_trot_18
+  - first:
+      213: -3409173184837871910
+    second: tracks_trot_19
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 0
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 8192
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: tracks_trot_0
+      rect:
+        serializedVersion: 2
+        x: 83
+        y: 113
+        width: 56
+        height: 53
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d9483eb44f87b7300800000000000000
+      internalID: 250927194889749661
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: tracks_trot_1
+      rect:
+        serializedVersion: 2
+        x: 187
+        y: 112
+        width: 48
+        height: 47
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c885f0d249225af30800000000000000
+      internalID: 4586109815353202828
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: tracks_trot_2
+      rect:
+        serializedVersion: 2
+        x: 388
+        y: 114
+        width: 56
+        height: 53
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ebd0cb0c7c5f5b7e0800000000000000
+      internalID: -1750222641882722882
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: tracks_trot_3
+      rect:
+        serializedVersion: 2
+        x: 485
+        y: 114
+        width: 49
+        height: 47
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 74a7d5ff3fcf15c90800000000000000
+      internalID: -7182681805787661753
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: tracks_trot_4
+      rect:
+        serializedVersion: 2
+        x: 683
+        y: 118
+        width: 56
+        height: 53
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e460a9a11a6c73880800000000000000
+      internalID: -8631211765593930162
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: tracks_trot_5
+      rect:
+        serializedVersion: 2
+        x: 790
+        y: 117
+        width: 50
+        height: 47
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 14f8bd763c794fd90800000000000000
+      internalID: -7064855049920606399
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: tracks_trot_6
+      rect:
+        serializedVersion: 2
+        x: 989
+        y: 118
+        width: 55
+        height: 52
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 09d454ccc910a4570800000000000000
+      internalID: 8451569423667776912
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: tracks_trot_7
+      rect:
+        serializedVersion: 2
+        x: 1087
+        y: 118
+        width: 49
+        height: 47
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e6e7ff65d5463830800000000000000
+      internalID: 4050501697875207904
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: tracks_trot_8
+      rect:
+        serializedVersion: 2
+        x: 1286
+        y: 110
+        width: 56
+        height: 52
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 35bf2bc83feab8190800000000000000
+      internalID: -7959075555386393773
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: tracks_trot_9
+      rect:
+        serializedVersion: 2
+        x: 1392
+        y: 112
+        width: 49
+        height: 47
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c8179afd6192f0290800000000000000
+      internalID: -7922068041302969972
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: tracks_trot_10
+      rect:
+        serializedVersion: 2
+        x: 38
+        y: 47
+        width: 50
+        height: 47
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cad33aac2cc802450800000000000000
+      internalID: 6061999866691927468
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: tracks_trot_11
+      rect:
+        serializedVersion: 2
+        x: 232
+        y: 42
+        width: 55
+        height: 53
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d2147a405213d94d0800000000000000
+      internalID: -3126288531263635155
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: tracks_trot_12
+      rect:
+        serializedVersion: 2
+        x: 335
+        y: 47
+        width: 50
+        height: 47
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: abc9c8d57cc0843a0800000000000000
+      internalID: -6681075996796609350
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: tracks_trot_13
+      rect:
+        serializedVersion: 2
+        x: 536
+        y: 43
+        width: 55
+        height: 53
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 04311d30ba2b52360800000000000000
+      internalID: 7144312831466345280
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: tracks_trot_14
+      rect:
+        serializedVersion: 2
+        x: 638
+        y: 46
+        width: 49
+        height: 47
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d85fb0fee10c458e0800000000000000
+      internalID: -1705527119774485107
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: tracks_trot_15
+      rect:
+        serializedVersion: 2
+        x: 837
+        y: 41
+        width: 56
+        height: 53
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: df24b612ed2f3a4a0800000000000000
+      internalID: -6583151194428194051
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: tracks_trot_16
+      rect:
+        serializedVersion: 2
+        x: 936
+        y: 44
+        width: 49
+        height: 47
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 014848d9f34225800800000000000000
+      internalID: 599581556037944336
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: tracks_trot_17
+      rect:
+        serializedVersion: 2
+        x: 1138
+        y: 48
+        width: 54
+        height: 52
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b1b2fea345fb07030800000000000000
+      internalID: 3490500079699045147
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: tracks_trot_18
+      rect:
+        serializedVersion: 2
+        x: 1241
+        y: 45
+        width: 50
+        height: 47
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5e548f3e570aa2be0800000000000000
+      internalID: -1501211097578322459
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: tracks_trot_19
+      rect:
+        serializedVersion: 2
+        x: 1436
+        y: 49
+        width: 56
+        height: 53
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ad693fb0d0f20b0d0800000000000000
+      internalID: -3409173184837871910
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      tracks_trot_0: 250927194889749661
+      tracks_trot_1: 4586109815353202828
+      tracks_trot_10: 6061999866691927468
+      tracks_trot_11: -3126288531263635155
+      tracks_trot_12: -6681075996796609350
+      tracks_trot_13: 7144312831466345280
+      tracks_trot_14: -1705527119774485107
+      tracks_trot_15: -6583151194428194051
+      tracks_trot_16: 599581556037944336
+      tracks_trot_17: 3490500079699045147
+      tracks_trot_18: -1501211097578322459
+      tracks_trot_19: -3409173184837871910
+      tracks_trot_2: -1750222641882722882
+      tracks_trot_3: -7182681805787661753
+      tracks_trot_4: -8631211765593930162
+      tracks_trot_5: -7064855049920606399
+      tracks_trot_6: 8451569423667776912
+      tracks_trot_7: 4050501697875207904
+      tracks_trot_8: -7959075555386393773
+      tracks_trot_9: -7922068041302969972
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}

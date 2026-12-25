@@ -12,7 +12,8 @@
       "like": "Madame Tarantella"
     },
     "Bess Marvin": {
-      "persona": "A cheerful American girl of nineteen with a light, sweet, bubbly soprano. Warm, expressive, easily thrilled and easily spooked. Natural, lively conversation with a close friend.",
+      "persona": "An American woman of twenty-one with a warm, smooth, slightly husky mezzo voice at a relaxed medium-low pitch. Sunny, charming, feminine and playful, with an easy smile in it. Natural, unhurried conversation with her best friend. Never squeaky, never childish, never a cartoon.",
+      "hertz": 195,
       "sample": "Oh, I know it's silly, but I just love this sort of thing! My cousin says I'd believe a talking dog. Well, maybe I would. Wouldn't you want to hear what it had to say?"
     },
     "George Fayne": {

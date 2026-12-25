@@ -82,6 +82,49 @@ CAST = {
         "clothes": ["toigo_fisherman_sweater", "toigo_wool_pants", "toigo_flats"],
         "dye": {"toigo_fisherman_sweater": (0.62, 0.40, 0.12)},
     },
+    "ned": {
+        "macro": {"gender": 1.0, "age": 0.48, "muscle": 0.62, "weight": 0.44, "proportions": 0.75, "height": 0.56,
+                  "race": {"asian": 0.0, "caucasian": 1.0, "african": 0.0}},
+        "targets": {"head/head-rectangular": 0.3, "chin/chin-jaw-drop-incr": 0.15, "chin/chin-width-incr": 0.25, "mouth/mouth-angles-up": 0.35, "nose/nose-hump-decr": 0.2,
+                    "eyebrows/eyebrows-trans-up": 0.3, "eyes/l-eye-scale-incr": 0.2, "eyes/r-eye-scale-incr": 0.2},
+        "skin": "young_caucasian_male",
+        "hair": "short02",
+        "hair_tint": (0.062, 0.030, 0.014),
+        "hair_gain": 1.7,
+        "eyes": "brown",
+        "eyebrows": "eyebrow001",
+        "brow_tint": (0.24, 0.16, 0.10),
+        "clothes": ["male_casualsuit01", "shoes01"],
+    },
+    "burt": {
+        "macro": {"gender": 1.0, "age": 0.48, "muscle": 0.80, "weight": 0.62, "proportions": 0.55, "height": 0.62,
+                  "race": {"asian": 0.0, "caucasian": 1.0, "african": 0.0}},
+        "targets": {"head/head-square": 0.55, "chin/chin-width-incr": 0.5, "neck/neck-scale-horiz-incr": 0.4, "nose/nose-scale-horiz-incr": 0.35, "mouth/mouth-angles-up": 0.25,
+                    "eyebrows/eyebrows-trans-up": 0.35, "head/head-fat-incr": 0.2},
+        "skin": "young_caucasian_male2",
+        "hair": "short01",
+        "hair_tint": (0.30, 0.18, 0.075),
+        "hair_gain": 2.6,
+        "eyes": "blue",
+        "eyebrows": "eyebrow001",
+        "brow_tint": (0.42, 0.29, 0.17),
+        "clothes": ["toigo_fisherman_sweater", "toigo_wool_pants", "shoes04"],
+        "dye": {"toigo_fisherman_sweater": (0.11, 0.010, 0.016)},
+    },
+    "dave": {
+        "macro": {"gender": 1.0, "age": 0.46, "muscle": 0.48, "weight": 0.36, "proportions": 0.65, "height": 0.52,
+                  "race": {"asian": 0.0, "caucasian": 1.0, "african": 0.0}},
+        "targets": {"head/head-oval": 0.5, "nose/nose-point-up": 0.35, "nose/nose-scale-vert-incr": 0.2, "mouth/mouth-scale-horiz-incr": 0.45, "mouth/mouth-angles-up": 0.5,
+                    "chin/chin-width-decr": 0.25, "eyebrows/eyebrows-trans-up": 0.45, "ears/l-ear-scale-incr": 0.3, "ears/r-ear-scale-incr": 0.3},
+        "skin": "toigo_light_skin_male_freckles",
+        "hair": "culturalibre_hair_02",
+        "hair_tint": (0.21, 0.070, 0.022),
+        "hair_gain": 2.0,
+        "eyes": "green",
+        "eyebrows": "eyebrow001",
+        "brow_tint": (0.40, 0.21, 0.11),
+        "clothes": ["male_casualsuit03", "shoes05"],
+    },
 }
 
 def dyn(suffix, key):
@@ -449,6 +492,8 @@ def area(name, location, target, size, power, colour):
 
 
 def use_gpu(scene):
+    if os.environ.get("TI_CPU"):
+        return
     prefs = bpy.context.preferences.addons["cycles"].preferences
     for backend in ("CUDA",):  # OptiX lists the GPU but fails on driver 526.47
         try:

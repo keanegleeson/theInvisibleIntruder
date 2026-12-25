@@ -1,0 +1,58 @@
+{
+  "parts": [
+    {
+      "mesh": "body",
+      "albedo": "body_albedo",
+      "normal": "",
+      "transparent": false
+    },
+    {
+      "mesh": "eyebrow001",
+      "albedo": "eyebrow001_albedo",
+      "normal": "",
+      "transparent": true
+    },
+    {
+      "mesh": "eyelashes02",
+      "albedo": "eyelashes02_albedo",
+      "normal": "",
+      "transparent": true
+    },
+    {
+      "mesh": "low-poly",
+      "albedo": "low-poly_albedo",
+      "normal": "",
+      "transparent": false
+    },
+    {
+      "mesh": "male_casualsuit01",
+      "albedo": "male_casualsuit01_albedo",
+      "normal": "male_casualsuit01_normal",
+      "transparent": false
+    },
+    {
+      "mesh": "shoes01",
+      "albedo": "shoes01_albedo",
+      "normal": "shoes01_normal",
+      "transparent": false
+    },
+    {
+      "mesh": "short02",
+      "albedo": "short02_albedo",
+      "normal": "",
+      "transparent": true
+    },
+    {
+      "mesh": "teeth_base",
+      "albedo": "teeth_base_albedo",
+      "normal": "",
+      "transparent": false
+    },
+    {
+      "mesh": "tongue01",
+      "albedo": "tongue01_albedo",
+      "normal": "",
+      "transparent": false
+    }
+  ]
+}

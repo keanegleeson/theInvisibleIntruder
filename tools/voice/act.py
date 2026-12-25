@@ -52,7 +52,7 @@ def trim(audio, rate):
 
 def melody(audio, rate):
     """Median pitch in semitones and how far the voice moves around it."""
-    pitch, voiced, _ = librosa.pyin(audio, fmin=90, fmax=520, sr=rate, frame_length=2048)
+    pitch, voiced, _ = librosa.pyin(audio, fmin=65, fmax=520, sr=rate, frame_length=2048)
     notes = 12 * np.log2(pitch[voiced & np.isfinite(pitch)] / 100)
     if len(notes) < 4:
         return 0.0, 0.0
@@ -112,13 +112,16 @@ def audition(cast, judge):
             centre = judge.print(*sf.read(CAST / f"{key(voice['like'])}.wav", dtype="float32"))
         ranked = []
         for index, clip in enumerate(clips):
-            exact, spread, alike = accuracy(voice["sample"], judge.hear(clip, rate)[0]), melody(clip, rate)[1], float(prints[index] @ centre)
-            ranked.append((exact * 4 + alike + .05 * min(spread, 12), index, exact, alike, spread))
+            exact, (height, spread), alike = accuracy(voice["sample"], judge.hear(clip, rate)[0]), melody(clip, rate), float(prints[index] @ centre)
+            hertz = 100 * 2 ** (height / 12)
+            miss = abs(12 * np.log2(hertz / voice["hertz"])) if "hertz" in voice else 0
+            ranked.append((exact * 4 + alike + .05 * min(spread, 12) - .25 * max(0, miss - .5), index, exact, alike, spread, hertz))
+            print(f"AUDITION {name} {index} words {exact:.2f} pitch {hertz:.0f} Hz range {spread:.1f}", flush=True)
             sf.write(TAKES / f"audition_{key(name)}_{index}.wav", clip, rate)
         best = max(ranked)
         sf.write(CAST / f"{key(name)}.wav", clips[best[1]], rate)
         (CAST / f"{key(name)}.txt").write_text(voice["sample"], "utf8")
-        print(f"CAST {name} clip {best[1]} words {best[2]:.2f} alike {best[3]:.2f} range {best[4]:.1f}", flush=True)
+        print(f"CAST {name} clip {best[1]} words {best[2]:.2f} alike {best[3]:.2f} range {best[4]:.1f} pitch {best[5]:.0f} Hz", flush=True)
     del actor
     release()
 

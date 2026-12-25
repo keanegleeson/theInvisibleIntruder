@@ -1,6 +1,6 @@
 # Production Pipeline
 
-How a room goes from script to playable. The office at Pine Grove is the reference example; Madame Tarantella's tent follows the same steps with `room_tent.py`, `tent_papers.py`, `tent.json`, `tools/music/tent.py` and `TentContent.cs`.
+How a room goes from script to playable. The office at Pine Grove is the reference example; Madame Tarantella's tent follows the same steps with `room_tent.py`, `tent_papers.py`, `tent.json`, `tools/music/tent.py` and `TentContent.cs`. The Red Barn uses `room_barn.py`, `barn_papers.py`, `barn.json`, `tools/music/barn.py` and `BarnContent.cs`. Telephone hints for every stop live in `hints.json`.
 
 | Step | Source | Output in `Assets/_Project/Resources` |
 |---|---|---|
@@ -37,6 +37,9 @@ Copy approved views from `tools\_work\draft` or `final` into `Resources/Rooms`.
 
 - **One voice per character.** `act.py` invents a voice from the persona once and keeps the clip in `tools/voice/cast`. Every later line is cloned from that clip. Delete the clip only to recast the character everywhere.
 - **Quick set previews** can run on the processor while voices use the graphics card: set `TI_CPU=1` before running Blender. It slows the voices a lot.
+- **Pitch targets.** A persona can carry `"hertz"`. `act.py` measures each audition and prefers voices near that pitch.
+- **Hints.** Each chapter's `HintKey` names the current step. Add `hannah_<step>` and `carson_<step>` lines to `hints.json` for every new step.
+- **Changing a view during the story.** Override `Chapter.View`. The barn yard switches to `yard2` after Ned is taken.
 - **Seated characters** are standing models lowered behind a table. The floor and table occluders hide the rest.
 - **Two Blenders.** Blender 5.3 needs NVIDIA driver 580 or newer to use the GPU. This laptop has 526.47, so 5.3 silently renders on the CPU. The portable 4.5 LTS copy uses the GPU with the current driver.
 - **PyTorch is pinned to 2.8.0** in `tools/.venv`; newer versions break the voice engine.

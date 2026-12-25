@@ -222,14 +222,15 @@ def machine():
     save(image, "machine")
 
 
-OUT.mkdir(parents=True, exist_ok=True)
-note(); orders(); lake_map(); chart(); sign(); sale(); machine()
-receipt("receipt_a", 31, "Mr. T. Aldous", "June 4")
-receipt("receipt_b", 38, "Dr. R. Finch", "July 19")
-sheet = Image.new("RGB", (2000, 1000), "grey")
-for i, name in enumerate(("note", "orders", "receipt_a", "receipt_b", "map", "chart", "sign", "sale", "machine")):
-    page = Image.open(OUT / f"{name}.png")
-    page.thumbnail((390, 490))
-    sheet.paste(page, (i % 5 * 400 + 5, i // 5 * 500 + 5))
-sheet.save(OUT.parent / "previews" / "tent_papers.png")
-print("PAPERS_OK")
+if __name__ == "__main__":
+    OUT.mkdir(parents=True, exist_ok=True)
+    note(); orders(); lake_map(); chart(); sign(); sale(); machine()
+    receipt("receipt_a", 31, "Mr. T. Aldous", "June 4")
+    receipt("receipt_b", 38, "Dr. R. Finch", "July 19")
+    sheet = Image.new("RGB", (2000, 1000), "grey")
+    for i, name in enumerate(("note", "orders", "receipt_a", "receipt_b", "map", "chart", "sign", "sale", "machine")):
+        page = Image.open(OUT / f"{name}.png")
+        page.thumbnail((390, 490))
+        sheet.paste(page, (i % 5 * 400 + 5, i // 5 * 500 + 5))
+    sheet.save(OUT.parent / "previews" / "tent_papers.png")
+    print("PAPERS_OK")
