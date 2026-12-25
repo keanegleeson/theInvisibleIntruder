@@ -24,7 +24,7 @@
     { "id": "hannah_o_meet", "speaker": "Hannah Gruen", "mood": "neutral", "text": "I'd start by saying hello to the poor woman. She asked you to come, after all." },
     { "id": "carson_o_meet", "speaker": "Carson Drew", "mood": "neutral", "text": "Lena Hart is your client. She's behind the counter. Go and talk to her first." },
     { "id": "hannah_o_look", "speaker": "Hannah Gruen", "mood": "neutral", "text": "Anybody who runs a camp keeps careful track of who's in which cabin. See if everything adds up." },
-    { "id": "carson_o_look", "speaker": "Carson Drew", "mood": "neutral", "text": "Compare the guest register on the counter with the key board on the wall. One cabin won't match." },
+    { "id": "carson_o_look", "speaker": "Carson Drew", "mood": "neutral", "text": "Compare the guest register on the counter with the keys on the wall. One cabin won't match." },
     { "id": "hannah_o_ask", "speaker": "Hannah Gruen", "mood": "neutral", "text": "If something's missing, I'd ask the person who dusts around it." },
     { "id": "carson_o_ask", "speaker": "Carson Drew", "mood": "neutral", "text": "Cabin Seven is closed, but its key is gone. Ask Lena about it directly." },
 

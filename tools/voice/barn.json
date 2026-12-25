@@ -78,7 +78,7 @@
     { "id": "look_peephole", "speaker": "Nancy Drew", "mood": "neutral", "text": "There's a gap between these two walls. It's just wide enough for one careful person." },
 
     { "id": "nancy_plan_1", "speaker": "Nancy Drew", "mood": "neutral", "text": "I know how he does it, Ned. I'm going to run the horse myself, right now, and see who comes to find out why." },
-    { "id": "ned_plan_1", "speaker": "Ned Nickerson", "mood": "worried", "text": "All right. Where do you want me?" },
+    { "id": "ned_plan_1", "speaker": "Ned Nickerson", "mood": "worried", "text": "All right, I like it. So tell me, where do you want me to stand?" },
     { "id": "nancy_plan_share", "speaker": "Nancy Drew", "mood": "neutral", "text": "There's a card up there with your name on it. He's planning something. So stay where I can see you, please." },
     { "id": "ned_plan_share", "speaker": "Ned Nickerson", "mood": "warm", "text": "My name? Well, I'm flattered. Okay. Right here, flashlight on. You'll see me the whole time." },
     { "id": "nancy_plan_hide", "speaker": "Nancy Drew", "mood": "neutral", "text": "Just stay by the car. It's nothing, really. I'll explain it all later." },
@@ -103,7 +103,7 @@
     { "id": "ned_look_tunnel", "speaker": "Ned Nickerson", "mood": "neutral", "text": "That tunnel goes a long way. I can feel air moving. It must run clear up the mountain." },
     { "id": "ned_look_supper", "speaker": "Ned Nickerson", "mood": "wry", "text": "A sandwich, with the crusts cut off, and a peppermint. I'm being kidnapped by somebody's grandfather." },
     { "id": "ned_look_scrap", "speaker": "Ned Nickerson", "mood": "neutral", "text": "It's part of a map. Tunnels, under all five places. Nancy's going to want this." },
-    { "id": "ned_lift_done", "speaker": "Ned Nickerson", "mood": "surprised", "text": "Come on, come on. Yes! Going up." },
+    { "id": "ned_lift_done", "speaker": "Ned Nickerson", "mood": "surprised", "text": "Come on, just a little more. That's it! It's going up!" },
 
     { "id": "nancy_r_1", "speaker": "Nancy Drew", "mood": "neutral", "text": "Ned! Are you hurt? Where did he take you?" },
     { "id": "ned_r_1", "speaker": "Ned Nickerson", "mood": "neutral", "text": "Down. There are tunnels, Nancy, under everything. I never saw his face. He was behind me before I heard a thing." },

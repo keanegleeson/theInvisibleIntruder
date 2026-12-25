@@ -61,3 +61,5 @@ Copy approved views from `tools\_work\draft` or `final` into `Resources/Rooms`.
 | Kokoro voice model | Apache 2.0 |
 | GeneralUser GS SoundFont | Free for music use; its author cannot trace every original sample, so review before any commercial release |
 | Segoe Script lettering in the register | Windows font; replace before any public release |
+
+**Keep the display on during the self-running tour.** With the screen asleep the player stalled twice at random points; with it awake the same build finished every time.
