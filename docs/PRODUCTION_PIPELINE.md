@@ -57,6 +57,7 @@ Copy approved views from `tools\_work\draft` or `final` into `Resources/Rooms`.
 | MakeHuman system assets and most packs listed in `fetch_characters.py` | CC0 |
 | "Adrienne", "50s Updo" and "Wavy Bob" hair by Elvaerwyn | CC-BY, credit required |
 | Sleeveless shirt and short jeans by punkduck (shirts03 and pants03 packs); the check pattern is ours | CC-BY, credit required |
+| Book engravings in `tools/art` | Generated with Muse Image 2.0, conch retouched; check the service's terms before any public release |
 | Qwen3-TTS voice models | Apache 2.0 |
 | Kokoro voice model | Apache 2.0 |
 | GeneralUser GS SoundFont | Free for music use; its author cannot trace every original sample, so review before any commercial release |
