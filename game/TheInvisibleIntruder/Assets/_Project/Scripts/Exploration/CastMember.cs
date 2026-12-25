@@ -40,7 +40,7 @@ namespace TheInvisibleIntruder.Exploration
         };
 
         /// <summary>How much further out a broad character's hands hang, in metres.</summary>
-        private static readonly Dictionary<string, float> Builds = new Dictionary<string, float> { { "burt", .075f }, { "ned", .03f }, { "dave", .02f } };
+        private static readonly Dictionary<string, float> Builds = new Dictionary<string, float> { { "burt", .075f }, { "ned", .055f }, { "jim", .02f }, { "dave", .02f } };
 
         private readonly Dictionary<string, List<Shape>> _shapes = new Dictionary<string, List<Shape>>(StringComparer.Ordinal);
         private readonly Dictionary<string, float> _weights = new Dictionary<string, float>(StringComparer.Ordinal);

@@ -81,6 +81,9 @@ namespace TheInvisibleIntruder.Exploration
         /// <summary>A written hint for moments when there is no telephone.</summary>
         public virtual string QuietHint { get { return "This isn't the moment for a telephone call."; } }
 
+        /// <summary>Whether the telephone here is ringing, so the Phone button answers it instead of calling home.</summary>
+        public virtual bool PhoneRinging { get { return false; } }
+
         /// <summary>Which painted view to show for a place, for scenes that change it.</summary>
         public virtual string View(string place)
         {

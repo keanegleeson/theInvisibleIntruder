@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace TheInvisibleIntruder.Exploration
 {
-    /// <summary>Groundwork for the Mountaintop Inn. Not playable yet. See docs/STOP_FOUR_MOUNTAINTOP_INN.md.</summary>
+    /// <summary>The rules behind the Mountaintop Inn's puzzles. InnContent and InnPuzzles use them.</summary>
     public static class StopFour
     {
         public static readonly string[] HintSteps = { "i_meet", "i_radio", "i_pipes", "i_cells", "i_hoist", "i_log", "i_porch" };

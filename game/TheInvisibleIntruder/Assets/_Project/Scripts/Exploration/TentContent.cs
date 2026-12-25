@@ -55,6 +55,7 @@ namespace TheInvisibleIntruder.Exploration
             new Hotspot { Id = "enter", From = "field", Area = Area(-.85f, -4.7f, 0f, .85f, -4.3f, 2.5f), Pointer = PointerKind.Walk, WalkTo = "parlor" },
             new Hotspot { Id = "to_generator", From = "field", Area = Area(3.6f, -4.2f, 0f, 7.6f, -1.2f, 1.6f), Pointer = PointerKind.Walk, WalkTo = "generator" },
             new Hotspot { Id = "sky", From = "field", Area = Area(-40f, 24f, 16f, 40f, 30f, 60f), Pointer = PointerKind.Look, Line = "look_sky" },
+            new Hotspot { Id = "phone", From = "field", Area = Area(4.8f, -8.9f, 0f, 5.8f, -7.9f, 2.35f), Pointer = PointerKind.Use, CloseUp = "phone_field" },
             new Hotspot { Id = "hose", From = "generator", Area = Area(2.9f, -4.0f, 0f, 4.9f, -1.6f, .16f), Pointer = PointerKind.Look, Line = "look_hose" },
             new Hotspot { Id = "generator", From = "generator", Area = Area(5.0f, -3.3f, 0f, 7.3f, -1.5f, 1.05f), Pointer = PointerKind.Look, Line = "look_generator" },
             new Hotspot { Id = "to_field", From = "generator", Area = Area(-2.5f, -10f, 0f, 2.2f, -5.2f, 2.4f), Pointer = PointerKind.Walk, WalkTo = "field" },
@@ -75,6 +76,7 @@ namespace TheInvisibleIntruder.Exploration
             new Hotspot { Id = "to_table", From = "parlor", Area = Area(-.7f, 0f, 0f, .7f, 1.4f, .78f), Pointer = PointerKind.Walk, WalkTo = "table" },
             new Hotspot { Id = "to_parlor", From = "table", Area = Area(-3f, -3.1f, 0f, 3f, -1.6f, 2.5f), Pointer = PointerKind.Back, WalkTo = "parlor" },
 
+            new Hotspot { Id = "phone", From = "back", Area = Area(2.27f, 5.20f, .82f, 2.52f, 5.46f, 1.02f), Pointer = PointerKind.Use, CloseUp = "phone_desk" },
             new Hotspot { Id = "machine", From = "back", Area = Area(-1.3f, 5.05f, .02f, .2f, 5.42f, 1.25f), Pointer = PointerKind.Use },
             new Hotspot { Id = "machine_card", From = "back", Area = Area(-1.74f, 5.38f, 1.19f, -1.37f, 5.5f, 1.65f), Pointer = PointerKind.Look, CloseUp = "machine" },
             new Hotspot { Id = "machine", From = "back", Area = Area(-2.65f, 5.5f, 0f, 1.25f, 6.6f, 2.45f), Pointer = PointerKind.Use },
@@ -127,7 +129,7 @@ namespace TheInvisibleIntruder.Exploration
         {
             new Question { Id = "b_lavender", Text = "How could she know about your grandmother?", Lines = new[] { "nancy_ask_lavender", "bess_lavender_1", "bess_lavender_2" } },
             new Question { Id = "b_curtain", Text = "Did you notice anybody behind you?", Lines = new[] { "nancy_ask_curtain", "bess_curtain_1" } },
-            new Question { Id = "b_sort", Text = "Let's go over what she told us.", Lines = new[] { "nancy_ask_sort" }, Requires = new[] { "b_lavender", "ball" } },
+            new Question { Id = "b_sort", Text = "Let's go over what she told us.", Lines = new[] { "nancy_ask_sort" }, Requires = new[] { "b_lavender", "ball" }, Puzzle = true },
             new Question { Id = "b_distract", Text = "Can you get her outside for ten minutes?", Lines = new[] { "nancy_ask_distract", "bess_distract_1", "bess_distract_2", "mt_distract_1" }, Requires = new[] { "sorted" } }
         };
 

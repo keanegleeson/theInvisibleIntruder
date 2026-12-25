@@ -8,9 +8,9 @@
       "hertz": 125
     },
     "Burt Eddleton": {
-      "persona": "A big, good-natured American college football player of twenty-one with a deep, slow, solid voice. Plain, calm, a little shy, unhurried. Natural conversation with an old friend.",
-      "sample": "I'm not saying I believe in it. I'm just saying I've been sitting here two hours, and nobody told me the horse had a schedule. You want half of this sandwich?",
-      "hertz": 100
+      "persona": "A man with a low, solid, masculine American baritone, aged about twenty-four, chest voice, resonant and grounded. Bright, alert, articulate and confident, speaking at a brisk everyday conversational pace with crisp consonants. Friendly and direct, like a team captain talking with an old friend. Never slow, never drawling, never dopey.",
+      "sample": "Okay, so here's what I think happened. He came in through the side, he waited until everybody was looking at the lake, and then he just walked out. I'd have done it the same way. What did you find?",
+      "hertz": 112
     },
     "Dave Evans": {
       "persona": "A quick, lively American man of twenty-one with a light, bright tenor voice. A joker, grinning as he talks, energetic and warm. Natural conversation with friends, playful but not silly.",
@@ -40,24 +40,28 @@
     { "id": "nancy_dhi_1", "speaker": "Nancy Drew", "mood": "neutral", "text": "You were my first suspect. What do you make of these tracks?" },
     { "id": "dave_hi_2", "speaker": "Dave Evans", "mood": "neutral", "text": "There's four sets. Three of them, I could tell you what the horse had for breakfast. The other one gives me the creeps." },
     { "id": "nancy_ask_tracks", "speaker": "Nancy Drew", "mood": "neutral", "text": "Walk me through the tracks, Dave." },
-    { "id": "dave_tracks_1", "speaker": "Dave Evans", "mood": "neutral", "text": "A walking horse sets down one foot at a time, nice and even. When he trots, they land in pairs, one front, one back, on opposite corners." },
-    { "id": "dave_tracks_2", "speaker": "Dave Evans", "mood": "neutral", "text": "And when he gallops, there's a moment he's not touching the ground at all. So you get four prints, and then a great big gap." },
+    { "id": "dave_tracks_1", "speaker": "Dave Evans", "mood": "neutral", "text": "Start with the shape. The front hooves are round, because they carry more than half the horse. The hind ones are narrower, because their job is to push. So even in the dirt, you know which end you're looking at." },
+    { "id": "dave_tracks_2", "speaker": "Dave Evans", "mood": "neutral", "text": "At a walk, he puts his hind foot down right where the front one just was. Trotting, he bounces from one diagonal pair to the other. And at a gallop, for a split second, all four feet are off the ground." },
+    { "id": "dave_tracks_3", "speaker": "Dave Evans", "mood": "wry", "text": "People argued about that for centuries. Then in eighteen seventy-eight a photographer lined up a row of cameras, and it turned out every painter in history had the legs wrong." },
     { "id": "dave_tracks_done", "speaker": "Dave Evans", "mood": "surprised", "text": "Every one of those is a left front foot. That's not a horse, Nancy. That's a fellow with a horseshoe on a stick." },
     { "id": "nancy_ask_dhorse", "speaker": "Nancy Drew", "mood": "neutral", "text": "Could somebody hide a real horse out here?" },
     { "id": "dave_horse_1", "speaker": "Dave Evans", "mood": "wry", "text": "You can't hide a horse. They're enormous, and they gossip. Old Juniper's in the pasture, and she never even looked up." },
+    { "id": "nancy_ask_hoof", "speaker": "Nancy Drew", "mood": "neutral", "text": "What else can a hoof tell you?" },
+    { "id": "dave_hoof_1", "speaker": "Dave Evans", "mood": "neutral", "text": "There's a soft wedge underneath, called the frog. Every time the horse puts his weight on it, it squeezes the blood back up the leg. So every step he takes is helping his heart." },
+    { "id": "dave_hoof_2", "speaker": "Dave Evans", "mood": "wry", "text": "And a hoof grows all year long, like a fingernail, about an inch every three months. A good blacksmith can read it like a diary. This fellow's never changes. He hasn't had a bad week in his life." },
     { "id": "dave_again", "speaker": "Dave Evans", "mood": "wry", "text": "Back for more horse facts? I've got hundreds." },
     { "id": "dave_bye", "speaker": "Dave Evans", "mood": "neutral", "text": "Watch your step. That part wasn't a ghost." },
 
-    { "id": "burt_hi_1", "speaker": "Burt Eddleton", "mood": "warm", "text": "Hey, Nancy. George said to sit here and watch the door. So I'm watching the door." },
+    { "id": "burt_hi_1", "speaker": "Burt Eddleton", "mood": "warm", "text": "Hey, Nancy. George put me on the door. It's the only way in, and I've had my eye on it since supper." },
     { "id": "nancy_uhi_1", "speaker": "Nancy Drew", "mood": "neutral", "text": "Has anyone come through it?" },
-    { "id": "burt_hi_2", "speaker": "Burt Eddleton", "mood": "worried", "text": "No. That's what I don't like. Somebody walked around up there tonight, and nobody came through the door." },
+    { "id": "burt_hi_2", "speaker": "Burt Eddleton", "mood": "worried", "text": "No, and that's what bothers me. An hour ago somebody was walking around right over my head, and nobody got past me." },
     { "id": "nancy_ask_steps", "speaker": "Nancy Drew", "mood": "neutral", "text": "You heard footsteps in the loft?" },
-    { "id": "burt_steps_1", "speaker": "Burt Eddleton", "mood": "neutral", "text": "Slow ones. Like somebody's grandfather, getting up for a glass of water. I went up, and it was just hay." },
-    { "id": "burt_steps_2", "speaker": "Burt Eddleton", "mood": "worried", "text": "But it smelled like peppermint. And I don't think hay does that." },
+    { "id": "burt_steps_1", "speaker": "Burt Eddleton", "mood": "neutral", "text": "Slow and careful, like he knew which boards creak. I was up that ladder in ten seconds, and there was nothing there but hay." },
+    { "id": "burt_steps_2", "speaker": "Burt Eddleton", "mood": "worried", "text": "But it smelled like peppermint, and it was fresh. I'd only just missed him." },
     { "id": "nancy_ask_book", "speaker": "Nancy Drew", "mood": "neutral", "text": "Did the guests write down what they saw?" },
-    { "id": "burt_book_1", "speaker": "Burt Eddleton", "mood": "neutral", "text": "It's all in the guest book, on that table. They signed it like a petition. Then they went home." },
-    { "id": "burt_again", "speaker": "Burt Eddleton", "mood": "warm", "text": "Door's still there." },
-    { "id": "burt_bye", "speaker": "Burt Eddleton", "mood": "neutral", "text": "I'll be here. Holler if you need something lifted." },
+    { "id": "burt_book_1", "speaker": "Burt Eddleton", "mood": "neutral", "text": "All four of them. It's in the guest book, on that table. I tried to work out the order, but every one of them only gives you half the story." },
+    { "id": "burt_again", "speaker": "Burt Eddleton", "mood": "warm", "text": "Still quiet down here. What do you need?" },
+    { "id": "burt_bye", "speaker": "Burt Eddleton", "mood": "neutral", "text": "I'll hold the fort. Shout if you want company up there." },
 
     { "id": "look_barn_sign", "speaker": "Nancy Drew", "mood": "neutral", "text": "The Red Barn Guesthouse. Supper at six, music on Saturdays. It must have been a happy place." },
     { "id": "look_prints", "speaker": "Nancy Drew", "mood": "neutral", "text": "Four lines of hoofprints. I'm no expert, but one of them looks awfully tidy." },
@@ -86,7 +90,7 @@
 
     { "id": "nancy_show_1", "speaker": "Nancy Drew", "mood": "neutral", "text": "Dave, Burt, watch the trees! Here comes the horse!" },
     { "id": "dave_show_1", "speaker": "Dave Evans", "mood": "surprised", "text": "Oh, that is beautiful! That's the best thing I've ever seen, and I hate it!" },
-    { "id": "burt_show_1", "speaker": "Burt Eddleton", "mood": "worried", "text": "Nancy? There's nobody out here. Nobody's coming." },
+    { "id": "burt_show_1", "speaker": "Burt Eddleton", "mood": "worried", "text": "Nancy? There's nobody in the trees. Nobody's coming!" },
     { "id": "voice_b_1", "speaker": "A Polite Voice", "mood": "neutral", "text": "A charming picture, Miss Drew. You have a gift for it." },
     { "id": "voice_b_2", "speaker": "A Polite Voice", "mood": "neutral", "text": "And while everyone was looking at the horse, nobody at all was looking at Mr. Nickerson." },
     { "id": "nancy_show_2", "speaker": "Nancy Drew", "mood": "afraid", "text": "Ned? Ned!" },
@@ -94,7 +98,7 @@
     { "id": "look_flashlight", "speaker": "Nancy Drew", "mood": "worried", "text": "His flashlight, still on. He didn't drop it. Somebody set it down, very gently." },
     { "id": "look_drag", "speaker": "Nancy Drew", "mood": "neutral", "text": "Two sets of footprints, going up to the barn wall. And none coming back." },
     { "id": "dave_gone_1", "speaker": "Dave Evans", "mood": "worried", "text": "I looked away for ten seconds. Ten seconds, Nancy. He was right there." },
-    { "id": "burt_gone_1", "speaker": "Burt Eddleton", "mood": "stern", "text": "Nobody came past me. I'd swear to it. He didn't go out, so he must have gone in." },
+    { "id": "burt_gone_1", "speaker": "Burt Eddleton", "mood": "stern", "text": "Nobody came past me, I'd swear to it. And if he didn't go out, then he went in." },
 
     { "id": "ned_c_1", "speaker": "Ned Nickerson", "mood": "worried", "text": "Okay. Okay, Nickerson. You're in a cellar, your head hurts, and somebody has tucked a blanket around you." },
     { "id": "ned_c_2", "speaker": "Ned Nickerson", "mood": "neutral", "text": "He said he was sorry about the damp. Who says that?" },
@@ -113,6 +117,6 @@
     { "id": "ned_r_2", "speaker": "Ned Nickerson", "mood": "stern", "text": "Then stop leaving me by the car. I don't want to be somebody you come home to, after. I want to be in it." },
     { "id": "nancy_r_3", "speaker": "Nancy Drew", "mood": "worried", "text": "I was trying to keep you safe." },
     { "id": "ned_r_3", "speaker": "Ned Nickerson", "mood": "worried", "text": "I know. But that wasn't your call. Not by yourself." },
-    { "id": "burt_r_1", "speaker": "Burt Eddleton", "mood": "worried", "text": "I hate to butt in. But there's a light on, way up the mountain. Isn't the inn supposed to be closed?" }
+    { "id": "burt_r_1", "speaker": "Burt Eddleton", "mood": "worried", "text": "I hate to interrupt. But there's a light on, way up the mountain. Isn't the inn supposed to be closed?" }
   ]
 }

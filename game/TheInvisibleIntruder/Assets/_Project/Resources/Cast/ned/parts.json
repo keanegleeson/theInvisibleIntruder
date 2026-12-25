@@ -7,6 +7,12 @@
       "transparent": false
     },
     {
+      "mesh": "collar",
+      "albedo": "collar_albedo",
+      "normal": "",
+      "transparent": false
+    },
+    {
       "mesh": "eyebrow001",
       "albedo": "eyebrow001_albedo",
       "normal": "",
@@ -17,6 +23,12 @@
       "albedo": "eyelashes02_albedo",
       "normal": "",
       "transparent": true
+    },
+    {
+      "mesh": "jacket",
+      "albedo": "jacket_albedo",
+      "normal": "",
+      "transparent": false
     },
     {
       "mesh": "low-poly",

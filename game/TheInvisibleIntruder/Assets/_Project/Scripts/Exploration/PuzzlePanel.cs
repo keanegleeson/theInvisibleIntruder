@@ -19,11 +19,15 @@ namespace TheInvisibleIntruder.Exploration
 
         protected readonly RectTransform Page;
         protected readonly Action<string> Play;
+
+        /// <summary>Puts the puzzle down unsolved. Every puzzle has a button for it, and Escape does the same.</summary>
+        public readonly Action Leave;
         private readonly ExplorationHud _hud;
         private readonly Text _advice;
 
-        protected PuzzlePanel(ExplorationHud hud, Action<string> play, string title, string task)
+        protected PuzzlePanel(ExplorationHud hud, Action<string> play, string title, string task, Action leave)
         {
+            Leave = leave;
             _hud = hud;
             Play = play;
             RectTransform modal = hud.OpenPuzzle();
@@ -64,8 +68,8 @@ namespace TheInvisibleIntruder.Exploration
         private readonly Button[,] _buttons = new Button[TentContent.Claims.Length, TentContent.ClaimAnswers.Length];
         private readonly Action _done;
 
-        public ClaimPanel(ExplorationHud hud, Action<string> play, Action done)
-            : base(hud, play, "How did she know?", "Here is what Madame told us. Decide how she could have known each thing.")
+        public ClaimPanel(ExplorationHud hud, Action<string> play, Action done, Action leave)
+            : base(hud, play, "How did she know?", "Here is what Madame told us. Decide how she could have known each thing.", leave)
         {
             _done = done;
             for (int row = 0; row < _picked.Length; row++)
@@ -82,7 +86,8 @@ namespace TheInvisibleIntruder.Exploration
                 }
             }
 
-            Press(CheckLabel, 1130, Tall - 86, 310, 60, Check, true, 25);
+            Press("Leave it for now", 1000, Tall - 86, 210, 60, leave, false, 21);
+            Press(CheckLabel, 1226, Tall - 86, 214, 60, Check, true, 21);
         }
 
         public void Fill(bool right)
@@ -138,7 +143,7 @@ namespace TheInvisibleIntruder.Exploration
         private readonly Action _solved;
 
         public StormPanel(ExplorationHud hud, Action<string> play, Action solved, Action leave)
-            : base(hud, play, "The Thunder Machine", "Pull the levers in the order that makes a proper storm. The operator's card is on the left.")
+            : base(hud, play, "The Thunder Machine", "Pull the levers in the order that makes a proper storm. The operator's card is on the left.", leave)
         {
             _solved = solved;
             Texture card = Resources.Load<Texture2D>("Rooms/close_machine");
@@ -250,7 +255,7 @@ namespace TheInvisibleIntruder.Exploration
         private readonly Action _solved;
 
         public GridPanel(ExplorationHud hud, Action<string> play, GridPuzzle puzzle, Action solved, Action leave)
-            : base(hud, play, puzzle.Title, puzzle.Task)
+            : base(hud, play, puzzle.Title, puzzle.Task, leave)
         {
             _puzzle = puzzle;
             _solved = solved;
@@ -346,8 +351,8 @@ namespace TheInvisibleIntruder.Exploration
         private readonly Button[,] _buttons = new Button[4, 4];
         private readonly Action _done;
 
-        public TracksPanel(ExplorationHud hud, Action<string> play, Action done)
-            : base(hud, play, "Four Lines of Hoofprints", "Here they are, drawn to scale, left to right. Decide what made each line. Big prints are front feet, small ones are hind feet.")
+        public TracksPanel(ExplorationHud hud, Action<string> play, Action done, Action leave)
+            : base(hud, play, "Four Lines of Hoofprints", "Drawn to scale, moving left to right. Round prints are front feet, and narrow ones are hind feet. What made each line?", leave)
         {
             _done = done;
             for (int row = 0; row < 4; row++)
@@ -363,7 +368,8 @@ namespace TheInvisibleIntruder.Exploration
                 }
             }
 
-            Press(CheckLabel, 1130, Tall - 86, 310, 60, Check, true, 25);
+            Press("Leave it for now", 1000, Tall - 86, 210, 60, leave, false, 21);
+            Press(CheckLabel, 1226, Tall - 86, 214, 60, Check, true, 21);
         }
 
         public void Fill(bool right)
@@ -424,7 +430,7 @@ namespace TheInvisibleIntruder.Exploration
         private int _focus;
 
         public LanternPanel(ExplorationHud hud, Action<string> play, Action solved, Action leave)
-            : base(hud, play, "The Magic Lantern", "Make the wall show what the guests saw: a sharp white horse, right way up, running left toward the pond.")
+            : base(hud, play, "The Magic Lantern", "Make the wall show what the guests saw: a sharp white horse, right way up, running left toward the pond.", leave)
         {
             _solved = solved;
             Write("The slide, in its holder", 60, 156, 520, 34, 25, Red, FontStyle.Italic);
@@ -554,7 +560,7 @@ namespace TheInvisibleIntruder.Exploration
         private Pails _pails = new Pails();
 
         public PailPanel(ExplorationHud hud, Action<string> play, Action solved, Action leave)
-            : base(hud, play, "The Grain Lift", "The hook needs a weight of exactly four gallons. There's a rain barrel with a tap, a five-gallon pail and a three-gallon pail.")
+            : base(hud, play, "The Grain Lift", "The hook needs a weight of exactly four gallons. There's a rain barrel with a tap, a five-gallon pail and a three-gallon pail.", leave)
         {
             _solved = solved;
             Color wood = new Color(.36f, .21f, .11f);

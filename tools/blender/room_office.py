@@ -415,6 +415,9 @@ def main():
         for name, eye, look, lens in (("keys", (-.85, 2.02, 1.70), (-.85, 3.0, 1.74), 25), ("register", (.27, 1.20, 1.55), (.27, 1.465, 1.07), 26)):
             kit.camera(eye, look, lens)
             kit.render(os.path.join(target, f"close_{name}.png"), 1920, 1080)
+    if mode == "phones":
+        import phones
+        phones.close_up("phone_office", (1.05, D - 1.12, 1.62), (1.25, D, 1.63), 28)
     if mode == "books":
         kit.cycles(96)
         for obj in bpy.data.objects:

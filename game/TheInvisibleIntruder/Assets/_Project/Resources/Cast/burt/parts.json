@@ -25,6 +25,18 @@
       "transparent": false
     },
     {
+      "mesh": "male_casualsuit02",
+      "albedo": "male_casualsuit02_albedo",
+      "normal": "male_casualsuit02_normal",
+      "transparent": false
+    },
+    {
+      "mesh": "rollneck",
+      "albedo": "rollneck_albedo",
+      "normal": "",
+      "transparent": false
+    },
+    {
       "mesh": "shoes04",
       "albedo": "shoes04_albedo",
       "normal": "shoes04_normal",
@@ -45,12 +57,6 @@
     {
       "mesh": "toigo_fisherman_sweater",
       "albedo": "toigo_fisherman_sweater_albedo",
-      "normal": "",
-      "transparent": false
-    },
-    {
-      "mesh": "toigo_wool_pants",
-      "albedo": "toigo_wool_pants_albedo",
       "normal": "",
       "transparent": false
     },

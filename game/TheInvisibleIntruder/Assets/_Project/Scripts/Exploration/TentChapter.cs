@@ -127,7 +127,7 @@ namespace TheInvisibleIntruder.Exploration
 
         public override bool Available(Hotspot hotspot)
         {
-            return hotspot.Id != "leave" || !Knows("distracted");
+            return hotspot.Id == "leave" || hotspot.CloseUp == "phone_field" ? !Knows("distracted") : true;
         }
 
         public override IEnumerator Arrived(string place)
@@ -192,7 +192,13 @@ namespace TheInvisibleIntruder.Exploration
             else if (question == "b_sort" && !Knows("sorted"))
             {
                 Root.Hud.ClearWords();
-                yield return Root.Solve(done => new ClaimPanel(Root.Hud, Root.Play, done));
+                bool solved = false;
+                yield return Root.Solve(done => new ClaimPanel(Root.Hud, Root.Play, () => { solved = true; done(); }, done));
+                if (!solved)
+                {
+                    yield break;
+                }
+
                 Root.Learn("sorted");
                 Root.Play("sting_discovery");
                 yield return Root.SayAll(new[] { "nancy_sort_done", "bess_sort_done" });
@@ -386,6 +392,13 @@ namespace TheInvisibleIntruder.Exploration
             yield return Root.Shot(folder, "t01_field");
             Root.Turn(-62f, -6f);
             yield return Root.Shot(folder, "t02_signs");
+            Root.Turn(88f, -3f);
+            yield return Root.Shot(folder, "t02b_booth");
+            yield return Root.Do("phone");
+            yield return Root.UntilChoice();
+            yield return Root.Shot(folder, "t02c_phone");
+            Root.Press(ExplorationRoot.HintLabels[2]);
+            yield return Root.UntilFree();
             Root.Turn(4f, -3f);
             yield return Root.Do("george");
             yield return new WaitUntil(() => Root.Speaking);
@@ -440,6 +453,11 @@ namespace TheInvisibleIntruder.Exploration
             yield return Root.UntilFree();
             Root.Turn(0f, -4f);
             yield return Root.Shot(folder, "t11_empty_parlor");
+            Root.CallHome();
+            yield return Root.UntilChoice();
+            yield return Root.Shot(folder, "t11b_desk_phone");
+            Root.Press(ExplorationRoot.HintLabels[2]);
+            yield return Root.UntilFree();
             yield return Root.Do("curtain");
             yield return Root.UntilFree();
             Root.Turn(-14f, -8f);

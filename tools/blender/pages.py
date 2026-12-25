@@ -77,9 +77,9 @@ def lodge():
     centred(draw, "THE GRAND LODGES", 190, 68)
     centred(draw, "of the Lake Country", 270, 50, "i")
     ornament(draw, 350)
-    y = body(draw, "The builders of 1893 were proud of one rule above all others. A guest must never be troubled by the sight of work.", 430, 50)
-    y = body(draw, "So the maids, the porters and the lamp boys had hallways of their own, set between the walls and entered through panels that a visitor would take for ordinary woodwork.", y + 20, 50)
-    body(draw, "When the lodges changed hands, most of these passages were simply papered over and forgotten.", y + 20, 50)
+    y = body(draw, "A door made to vanish is called a jib door. It has no frame, its hinges are buried, and the wallpaper and molding run straight across it. In 1789 the Queen of France escaped a mob through one beside her bed.", 420, 46)
+    y = body(draw, "The lodges of the 1890s copied the trick for their maids, porters and lamp boys, who had whole hallways of their own between the walls. A guest was never to be troubled by the sight of work.", y + 14, 46)
+    body(draw, "To find such a passage, use arithmetic. Measure the house outside, then add up the rooms. If the two disagree, something is living in the difference.", y + 14, 46)
     centred(draw, "41", 1600, 38, "")
     save(image, "lodge_left")
 
@@ -140,25 +140,22 @@ def shells():
 
 def boats():
     image, draw = sheet()
-    centred(draw, "BEFORE YOU PUT OUT", 180, 64)
+    centred(draw, "HOW A CANOE BEHAVES", 180, 58)
     ornament(draw, 250)
-    y = 340
-    for number, rule in enumerate(("Tell somebody where you are going, and when you expect to be back.", "Wear your life jacket. It does no good under the seat.",
-                                   "Look at the sky, then look at it again.", "Carry a lantern if there is any chance of dusk.",
-                                   "If you tip over, stay with the boat. She will float, and she is far easier to see than you are."), 1):
-        draw.text((120, y), f"{number}.", font=font(50, "b"), fill=INK)
-        y = body(draw, rule, y, 50, x=200, width=920) + 26
+    y = body(draw, "An empty canoe weighs less than most people who paddle it, and floats in about three inches of water. The wind has more say over it than the lake does.", 340, 48)
+    y = body(draw, "Left alone, it swings broadside to the breeze and wanders off sideways. It never holds a straight course. Should you see one cross a lake as though it had an appointment, look for the reason.", y + 16, 48)
+    body(draw, "Mind what you say aboard, too. On a still evening the cool air over the water bends sound back down, and a murmur in midlake may be heard plainly on the far shore. A good many secrets have been lost this way.", y + 16, 48)
     centred(draw, "26", 1610, 38, "")
     save(image, "boats_left")
     image, draw = sheet()
     centred(draw, "ON TOWING", 180, 64)
     ornament(draw, 250)
-    y = body(draw, "A canoe is easily drawn along by a light line made fast low at the bow. Pull from low down and she will run straight.", 330, 48)
+    y = body(draw, "Water gives up its burdens easily. On the old canals, one horse on the bank could draw fifty times what it could haul by road. A canoe will follow a thread.", 320, 46)
     start = y + 14
-    y = body(draw, "A thin line soaks through and sinks. From shore, in poor light, it cannot be seen at all.", start, 48)
+    y = body(draw, "A thin line soaks through and sinks. From shore, in poor light, it cannot be seen at all.", start, 46)
     draw.line((86, start + 4, 78, (start + y) / 2, 86, y - 24), fill=(70, 70, 78), width=7)
     draw.line((88, start - 2, 94, y - 20), fill=(70, 70, 78), width=4)
-    body(draw, "Always tell those ashore what you are doing. An empty boat under way is an alarming sight.", y + 14, 48)
+    body(draw, "Make it fast low at the bow, or the boat will sheer from side to side and give the game away.", y + 14, 46)
     plate(image, "towed_canoe", (110, 960, 1130, 1480))
     draw.text((350, 1410), "sunken line", font=font(38, "i"), fill=INK, anchor="mm")
     centred(draw, "27", 1610, 38, "")

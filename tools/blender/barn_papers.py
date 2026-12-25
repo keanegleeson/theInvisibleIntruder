@@ -178,18 +178,18 @@ def tracks():
     w, h = 1500, 210
 
     def shoe(draw, x, y, angle, front):
-        r = 19 if front else 16
+        wide, long = (21, 20) if front else (13.5, 21)
         points = []
         for i in range(25):
             a = math.radians(-140 + 280 * i / 24)
-            points.append((r * math.cos(a) * 1.18, r * math.sin(a)))
+            points.append((long * math.cos(a), wide * math.sin(a) * (1 if front else 1 - .22 * math.cos(a))))
         c, s = math.cos(angle), math.sin(angle)
-        draw.line([(x + px * c - py * s, y + px * s + py * c) for px, py in points], fill=(74, 50, 30), width=10, joint="curve")
+        draw.line([(x + px * c - py * s, y + px * s + py * c) for px, py in points], fill=(74, 50, 30) if front else (120, 62, 34), width=9 if front else 7, joint="curve")
 
     sets = {"walk": [], "trot": [], "gallop": [], "fake": []}
     for i in range(12):
         sets["walk"].append((70 + i * 120, 72 if i % 2 else 138, 1))
-        sets["walk"].append((46 + i * 120, 74 if i % 2 else 140, 0))
+        sets["walk"].append((60 + i * 120, 73 if i % 2 else 139, 0))
     for i in range(5):
         x = 90 + i * 300
         sets["trot"] += [(x + 20, 70, 1), (x - 30, 138, 0), (x + 170, 138, 1), (x + 120, 70, 0)]

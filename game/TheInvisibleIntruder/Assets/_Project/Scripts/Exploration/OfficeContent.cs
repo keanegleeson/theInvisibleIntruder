@@ -31,6 +31,9 @@ namespace TheInvisibleIntruder.Exploration
         public string Text;
         public string[] Lines;
         public string[] Requires;
+
+        /// <summary>Opens a puzzle. Asked again, it goes straight there without repeating the lines.</summary>
+        public bool Puzzle;
     }
 
     /// <summary>Everything the player can touch and ask in the camp office. Positions match tools/blender/room_office.py.</summary>
@@ -55,7 +58,7 @@ namespace TheInvisibleIntruder.Exploration
             new Hotspot { Id = "bell", From = "counter", Area = Area(-.13f, 1.29f, 1.05f, -.02f, 1.43f, 1.14f), Pointer = PointerKind.Use, Sound = "sfx_bell" },
             new Hotspot { Id = "radio", From = "counter", Area = Area(-1.5f, 1.35f, 1.05f, -.9f, 1.85f, 1.35f), Pointer = PointerKind.Look, Line = "look_radio" },
             new Hotspot { Id = "keys", From = "counter", Area = Area(-1.5f, 2.95f, 1.38f, -.2f, 3.05f, 2.12f), Pointer = PointerKind.Look, CloseUp = "keys", Line = "look_keys" },
-            new Hotspot { Id = "phone", From = "counter", Area = Area(1.05f, 2.8f, 1.4f, 1.45f, 3.05f, 2f), Pointer = PointerKind.Use, Line = "look_phone" },
+            new Hotspot { Id = "phone", From = "counter", Area = Area(1.05f, 2.8f, 1.4f, 1.45f, 3.05f, 2f), Pointer = PointerKind.Use, CloseUp = "phone_office" },
             new Hotspot { Id = "pantry", From = "counter", Area = Area(1.95f, 2.95f, 0f, 2.9f, 3.1f, 2.1f), Pointer = PointerKind.Use, Line = "look_pantry", Sound = "sfx_locked" },
             new Hotspot { Id = "shell", From = "counter", Area = Area(-2.65f, 1.05f, .6f, -2.25f, 1.38f, .78f), Pointer = PointerKind.Look, Line = "look_shell" },
             new Hotspot { Id = "window", From = "counter", Area = Area(-3.7f, -1.9f, .95f, -3.5f, 2.2f, 2.25f), Pointer = PointerKind.Look, Line = "look_window" },

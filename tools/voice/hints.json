@@ -1,10 +1,10 @@
 {
   "voices": {
     "Hannah Gruen": {
-      "persona": "A woman of about sixty with a warm, soft, motherly alto and a gentle Midwestern accent. Unhurried, kind, a little amused, talking on the telephone from her own kitchen to a girl she raised. Natural and intimate.",
-      "sample": "Well, I've got bread in the oven and nowhere to be, so you take your time, dear. Tell me what's bothering you. And have you had anything to eat today?",
+      "persona": "A gracious woman in her late sixties with a mature, warm, silvery mezzo voice and beautifully crisp diction. A light mid-Atlantic lilt, half English and half American, in the manner of a veteran stage actress. Wise, kindly, twinkling, a little sly, with the gentle texture of age in the voice. Speaking on the telephone to a young woman she raised. Never girlish, never breathy, never young.",
+      "sample": "Well now, let me think. In my experience, people who are telling the truth very seldom go to so much trouble about it. Do sit down, dear, and begin at the beginning.",
       "telephone": "soft",
-      "hertz": 190
+      "hertz": 185
     },
     "Carson Drew": {
       "persona": "A man of about fifty with a warm, deep, steady baritone and a clear American accent. A thoughtful lawyer talking on the telephone to his grown daughter. Calm, dry, affectionate, direct. Natural conversation, never a narrator.",
@@ -48,7 +48,7 @@
     { "id": "hannah_b_meet", "speaker": "Hannah Gruen", "mood": "neutral", "text": "Is Ned there with you? Then why are you talking to me? Go and talk to him." },
     { "id": "carson_b_meet", "speaker": "Carson Drew", "mood": "neutral", "text": "Speak to Ned in the yard. He's been there all afternoon, and he'll know what's happened." },
     { "id": "hannah_b_tracks", "speaker": "Hannah Gruen", "mood": "neutral", "text": "Dave grew up around horses. If there's something wrong with those tracks, he'll be the one to see it." },
-    { "id": "carson_b_tracks", "speaker": "Carson Drew", "mood": "neutral", "text": "Look at the hoofprints in the yard, then go over them with Dave. A walk is even. A trot lands in pairs. A gallop leaves a long gap. The one left over isn't a horse at all." },
+    { "id": "carson_b_tracks", "speaker": "Carson Drew", "mood": "neutral", "text": "Look at the hoofprints in the yard, then go over them with Dave. Hind prints on top of front prints, that's the walk. Diagonal pairs are the trot. Four prints and a long gap is the gallop. And the one that's all front feet isn't a horse at all." },
     { "id": "hannah_b_times", "speaker": "Hannah Gruen", "mood": "neutral", "text": "Four people saw that horse. I'd want to know where each of them was standing, and when." },
     { "id": "carson_b_times", "speaker": "Carson Drew", "mood": "neutral", "text": "Use the guest book on the table inside. In order, it was Mr. Lyle at the pond, Mrs. Beck at the orchard, Mr. Ames at the gate, and Miss Dunn by the wall." },
     { "id": "hannah_b_loft", "speaker": "Hannah Gruen", "mood": "neutral", "text": "If everybody's looking out, dear, I'd be looking up." },
@@ -58,6 +58,20 @@
     { "id": "hannah_b_plan", "speaker": "Hannah Gruen", "mood": "neutral", "text": "Whatever you're planning, tell Ned. I mean all of it, Nancy." },
     { "id": "carson_b_plan", "speaker": "Carson Drew", "mood": "neutral", "text": "You have what you need. Go down and tell Ned what you mean to do." },
     { "id": "hannah_b_gone", "speaker": "Hannah Gruen", "mood": "worried", "text": "Oh, Nancy. All right. Breathe. He was standing right there, so start right there." },
-    { "id": "carson_b_gone", "speaker": "Carson Drew", "mood": "stern", "text": "I'm calling the sheriff on the other line. Look at the spot where Ned was standing, and see where the trail goes." }
+    { "id": "carson_b_gone", "speaker": "Carson Drew", "mood": "stern", "text": "I'm calling the sheriff on the other line. Look at the spot where Ned was standing, and see where the trail goes." },
+    { "id": "hannah_i_meet", "speaker": "Hannah Gruen", "mood": "warm", "text": "Jim will have a plan, dear. He had one for the wedding cake. Go and ask him." },
+    { "id": "carson_i_meet", "speaker": "Carson Drew", "mood": "neutral", "text": "Talk to Ned and Jim, on the porch. Ask Jim how he wants to search the place." },
+    { "id": "hannah_i_radio", "speaker": "Hannah Gruen", "mood": "neutral", "text": "You've only got half the story on your side of that wall. I wonder who has the other half?" },
+    { "id": "carson_i_radio", "speaker": "Carson Drew", "mood": "neutral", "text": "Read the register on the front desk, for the tune. Then use the radio beside it, and see the fort through Ned's eyes." },
+    { "id": "hannah_i_pipes", "speaker": "Hannah Gruen", "mood": "neutral", "text": "When I was a girl, we played tunes on milk bottles. The short ones sang the high notes. But put a cork in one, and it surprised you." },
+    { "id": "carson_i_pipes", "speaker": "Carson Drew", "mood": "neutral", "text": "From the left, use the three-foot pipe, the four-foot, the two-foot-eight, the open two-foot, and then the plugged one. The key to the cells is inside it." },
+    { "id": "hannah_i_cells", "speaker": "Hannah Gruen", "mood": "neutral", "text": "Did you ever make rabbits on the wall, by candlelight? The nearer your hands were to the candle, the bigger the rabbit." },
+    { "id": "carson_i_cells", "speaker": "Carson Drew", "mood": "neutral", "text": "Have Ned go into the cells and use the figure with the lantern. Set it four feet from the lamp. The wall is six times farther, so the shadow comes out six times taller." },
+    { "id": "hannah_i_hoist", "speaker": "Hannah Gruen", "mood": "neutral", "text": "George is strong, but she's not a mule. Let the rope share the work." },
+    { "id": "carson_i_hoist", "speaker": "Carson Drew", "mood": "neutral", "text": "Ned should ask George about the crate. Four strands of rope will hold it, with fifty pounds on each. Five would run out of rope." },
+    { "id": "hannah_i_log", "speaker": "Hannah Gruen", "mood": "neutral", "text": "Somebody sat up there and wrote it all down. Tidy people can't help it. Go up and read it. And wait for Ned." },
+    { "id": "carson_i_log", "speaker": "Carson Drew", "mood": "neutral", "text": "Go through the door by the clock. In the log, it's the camp at one, the barn at one-fifteen, the field at one-thirty, and the collection last. Boat is ready, guest has gone, all quiet, come home." },
+    { "id": "hannah_i_porch", "speaker": "Hannah Gruen", "mood": "warm", "text": "The case will keep for five minutes, Nancy. He's on the porch. Go on." },
+    { "id": "carson_i_porch", "speaker": "Carson Drew", "mood": "warm", "text": "You have the evidence. What you need now is on the porch, and I'd say you know what to tell him. Your mother always made me go first." }
   ]
 }

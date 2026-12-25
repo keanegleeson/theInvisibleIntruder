@@ -37,6 +37,7 @@ namespace TheInvisibleIntruder.Exploration
             new Hotspot { Id = "barn_sign", From = "yard", Area = Area(-1.35f, -.2f, 3.15f, 1.35f, -.1f, 3.95f), Pointer = PointerKind.Look, Line = "look_barn_sign" },
             new Hotspot { Id = "window_up", From = "yard", Area = Area(-1.3f, -.2f, 4f, 1.3f, 0f, 6.2f), Pointer = PointerKind.Look, Line = "look_window_up" },
             new Hotspot { Id = "prints", From = "yard", Area = Area(1.2f, -6.75f, 0f, 6.6f, -4.5f, .08f), Pointer = PointerKind.Look, Line = "look_prints" },
+            new Hotspot { Id = "phone", From = "yard", Area = Area(3.5f, -.5f, .95f, 4.4f, -.04f, 2.25f), Pointer = PointerKind.Use, CloseUp = "phone_barn" },
             new Hotspot { Id = "enter", From = "yard", Area = Area(-1.45f, -.3f, 0f, 1.45f, 0f, 2.95f), Pointer = PointerKind.Walk, WalkTo = "floor" },
             new Hotspot { Id = "whitewash", From = "yard", Area = Area(-7.2f, -17.1f, 0f, 5.4f, -16.9f, 3.4f), Pointer = PointerKind.Look, Line = "look_whitewash" },
 
@@ -94,8 +95,9 @@ namespace TheInvisibleIntruder.Exploration
 
         public static readonly Question[] DaveQuestions =
         {
-            new Question { Id = "d_tracks", Text = "Walk me through the tracks.", Lines = new[] { "nancy_ask_tracks", "dave_tracks_1", "dave_tracks_2" } },
-            new Question { Id = "d_horse", Text = "Could somebody hide a real horse?", Lines = new[] { "nancy_ask_dhorse", "dave_horse_1" } }
+            new Question { Id = "d_tracks", Text = "Walk me through the tracks.", Lines = new[] { "nancy_ask_tracks", "dave_tracks_1", "dave_tracks_2", "dave_tracks_3" }, Puzzle = true },
+            new Question { Id = "d_horse", Text = "Could somebody hide a real horse?", Lines = new[] { "nancy_ask_dhorse", "dave_horse_1" } },
+            new Question { Id = "d_hoof", Text = "What else can a hoof tell you?", Lines = new[] { "nancy_ask_hoof", "dave_hoof_1", "dave_hoof_2" }, Requires = new[] { "tracked" } }
         };
 
         public static readonly Question[] BurtQuestions =
@@ -110,10 +112,10 @@ namespace TheInvisibleIntruder.Exploration
 
         public static readonly string[] TrackNudges =
         {
-            "They land two at a time, on opposite corners.",
-            "Every print is the same foot, the same distance apart, in one straight row.",
-            "Four quick prints, and then a long gap with nothing touching the ground.",
-            "One foot at a time, evenly, left and right."
+            "Each beat is two feet at once, on opposite corners. He's bouncing from one diagonal to the other.",
+            "All round, so all front feet. Same shoe, same distance, one straight row. A horse built like that would be famous.",
+            "Four quick beats, then a long stretch of clean dirt. Where was the horse in between?",
+            "The narrow hind prints land right on top of the round front ones. He wasn't in any hurry."
         };
 
         public static readonly string[] Witnesses = { "Mr. Ames", "Mrs. Beck", "Miss Dunn", "Mr. Lyle" };

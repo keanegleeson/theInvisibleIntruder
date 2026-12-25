@@ -128,7 +128,7 @@ namespace TheInvisibleIntruder.Exploration
             }
         }
 
-        public void ShowMenu(Action resume, Action office, Action tent, Action barn, Action quit)
+        public void ShowMenu(Action resume, Action office, Action tent, Action barn, Action inn, Action quit)
         {
             _bar.gameObject.SetActive(false);
             Ui.DestroyChildren(_menu);
@@ -150,6 +150,7 @@ namespace TheInvisibleIntruder.Exploration
             y = MenuButton("Stop One: Pine Grove Camp", y, office);
             y = MenuButton("Stop Two: Madame Tarantella", y, tent);
             y = MenuButton("Stop Three: The Red Barn", y, barn);
+            y = MenuButton("Stop Four: The Mountaintop Inn", y, inn);
             MenuButton("Quit", y, quit);
         }
 

@@ -57,7 +57,7 @@ namespace TheInvisibleIntruder.Exploration
             get { return Ringing ? null : !Knows("met_lena") ? "o_meet" : KnowsAll("keys", "register") ? "o_ask" : "o_look"; }
         }
 
-        public override string QuietHint { get { return "The office telephone is ringing. I should answer that one first."; } }
+        public override bool PhoneRinging { get { return Ringing; } }
 
         public override RoomLight Light(string place)
         {
@@ -145,6 +145,11 @@ namespace TheInvisibleIntruder.Exploration
         {
             yield return new WaitForSeconds(2f);
             yield return Root.Shot(folder, "o01_door");
+            Root.CallHome();
+            yield return Root.UntilChoice();
+            yield return Root.Shot(folder, "o01b_phone");
+            Root.Press(ExplorationRoot.HintLabels[2]);
+            yield return Root.UntilFree();
             yield return Root.Do("to_counter");
             yield return new WaitUntil(() => Root.Speaking);
             yield return new WaitForSeconds(1.2f);

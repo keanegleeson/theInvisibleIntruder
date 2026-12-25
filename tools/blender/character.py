@@ -11,6 +11,7 @@ import sys
 import bpy
 from mathutils import Matrix, Vector
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 WORK = os.path.join(ROOT, "tools", "_work")
 
@@ -81,6 +82,7 @@ CAST = {
         "brow_tint": (0.20, 0.13, 0.09),
         "clothes": ["toigo_fisherman_sweater", "toigo_wool_pants", "toigo_flats"],
         "dye": {"toigo_fisherman_sweater": (0.62, 0.40, 0.12)},
+        "plain_shoes": (0.13, 0.060, 0.028),
     },
     "ned": {
         "macro": {"gender": 1.0, "age": 0.48, "muscle": 0.62, "weight": 0.44, "proportions": 0.75, "height": 0.56,
@@ -95,6 +97,7 @@ CAST = {
         "eyebrows": "eyebrow001",
         "brow_tint": (0.24, 0.16, 0.10),
         "clothes": ["male_casualsuit01", "shoes01"],
+        "jacket": (0.40, 0.265, 0.125),
     },
     "burt": {
         "macro": {"gender": 1.0, "age": 0.48, "muscle": 0.80, "weight": 0.62, "proportions": 0.55, "height": 0.62,
@@ -108,8 +111,10 @@ CAST = {
         "eyes": "blue",
         "eyebrows": "eyebrow001",
         "brow_tint": (0.42, 0.29, 0.17),
-        "clothes": ["toigo_fisherman_sweater", "toigo_wool_pants", "shoes04"],
+        "clothes": ["toigo_fisherman_sweater", "male_casualsuit02", "shoes04"],
         "dye": {"toigo_fisherman_sweater": (0.11, 0.010, 0.016)},
+        "trousers": (0.060, 0.056, 0.054),
+        "rollneck": (0.11, 0.010, 0.016),
     },
     "dave": {
         "macro": {"gender": 1.0, "age": 0.46, "muscle": 0.48, "weight": 0.36, "proportions": 0.65, "height": 0.52,
@@ -124,6 +129,38 @@ CAST = {
         "eyebrows": "eyebrow001",
         "brow_tint": (0.40, 0.21, 0.11),
         "clothes": ["male_casualsuit03", "shoes05"],
+    },
+    "helen": {
+        "macro": {"gender": 0.0, "age": 0.47, "muscle": 0.42, "weight": 0.46, "proportions": 0.75, "height": 0.54,
+                  "cupsize": 0.45, "firmness": 0.7, "race": {"asian": 0.0, "caucasian": 1.0, "african": 0.0}},
+        "targets": {"head/head-oval": 0.6, "nose/nose-scale-horiz-decr": 0.35, "nose/nose-hump-decr": 0.2, "mouth/mouth-scale-horiz-incr": 0.3, "mouth/mouth-angles-up": 0.3,
+                    "chin/chin-width-decr": 0.2, "cheek/l-cheek-bones-incr": 0.4, "cheek/r-cheek-bones-incr": 0.4, "eyebrows/eyebrows-trans-up": 0.35, "eyes/l-eye-scale-incr": 0.25, "eyes/r-eye-scale-incr": 0.25},
+        "skin": "toigo_light_skin_with_natural_makeup",
+        "hair": "toigo_curled_under_bob",
+        "hair_tint": (0.105, 0.052, 0.024),
+        "eyes": "brownlight",
+        "eyebrows": "eyebrow009",
+        "brow_tint": (0.30, 0.19, 0.12),
+        "clothes": ["toigo_fisherman_sweater", "toigo_shift_dress", "toigo_flats"],
+        "dye": {"toigo_fisherman_sweater": (0.045, 0.135, 0.125), "toigo_shift_dress": (0.30, 0.235, 0.15)},
+        "skirt": "toigo_shift_dress",
+        "plain_shoes": (0.10, 0.045, 0.022),
+        "earrings": 0.006,
+    },
+    "jim": {
+        "macro": {"gender": 1.0, "age": 0.52, "muscle": 0.46, "weight": 0.42, "proportions": 0.6, "height": 0.60,
+                  "race": {"asian": 0.0, "caucasian": 1.0, "african": 0.0}},
+        "targets": {"head/head-oval": 0.4, "nose/nose-scale-vert-incr": 0.35, "nose/nose-hump-incr": 0.15, "chin/chin-jaw-drop-incr": 0.25, "mouth/mouth-scale-horiz-decr": 0.15,
+                    "eyebrows/eyebrows-trans-up": 0.35, "ears/l-ear-scale-incr": 0.2, "ears/r-ear-scale-incr": 0.2},
+        "skin": "young_caucasian_male",
+        "hair": "short02",
+        "hair_tint": (0.050, 0.030, 0.020),
+        "hair_gain": 1.6,
+        "eyes": "green",
+        "eyebrows": "eyebrow001",
+        "brow_tint": (0.20, 0.14, 0.10),
+        "clothes": ["male_elegantsuit01", "spamrakuen_tbm_glasses_frames_01", "shoes04"],
+        "tweed": (0.135, 0.085, 0.048),
     },
 }
 
@@ -400,7 +437,35 @@ def build(key, skin_type="ENHANCED_SSS"):
                     if node.type == "TEX_IMAGE":
                         node.image = iris
         if kind == "Clothes":
+            if "trousers" in spec and name == "male_casualsuit02":
+                import tailor
+                tailor.trousers_only(obj, spec["trousers"])
+                obj["trousers"] = True
+            if "tweed" in spec and "suit" in name:
+                import tailor
+                tailor.tweed(obj, spec["tweed"])
+            if "plain_shoes" in spec and name.endswith("flats"):
+                import tailor
+                obj.data.materials.clear()
+                obj.data.materials.append(tailor.leather(spec["plain_shoes"]))
+            if name == spec.get("skirt"):
+                obj["trousers"] = True
             garments.append(obj)
+    bpy.context.view_layer.update()
+    if "jacket" in spec:
+        import tailor
+        source = HumanService.add_mhclo_asset(asset("clothes", "male_casualsuit02"), body, asset_type="Clothes", material_type="GAMEENGINE" if skin_type == "GAMEENGINE" else "MAKESKIN")
+        bpy.context.view_layer.update()
+        garments = [tailor.jacket(source, body, rig, spec["jacket"], (.2, .2, .2))[0]] + garments
+    if "skirt" in spec:
+        import tailor
+        tailor.skirt_only(next(g for g in garments if "trousers" in g), garments[0])
+    if "trousers" in spec:
+        import tailor
+        tailor.tuck(next(g for g in garments if "trousers" in g), garments[0])
+    if "rollneck" in spec:
+        import tailor
+        tailor.turtleneck(body, rig, spec["rollneck"])
     bpy.context.view_layer.update()
     fit_layers(body, garments, spec.get("bare_arms", False))
     FaceService.load_targets(body, load_microsoft_visemes=False, load_meta_visemes=True, load_arkit_faceunits=True)
@@ -428,7 +493,7 @@ def fit_layers(body, garments, bare_arms=False):
         evaluated.to_mesh_clear()
         return tree
 
-    def hide(obj, trees, reach, inset):
+    def hide(obj, trees, reach, inset, under=None):
         group = obj.vertex_groups.new(name="covered")
         coords = obj.data.shape_keys.key_blocks if obj.data.shape_keys else None
         mixed = [v.co.copy() for v in obj.data.vertices]
@@ -441,7 +506,8 @@ def fit_layers(body, garments, bare_arms=False):
                         mixed[i] += (point.co - basis.data[i].co) * block.value
         covered = set()
         for i, co in enumerate(mixed):
-            if any(tree.find_nearest(obj.matrix_world @ co, reach)[0] is not None for tree in trees):
+            place = obj.matrix_world @ co
+            if any(tree.find_nearest(place, reach)[0] is not None for tree in trees) or under and under(place):
                 covered.add(i)
         near = {i: set() for i in range(len(mixed))}
         for edge in obj.data.edges:
@@ -449,7 +515,10 @@ def fit_layers(body, garments, bare_arms=False):
             near[a].add(b)
             near[b].add(a)
         exposed = {g.index for g in obj.vertex_groups if g.name.startswith(("neck", "head", "hand", "foot", "ball") + (("upperarm", "lowerarm", "pelvis", "spine_01") if bare_arms else ()))}
-        covered -= {v.index for v in obj.data.vertices if any(g.group in exposed and g.weight > 0.02 for g in v.groups)}
+        covered -= {v.index for v in obj.data.vertices if any(g.group in exposed and g.weight > 0.02 for g in v.groups) and not (under and under(obj.matrix_world @ mixed[v.index]))}
+        if under and obj == body:
+            collar = max((obj.matrix_world @ p).z for p in (mixed[v.index] for v in obj.data.vertices if any(g.group in exposed and obj.vertex_groups[g.group].name.startswith("neck") and g.weight > .5 for g in v.groups))) - .22
+            covered -= {i for i, p in enumerate(mixed) if abs(p.x) < .05 and p.y < 0 and (obj.matrix_world @ p).z > collar}
         for _ in range(inset):
             covered = {i for i in covered if near[i] <= covered}
         group.add(list(covered), 1.0, "REPLACE")
@@ -458,9 +527,18 @@ def fit_layers(body, garments, bare_arms=False):
         print("COVERED", obj.name, len(covered), "of", len(mixed))
 
     trees = [surface(g) for g in garments]
-    hide(body, trees, 0.018 if bare_arms else 0.045, 3 if bare_arms else 2)
+    under = None
+    if "waist" in garments[0]:
+        # An open jacket hides sleeves, sides and back, but never the shirt front or the trousers
+        jacket, waist = trees.pop(0), garments.pop(0)["waist"]
+
+        def under(p):
+            return p.z > waist + .02 and (abs(p.x) > .115 or p.y > .01) and jacket.find_nearest(p, .05)[0] is not None
+    hide(body, trees, 0.018 if bare_arms else 0.045, 3 if bare_arms else 2, under and (lambda p: False))
+    if under:
+        hide(garments[0], [], 0, 1, under)
     for index in range(1, 1 if bare_arms else len(garments)):
-        if "shoe" not in garments[index].name.lower() and "flats" not in garments[index].name.lower():
+        if "trousers" not in garments[index] and "shoe" not in garments[index].name.lower() and "flats" not in garments[index].name.lower():
             hide(garments[index], trees[:index], 0.04, 2)
 
 

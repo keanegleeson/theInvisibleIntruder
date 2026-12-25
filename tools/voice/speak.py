@@ -120,7 +120,7 @@ def main():
         if cast.get("telephone") == "soft":
             band = butter(2, [260, 3700], "band", fs=RATE, output="sos")
             audio = np.tanh(sosfilt(band, audio / max(1e-4, np.abs(audio).max())) * 1.8) * .6 + np.random.default_rng(7).normal(0, .0015, len(audio))
-        elif cast.get("telephone"):
+        elif cast.get("telephone") or line.get("radio"):
             band = butter(4, [380, 3100], "band", fs=RATE, output="sos")
             audio = np.tanh(sosfilt(band, audio) * 5) * .5 + np.random.default_rng(7).normal(0, .004, len(audio))
         audio = audio / max(1e-4, np.abs(audio).max()) * .82

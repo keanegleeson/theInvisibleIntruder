@@ -1,6 +1,6 @@
 # Stop Four: The Mountaintop Inn
 
-Groundwork only. Nothing here is playable yet. Follows bible sections 4.3 and 4.4 and picks up from the last shot of the Red Barn: a light in a closed inn.
+Built as `InnChapter.cs`, `InnContent.cs` and `InnPuzzles.cs`, with sets in `tools/blender/room_inn.py`. Follows bible sections 4.3 and 4.4 and picks up from the last shot of the Red Barn: a light in a closed inn.
 
 ## In one paragraph
 

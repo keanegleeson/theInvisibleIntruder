@@ -54,6 +54,12 @@
 | 47 | 2026-12-24 | Groundwork for the inn and the finale is written, with two puzzles proven solvable | Requested by user | STOP_FOUR_MOUNTAINTOP_INN.md and STOP_FIVE_ROOM_OF_SKULLS.md. Not playable |
 | 48 | 2026-12-24 | "Mrs. Shore" is a dress form and a tape recorder | Awaiting user review | The *Psycho*-inspired half of the ending. Needs a yes before any voices are recorded |
 | 49 | 2026-12-24 | Rita and Rod Rodriguez are left out of the inn | Default | Leaves room for the scene where Nancy and Ned make up |
+| 50 | 2026-12-25 | Barn characters dress like the book illustration | Requested by user | Ned in a waist-length zip jacket, Burt in a rolled turtleneck and pressed trousers. Cut in `tools/blender/tailor.py`. Dave unchanged |
+| 51 | 2026-12-25 | Burt and Hannah are recast | Requested by user, awaiting review | Burt should sound like an ordinary young man. Hannah should sound mature and warm |
+| 52 | 2026-12-25 | Hints come from a real telephone in each place | Requested by user | Replaces the "Phone" button's car telephone in #44. The button walks Nancy to the nearest phone, and the phone can also be clicked. Nancy says "Dad" |
+| 53 | 2026-12-25 | Every puzzle can be left and returned to | Requested by user | A "Leave it for now" button, or Escape |
+| 54 | 2026-12-25 | Learning means surprising facts, not basics | Requested by user | The shell page is the model. Lodge and boat pages rewritten |
+| 55 | 2026-12-25 | The Mountaintop Inn is built as Stop Four | Requested by user | The player swaps between Nancy in the inn and Ned in the fort by radio. Pipes, hoist, shadow and signal-log puzzles |
 
 ## Revision policy
 

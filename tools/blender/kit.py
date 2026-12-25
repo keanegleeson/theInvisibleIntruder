@@ -195,6 +195,61 @@ def sky(name, strength, turn=0.0, tint=(1, 1, 1)):
     background.inputs[1].default_value = strength
 
 
+def night(strength=1.0):
+    """A clear mountain night: deep blue overhead, paler at the skyline, with stars and thin moonlit cloud."""
+    world = bpy.data.worlds.new("Night")
+    bpy.context.scene.world = world
+    world.use_nodes = True
+    nodes, links = world.node_tree.nodes, world.node_tree.links
+
+    def node(kind, **inputs):
+        made = nodes.new(kind)
+        for key, value in inputs.items():
+            made.inputs[key].default_value = value
+        return made
+
+    coords, split = node("ShaderNodeTexCoord"), node("ShaderNodeSeparateXYZ")
+    links.new(coords.outputs["Generated"], split.inputs[0])
+    ramp = node("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].color, ramp.color_ramp.elements[0].position = (.052, .078, .135, 1), .0
+    ramp.color_ramp.elements[1].color, ramp.color_ramp.elements[1].position = (.009, .016, .042, 1), .75
+    links.new(split.outputs["Z"], ramp.inputs[0])
+    stretch = node("ShaderNodeMapping", Scale=(1.0, 1.6, 5.0))
+    links.new(coords.outputs["Generated"], stretch.inputs[0])
+    cloud = node("ShaderNodeTexNoise", Scale=2.2, Detail=7.0, Roughness=.6)
+    links.new(stretch.outputs[0], cloud.inputs["Vector"])
+    veil = node("ShaderNodeValToRGB")
+    veil.color_ramp.elements[0].color, veil.color_ramp.elements[0].position = (0, 0, 0, 1), .50
+    veil.color_ramp.elements[1].color, veil.color_ramp.elements[1].position = (.050, .066, .100, 1), .78
+    links.new(cloud.outputs[0], veil.inputs[0])
+    cells = node("ShaderNodeTexVoronoi", Scale=95.0)
+    links.new(coords.outputs["Generated"], cells.inputs["Vector"])
+    spark = node("ShaderNodeValToRGB")
+    spark.color_ramp.elements[0].color, spark.color_ramp.elements[0].position = (1, 1, 1, 1), .0
+    spark.color_ramp.elements[1].color, spark.color_ramp.elements[1].position = (0, 0, 0, 1), .075
+    links.new(cells.outputs["Distance"], spark.inputs[0])
+    grey = node("ShaderNodeRGBToBW")
+    links.new(cells.outputs["Color"], grey.inputs[0])
+    power = node("ShaderNodeMath")
+    power.operation, power.inputs[1].default_value = "POWER", 5.0
+    links.new(grey.outputs[0], power.inputs[0])
+    stars = node("ShaderNodeMix")
+    stars.data_type, stars.blend_type = "RGBA", "MULTIPLY"
+    stars.inputs[0].default_value = 1
+    links.new(spark.outputs[0], stars.inputs[6])
+    links.new(power.outputs[0], stars.inputs[7])
+    total = ramp.outputs[0]
+    for part, amount in ((veil.outputs[0], 1.0), (stars.outputs[2], 9.0)):
+        add = node("ShaderNodeVectorMath")
+        add.operation, add.inputs[2].default_value = "MULTIPLY_ADD", (0, 0, 0)
+        add.inputs[1].default_value = (amount,) * 3
+        links.new(part, add.inputs[0])
+        links.new(total, add.inputs[2])
+        total = add.outputs[0]
+    links.new(total, nodes["Background"].inputs[0])
+    nodes["Background"].inputs[1].default_value = strength
+
+
 def text(body, location, size, material, facing="south", extrude=0.001):
     curve = bpy.data.curves.new(f"Text_{body[:12]}", "FONT")
     curve.body, curve.size, curve.extrude = body, size, extrude

@@ -1,0 +1,70 @@
+{
+  "parts": [
+    {
+      "mesh": "body",
+      "albedo": "body_albedo",
+      "normal": "",
+      "transparent": false
+    },
+    {
+      "mesh": "earrings",
+      "albedo": "",
+      "normal": "",
+      "transparent": false
+    },
+    {
+      "mesh": "eyebrow009",
+      "albedo": "eyebrow009_albedo",
+      "normal": "",
+      "transparent": true
+    },
+    {
+      "mesh": "eyelashes02",
+      "albedo": "eyelashes02_albedo",
+      "normal": "",
+      "transparent": true
+    },
+    {
+      "mesh": "low-poly",
+      "albedo": "low-poly_albedo",
+      "normal": "",
+      "transparent": false
+    },
+    {
+      "mesh": "teeth_base",
+      "albedo": "teeth_base_albedo",
+      "normal": "",
+      "transparent": false
+    },
+    {
+      "mesh": "toigo_curled_under_bob",
+      "albedo": "toigo_curled_under_bob_albedo",
+      "normal": "toigo_curled_under_bob_normal",
+      "transparent": true
+    },
+    {
+      "mesh": "toigo_fisherman_sweater",
+      "albedo": "toigo_fisherman_sweater_albedo",
+      "normal": "",
+      "transparent": false
+    },
+    {
+      "mesh": "toigo_flats",
+      "albedo": "toigo_flats_albedo",
+      "normal": "",
+      "transparent": false
+    },
+    {
+      "mesh": "toigo_shift_dress",
+      "albedo": "toigo_shift_dress_albedo",
+      "normal": "",
+      "transparent": false
+    },
+    {
+      "mesh": "tongue01",
+      "albedo": "tongue01_albedo",
+      "normal": "",
+      "transparent": false
+    }
+  ]
+}

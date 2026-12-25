@@ -218,7 +218,13 @@ namespace TheInvisibleIntruder.Exploration
             if (question == "d_tracks" && !Knows("tracked"))
             {
                 Root.Hud.ClearWords();
-                yield return Root.Solve(done => new TracksPanel(Root.Hud, Root.Play, done));
+                bool solved = false;
+                yield return Root.Solve(done => new TracksPanel(Root.Hud, Root.Play, () => { solved = true; done(); }, done));
+                if (!solved)
+                {
+                    yield break;
+                }
+
                 Root.Learn("tracked");
                 Root.Play("sting_discovery");
                 yield return Root.Say("dave_tracks_done");
@@ -444,11 +450,8 @@ namespace TheInvisibleIntruder.Exploration
             Root.Scene(false);
             yield return Root.Focus(InnLight, 26f, 3f);
             yield return new WaitForSeconds(3f);
-            Root.Known.Add("finished");
-            Root.Hush = true;
             yield return Root.Fade(1f, 1.6f, null);
-            yield return Root.Card("The tour continues at the Mountaintop Inn\n<size=26>End of this section. Thank you for playing.</size>", 6f);
-            Root.ShowMenu();
+            Root.Begin(new InnChapter());
         }
 
         public override IEnumerator Tour(string folder)
@@ -480,6 +483,11 @@ namespace TheInvisibleIntruder.Exploration
             yield return new WaitUntil(() => Root.SpokenId == "dave_hi_2" || Root.SkipNow());
             yield return new WaitForSeconds(1.3f);
             yield return Root.Shot(folder, "b07_dave");
+            yield return Root.UntilChoice();
+            Root.Press(BarnContent.DaveQuestions[0].Text);
+            yield return new WaitUntil(() => Root.Solving || Root.SkipNow());
+            yield return null;
+            Root.Press("Leave it for now");
             yield return Root.UntilChoice();
             Root.Press(BarnContent.DaveQuestions[0].Text);
             yield return new WaitUntil(() => Root.Solving || Root.SkipNow());
@@ -607,11 +615,10 @@ namespace TheInvisibleIntruder.Exploration
             yield return new WaitUntil(() => Root.SpokenId == "ned_r_1" || Root.SkipNow());
             yield return new WaitForSeconds(1.2f);
             yield return Root.Shot(folder, "b33_reunion");
-            yield return new WaitUntil(() => Knows("finished") || Root.SkipNow());
+            yield return new WaitUntil(() => Root.SpokenId == "burt_r_1" || Root.SkipNow());
+            yield return new WaitUntil(() => !Root.Speaking || Root.SkipNow());
+            yield return new WaitForSeconds(3.4f);
             yield return Root.Shot(folder, "b34_mountain");
-            yield return new WaitUntil(() => Root.InMenu || Root.SkipNow());
-            yield return new WaitForSeconds(1f);
-            yield return Root.Shot(folder, "b35_menu");
         }
     }
 }

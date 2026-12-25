@@ -410,6 +410,7 @@ def back_room():
     picture("DeskOrders", "orders", (dx - .10, dy - .02, top + .0025), .30, .212, -84, True)
     picture("DeskReceiptA", "receipt_a", (dx + .10, dy - .33, top + .002), .16, .21, -70, True)
     picture("DeskReceiptB", "receipt_b", (dx + .02, dy - .40, top + .004), .16, .21, -101, True)
+    phones.desk_phone((dx + .21, dy - .03, top), -76)
     place("wooden_stool_01", (dx - .62, dy - .02, .02), 12)
     tin_box = plain("CardTin", (.08, .16, .15), .4, .4)
     for a, b in (((-.09, -.07, 0), (.09, .07, .004)), ((-.09, -.07, 0), (-.086, .07, .07)), ((.086, -.07, 0), (.09, .07, .07)), ((-.09, -.07, 0), (.09, -.066, .07)), ((-.09, .066, 0), (.09, .07, .07))):
@@ -605,7 +606,7 @@ def field():
         x, y = r * math.cos(a), r * math.sin(a) - 5
         near = min(math.hypot(x - e[0], y - e[1]) for e in OUTSIDE.values())
         worn = abs(x - .1) < .85 and y < front or abs(x - 1.3) < .75 and abs(y + 5.8) < .6
-        if math.hypot(x, y) < 4.62 or near < .7 or worn and pick.random() < .96:
+        if math.hypot(x, y) < 4.62 or near < .7 or abs(x - 5.3) < .62 and abs(y + 8.4) < .62 or worn and pick.random() < .96:
             continue
         clone = bpy.data.objects.new("Tuft", pick.choice(tufts))
         clone.location, clone.rotation_euler = (x, y, -.01), (0, 0, pick.uniform(0, math.tau))
@@ -680,6 +681,7 @@ def field():
     tube("Hose", [(gx + .8, gy + .60, .30), (gx + .3, gy + .35, .06), (gx - .3, gy - .75, .035), (gx - 1.0, gy - .55, .035), (gx - 1.35, gy + .05, .035), (gx - 1.75, gy + .55, .035), (gx - 2.4, gy + 1.0, .035)], .034, red_hose, 8)
     tube("Cord", [(gx - .2, gy - .2, .25), (gx - .5, gy - .4, .02), (gx - .4, gy - 1.5, .015), (gx - 1.6, gy - 2.6, .015), (2.6, -6.8, .02), (2.56, -6.88, 1.5), (2.56, -6.88, 3.2)], .010, rubber, 4)
     place("vintage_flashlight", (gx - .9, gy - 1.05, .06), 40)
+    phones.booth((5.3, -8.4, 0), -90)
     place("wooden_crate_02", (3.7, -7.35, 0), 28)
     place("wooden_lantern_01", (3.65, -7.3, .45), 10)
     light("CrateLantern", "POINT", (3.65, -7.3, .72), 5, (1, .58, .26), .04)
@@ -720,7 +722,7 @@ def papers(names):
         kit.camera((0, -need * .12, need * .95), (0, 0, 0), 36 * .95)
         for group in props:
             for obj in group:
-                obj.hide_render = obj.hide_render or name in ("map", "sale", "note", "machine")
+                obj.hide_render = obj.hide_render or name in ("map", "sale", "note", "machine", "tunes", "signals", "ways")
         kit.render(os.path.join(target, f"close_{name}.png"), 1920, 1200)
         for sheet in sheets:
             sheet.hide_render = True
@@ -735,6 +737,8 @@ def finish_lights():
 
 
 def main():
+    global phones
+    import phones
     args = sys.argv[sys.argv.index("--") + 1:]
     mode, wanted = args[0], args[1:]
     if mode == "papers":
@@ -759,7 +763,12 @@ def main():
             field()
         finish_lights()
         bpy.ops.wm.save_as_mainfile(filepath=os.path.join(kit.WORK, f"room_tent_{name}.blend"))
-        if mode == "preview":
+        if mode == "phones":
+            if name == "inside":
+                phones.close_up("phone_desk", (1.92, 5.14, 1.24), (2.38, 5.32, .88), 30)
+            else:
+                phones.close_up("phone_field", (4.30, -8.52, 1.52), (5.7, -8.40, 1.42), 32)
+        elif mode == "preview":
             kit.cycles(56)
             for shot, (eye, look) in views.items():
                 kit.camera(eye, look, 19)

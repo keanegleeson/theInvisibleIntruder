@@ -11,6 +11,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
 import kit
+import phones
 import room_tent as tent
 from kit import box, cylinder, light, place, plain, text
 from mathutils import Matrix, Vector
@@ -470,7 +471,8 @@ def grounds():
         horseshoe(1.35 + i * .42, -6.5, .006, .058, True, -90, mud, .010)
 
     place("wine_barrel_01", (-4.55, -.75, 0), 10)
-    place("Rockingchair_01", (3.7, -1.05, 0), 200)
+    phones.hooded_phone((3.95, -.04, 0))
+    place("Rockingchair_01", (3.05, -1.15, 0), 200)
     place("wooden_picnic_table", (-6.2, -5.6, 0), 24)
     place("vintage_oil_lamp", (-6.2, -5.6, .78), 0)
     light("PicnicLamp", "POINT", (-6.2, -5.6, 1.05), 7, (1, .60, .28), .04)
@@ -648,6 +650,7 @@ def horse():
 
 
 def main():
+    tent.phones = phones
     args = sys.argv[sys.argv.index("--") + 1:]
     mode, wanted = args[0], args[1:]
     if mode == "horse":
@@ -675,7 +678,9 @@ def main():
             if name == "after":
                 taken()
         finish_lights()
-        if mode == "preview":
+        if mode == "phones":
+            phones.close_up("phone_barn", (3.80, -1.02, 1.52), (3.97, 0, 1.44), 32)
+        elif mode == "preview":
             kit.cycles(40)
             for shot, (eye, look) in looks[name].items():
                 if any("_" in w for w in wanted) and shot not in wanted:

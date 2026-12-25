@@ -26,9 +26,10 @@ namespace TheInvisibleIntruder.Exploration
             public List<string> notes;
         }
 
+        private const string PhoneId = "phone";
         private const float WideView = 52f;
         private const float TalkView = 23f;
-        public static readonly string[] HintLabels = { "Call Hannah. (A gentle nudge)", "Call Father. (A straight answer)", "Never mind." };
+        public static readonly string[] HintLabels = { "Call Hannah. (A gentle nudge)", "Call Dad. (A straight answer)", "Never mind." };
 
         private readonly HashSet<string> _asked = new HashSet<string>();
         private readonly List<string> _notes = new List<string>();
@@ -87,6 +88,7 @@ namespace TheInvisibleIntruder.Exploration
             VoiceLibrary.Load("office");
             VoiceLibrary.Load("tent");
             VoiceLibrary.Load("barn");
+            VoiceLibrary.Load("inn");
             VoiceLibrary.Load("hints");
             BuildCamera();
             Shader shader = Resources.Load<Shader>("Shaders/Panorama");
@@ -207,6 +209,17 @@ namespace TheInvisibleIntruder.Exploration
             _effects.PlayOneShot(Resources.Load<AudioClip>("Sound/" + clip));
         }
 
+        public void PlayLater(string clip, float seconds)
+        {
+            StartCoroutine(PlayAfter(clip, seconds));
+        }
+
+        private IEnumerator PlayAfter(string clip, float seconds)
+        {
+            yield return new WaitForSeconds(seconds);
+            Play(clip);
+        }
+
         public void Ring(bool on)
         {
             if (on && !_phone.isPlaying)
@@ -291,7 +304,7 @@ namespace TheInvisibleIntruder.Exploration
             Hud.CloseModal();
             Hud.ClearWords();
             Progress saved = Load();
-            Hud.ShowMenu(saved != null ? (Action)(() => Resume(saved)) : null, () => Begin(new OfficeChapter()), () => Begin(new TentChapter()), () => Begin(new BarnChapter()), Application.Quit);
+            Hud.ShowMenu(saved != null ? (Action)(() => Resume(saved)) : null, () => Begin(new OfficeChapter()), () => Begin(new TentChapter()), () => Begin(new BarnChapter()), () => Begin(new InnChapter()), Application.Quit);
         }
 
         private void LeaveToMenu()
@@ -326,7 +339,7 @@ namespace TheInvisibleIntruder.Exploration
             Known.UnionWith(saved.known);
             _asked.UnionWith(saved.asked);
             _notes.AddRange(saved.notes);
-            Chapter chapter = saved.chapter == "barn" ? new BarnChapter() : saved.chapter == "tent" ? (Chapter)new TentChapter() : new OfficeChapter();
+            Chapter chapter = saved.chapter == "inn" ? new InnChapter() : saved.chapter == "barn" ? new BarnChapter() : saved.chapter == "tent" ? (Chapter)new TentChapter() : new OfficeChapter();
             StartCoroutine(Open(chapter, saved.place, 0f));
         }
 
@@ -446,6 +459,11 @@ namespace TheInvisibleIntruder.Exploration
 
             if (Solving)
             {
+                if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
+                {
+                    Puzzle.Leave();
+                }
+
                 Hud.SetPointer(PointerKind.Default);
                 return;
             }
@@ -557,6 +575,10 @@ namespace TheInvisibleIntruder.Exploration
             {
                 yield return special;
             }
+            else if (hotspot.Id == PhoneId)
+            {
+                yield return Telephone(hotspot);
+            }
             else if (!string.IsNullOrEmpty(hotspot.WalkTo))
             {
                 yield return Walk(hotspot.WalkTo, true);
@@ -629,6 +651,12 @@ namespace TheInvisibleIntruder.Exploration
             }
         }
 
+        /// <summary>Walks to a place as part of a story beat, then runs what happens there.</summary>
+        public IEnumerator Climb(string place)
+        {
+            yield return Walk(place, true);
+        }
+
         public void Turn(float yaw, float pitch)
         {
             _yaw = yaw;
@@ -687,8 +715,11 @@ namespace TheInvisibleIntruder.Exploration
                     break;
                 }
 
-                _asked.Add(picked.Id);
-                yield return SayAll(picked.Lines);
+                if (_asked.Add(picked.Id) || !picked.Puzzle)
+                {
+                    yield return SayAll(picked.Lines);
+                }
+
                 Learn(picked.Id);
                 yield return _chapter.Answered(picked.Id);
             }
@@ -904,7 +935,7 @@ namespace TheInvisibleIntruder.Exploration
 
         // ------------------------------------------------------------------ CALLING HOME
 
-        /// <summary>Nancy's car telephone. Hannah gives a nudge, and her father gives the answer.</summary>
+        /// <summary>Walks Nancy to the nearest telephone and back again. Hannah gives a nudge, and her father gives the answer.</summary>
         public void CallHome()
         {
             if (_chapter == null || InMenu || Solving || Busy || Hud.CloseUpOpen || Hud.JournalOpen)
@@ -913,16 +944,51 @@ namespace TheInvisibleIntruder.Exploration
             }
 
             Play("sfx_click");
-            if (_chapter.HintKey == null)
+            Hotspot phone = Array.Find(_chapter.Hotspots, h => h.Id == PhoneId && _chapter.Available(h));
+            if (phone == null || _chapter.HintKey == null && !_chapter.PhoneRinging)
             {
                 Hud.ShowNote(_chapter.QuietHint);
                 return;
             }
 
-            StartCoroutine(Run(Telephone()));
+            StartCoroutine(Run(GoAndCall(phone)));
         }
 
-        private IEnumerator Telephone()
+        private IEnumerator GoAndCall(Hotspot phone)
+        {
+            string from = _place;
+            float yaw = _yaw;
+            float pitch = _pitch;
+            if (from != phone.From)
+            {
+                yield return Walk(phone.From, false);
+            }
+
+            yield return Focus(phone.Area.center, WideView * .7f, .7f);
+            yield return Use(phone);
+            _camera.fieldOfView = WideView;
+            if (from != phone.From)
+            {
+                yield return Walk(from, false);
+            }
+
+            Turn(yaw, pitch);
+        }
+
+        private IEnumerator Telephone(Hotspot phone)
+        {
+            if (_chapter.HintKey == null)
+            {
+                Hud.ShowNote(_chapter.QuietHint);
+                yield break;
+            }
+
+            Hud.OpenCloseUp(phone.CloseUp);
+            yield return Call();
+            Hud.CloseModal();
+        }
+
+        private IEnumerator Call()
         {
             int choice = -1;
             yield return Choose(HintLabels, i => choice = i);
@@ -949,7 +1015,7 @@ namespace TheInvisibleIntruder.Exploration
             _touring = true;
             Directory.CreateDirectory(folder);
             string[] arguments = Environment.GetCommandLineArgs();
-            Chapter first = Array.IndexOf(arguments, "-barn") >= 0 ? new BarnChapter() : Array.IndexOf(arguments, "-tent") >= 0 ? (Chapter)new TentChapter() : new OfficeChapter();
+            Chapter first = Array.IndexOf(arguments, "-inn") >= 0 ? new InnChapter() : Array.IndexOf(arguments, "-barn") >= 0 ? new BarnChapter() : Array.IndexOf(arguments, "-tent") >= 0 ? (Chapter)new TentChapter() : new OfficeChapter();
             gameObject.AddComponent<TourGuide>().Lead(this, first, folder);
             yield break;
         }
@@ -1042,6 +1108,14 @@ namespace TheInvisibleIntruder.Exploration
             {
                 yield return new WaitUntil(() => root.Current is BarnChapter && !root.InMenu || root.SkipNow());
                 Debug.Log("[Tour] TENT_OK");
+                first = root.Current;
+                yield return first.Tour(folder);
+            }
+
+            if (first is BarnChapter)
+            {
+                yield return new WaitUntil(() => root.Current is InnChapter && !root.InMenu || root.SkipNow());
+                Debug.Log("[Tour] BARN_OK");
                 yield return root.Current.Tour(folder);
             }
 
