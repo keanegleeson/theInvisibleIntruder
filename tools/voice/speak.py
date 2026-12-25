@@ -112,7 +112,7 @@ def main():
         code = cast.get("voice", "a")[0]
         pipeline = pipelines.setdefault(code, None) or KPipeline(lang_code=code, repo_id="hexgrad/Kokoro-82M")
         pipelines[code] = pipeline
-        if "acted" in cast:
+        if "persona" in cast:
             audio, cues = acted_line(line, pipeline)
         else:
             results = list(pipeline(line["text"], voice=cast["voice"], speed=cast["speed"]))

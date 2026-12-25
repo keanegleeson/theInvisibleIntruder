@@ -21,7 +21,7 @@ def is_face(name):
     return name.startswith(FACE) and "-" not in name
 
 
-def bake_mesh(obj, delete_groups):
+def bake_mesh(obj, delete_groups, sleeved=False):
     """Bakes modelling shape keys, removes hidden vertices and keeps only facial blendshapes."""
     mesh = obj.data
     count = len(mesh.vertices)
@@ -51,8 +51,9 @@ def bake_mesh(obj, delete_groups):
         if modifier.type != "ARMATURE":
             obj.modifiers.remove(modifier)
     doomed = {g.index for g in obj.vertex_groups if g.name in delete_groups}
+    upper_arms = {g.index for g in obj.vertex_groups if sleeved and g.name.startswith("upperarm")}
     for vertex in mesh.vertices:
-        vertex.select = any(g.group in doomed and g.weight > 0.5 for g in vertex.groups)
+        vertex.select = any(g.group in doomed and g.weight > 0.5 or g.group in upper_arms and g.weight > 0.6 for g in vertex.groups)
     for polygon in mesh.polygons:
         polygon.select = False
         polygon.use_smooth = True
@@ -81,13 +82,13 @@ def find_image(material, socket):
     return None
 
 
-def save_texture(image, path, limit, hair_tint=None, flat=None):
+def save_texture(image, path, limit, hair_tint=None, flat=None, gain=1.0):
     width, height = image.size
     pixels = np.empty(width * height * 4, dtype=np.float32)
     image.pixels.foreach_get(pixels)
     pixels = pixels.reshape(-1, 4)
     if hair_tint:
-        grey = np.clip(pixels[:, :3] @ np.array([.2126, .7152, .0722]) / .75, 0, 1)[:, None]
+        grey = np.clip(pixels[:, :3] @ np.array([.2126, .7152, .0722]) * gain / .75, 0, 1)[:, None]
         colour = np.array(hair_tint)
         linear = colour * .12 * (1 - grey) + np.minimum(1, colour * 2.6) * grey
         pixels[:, :3] = np.where(linear < .0031308, linear * 12.92, 1.055 * np.power(linear, 1 / 2.4) - .055)
@@ -113,9 +114,9 @@ def main():
     parts = []
     for obj in [o for o in bpy.data.objects if o.type == "MESH"]:
         role = "body" if obj == body else obj.name.split(".", 1)[-1]
-        bake_mesh(obj, {"covered", "HelperGeometry", "JointCubes"} if obj == body else {"covered"})
+        bake_mesh(obj, {"covered", "HelperGeometry", "JointCubes"} if obj == body else {"covered"}, obj == body and cast.CAST[key].get("sleeved", False))
         obj.name = role
-        entry = {"mesh": role, "albedo": "", "normal": "", "transparent": any(w in role for w in ("eyebrow", "eyelash", "bob", "hair", "short", "bun", "braid", "beard", "moustache"))}
+        entry = {"mesh": role, "albedo": "", "normal": "", "transparent": any(w in role for w in ("eyebrow", "eyelash", "bob", "updo", "hair", "short", "bun", "braid", "beard", "moustache"))}
         material = obj.material_slots[0].material if obj.material_slots else None
         if material:
             for socket, field in (("Base Color", "albedo"), ("Normal", "normal")):
@@ -124,7 +125,7 @@ def main():
                     entry[field] = f"{role}_{field}"
                     is_hair = role == cast.CAST[key]["hair"] and field == "albedo"
                     save_texture(image, os.path.join(folder, entry[field] + ".png"), 2048, tint if is_hair else None,
-                                 cast.CAST[key].get("brow_tint", (.27, .165, .11)) if role.startswith("eyebrow") else None)
+                                 cast.CAST[key].get("brow_tint", (.27, .165, .11)) if role.startswith(("eyebrow", "mindfront_eyebrow")) else None, cast.CAST[key].get("hair_gain", 1.0))
         print("PART", role, len(obj.data.vertices), entry["albedo"], entry["normal"], len(obj.data.shape_keys.key_blocks) if obj.data.shape_keys else 0)
         parts.append(entry)
     with open(os.path.join(folder, "parts.json"), "w") as handle:

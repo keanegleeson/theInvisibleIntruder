@@ -20,19 +20,25 @@ vintage_suitcase wicker_basket_01 potted_plant_01 potted_plant_02 book_encyclope
 brass_vase_01 lambis_shell binder_notebook office_notepads stationery_supplies wooden_lantern_01 Lantern_01
 barrel_stove round_wooden_table_01 WoodenChair_01 vintage_binocular postcard_set_01 tea_set_01
 dutch_ship_medium modular_wooden_pier pine_tree_01 fir_tree_01 caged_hanging_light throw_pillows_01
-CashRegister_01 wall_clock vintage_electric_kettle standing_picture_frame_01""".split()
-TEXTURES = "wood_planks_dirt brown_planks_03 wood_cabinet_worn_long dark_wooden_planks wood_floor_deck old_wood_floor wood_table_001 fabric_pattern_07".split()
-SKIES = "lakeside_sunrise lake_pier the_sky_is_on_fire".split()
+CashRegister_01 wall_clock vintage_electric_kettle standing_picture_frame_01
+Chandelier_02 lantern_chandelier_01 brass_candleholders brass_diya_lantern brass_goblets brass_vase_02 brass_vase_03 Ottoman_01
+chinese_screen_panels treasure_chest ornate_mirror_01 GothicCabinet_01 painted_wooden_chair_01 dining_chair_02 wooden_crate_01 wooden_crate_02
+old_military_crate vintage_wooden_drawer_01 Megaphone_01 portable_generator wooden_barrels_01 wooden_ladder tree_small_02 fern_02
+grass_medium_01 folding_wooden_stool marble_bust_01 antique_ceramic_vase_01 filmstrip_projector_8mm wooden_stool_01 metal_toolbox
+hand_truck wooden_candlestick vintage_flashlight magnifying_glass_01 shrub_03 side_table_01 old_military_compressor wooden_table_02
+throw_pillows_01 bull_head wooden_picnic_table round_wooden_table_02 cardboard_box_01 clipboard""".split()
+TEXTURES = "wood_planks_dirt brown_planks_03 wood_cabinet_worn_long dark_wooden_planks wood_floor_deck old_wood_floor wood_table_001 fabric_pattern_07 velour_velvet crepe_satin hessian_230 rough_linen fabric_pattern_05 floral_jacquard quatrefoil_jacquard_fabric dirty_carpet sparse_grass grass_path_2 fabric_leather_02".split()
+SKIES = "lakeside_sunrise lake_pier the_sky_is_on_fire qwantani_dusk_2_puresky rogland_moonlit_night".split()
 
 
-def get(url, attempts=6):
+def get(url, attempts=14):
     for attempt in range(attempts):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120) as response:
                 return response.read()
         except Exception as error:
             last = error
-            time.sleep(1.5 + attempt * 2)
+            time.sleep(min(8, 1.5 + attempt))
     raise RuntimeError(f"{url}: {last}")
 
 

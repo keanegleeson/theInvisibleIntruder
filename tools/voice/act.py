@@ -1,11 +1,15 @@
-"""Performs the directed lines of a script with Qwen3-TTS and keeps the best take of each.
+"""Performs a script's acted characters, each locked to a single voice.
 
-tools/.venv-acting/Scripts/python.exe tools/voice/act.py tools/voice/office.json [line ids...]
+tools/.venv-acting/Scripts/python.exe tools/voice/act.py tools/voice/tent.json [line ids...]
 
-Each line is spoken several times from its written direction. A take is kept when every word is
-right and the voice matches the character's reference clip. speak.py then adds mouth shapes.
+1. Auditions: Qwen3-TTS VoiceDesign invents a voice from the persona, once, and the best clip is kept
+   in tools/voice/cast. That clip is the character from then on, in every chapter.
+2. Lines: Qwen3-TTS Base speaks every line in that exact voice, several times.
+3. Choice: the kept take has every word right, sounds like the character to an independent speaker
+   recogniser, sits near their usual pitch and is not flat. speak.py then adds mouth shapes.
 """
 import difflib
+import gc
 import json
 import pathlib
 import re
@@ -21,14 +25,17 @@ from qwen_tts import Qwen3TTSModel
 from scipy.signal import resample_poly
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
+CAST = ROOT / "tools/voice/cast"
 TAKES = ROOT / "tools/_work/acting"
-REFERENCE = ("Well, I grew up right here on the lake. My father built the dock, and I painted it, every single summer. "
-             "It isn't much, I know. But it's mine.")
-COUNT = 6
+MODELS = ROOT / "tools/_work/models"
+AUDITIONS, COUNT = 6, 6
+NUMBERS = {"mister": "mr", "missus": "mrs", "two dollars": "$2", "twelve": "12", "seven": "7", "ten": "10", "twenty": "20", "nineteen": "19", "okay": "ok", "alright": "all right"}
 
 
 def words(text):
-    text = text.lower().replace("mister", "mr").replace("twelve", "12").replace("\u2019", "'")
+    text = text.lower().replace("\u2019", "'").replace("-", " ")
+    for word, short in NUMBERS.items():
+        text = re.sub(rf"\b{word}\b", short, text)
     return re.findall(r"[a-z0-9']+", text)
 
 
@@ -43,92 +50,151 @@ def trim(audio, rate):
     return audio[max(0, loud[0] - int(.05 * rate)):loud[-1] + int(.16 * rate)]
 
 
-def voiceprint(model, audio, rate):
-    audio = resample_poly(audio, 24000, rate) if rate != 24000 else audio
-    vector = model.model.extract_speaker_embedding(audio=audio.astype(np.float32), sr=24000).float().flatten()
-    return vector / vector.norm()
-
-
 def melody(audio, rate):
     """Median pitch in semitones and how far the voice moves around it."""
-    pitch, voiced, _ = librosa.pyin(audio, fmin=110, fmax=520, sr=rate, frame_length=2048)
+    pitch, voiced, _ = librosa.pyin(audio, fmin=90, fmax=520, sr=rate, frame_length=2048)
     notes = 12 * np.log2(pitch[voiced & np.isfinite(pitch)] / 100)
+    if len(notes) < 4:
+        return 0.0, 0.0
     return float(np.median(notes)), float(np.percentile(notes, 90) - np.percentile(notes, 10))
 
 
-def misread(wanted, heard):
-    """Counts questions performed as statements, or statements as questions."""
-    return abs(wanted.count("?") - heard.count("?"))
-
-
 def load(name):
-    return Qwen3TTSModel.from_pretrained(snapshot_download(f"Qwen/{name}"), device_map="cuda:0", dtype=torch.bfloat16, attn_implementation="sdpa")
+    folder = MODELS / "qwen-base" if name.endswith("Base") else snapshot_download(f"Qwen/{name}")
+    return Qwen3TTSModel.from_pretrained(str(folder), device_map="cuda:0", dtype=torch.bfloat16, attn_implementation="sdpa")
+
+
+def release():
+    gc.collect()
+    torch.cuda.empty_cache()
+
+
+class Judge:
+    def __init__(self):
+        from speechbrain.inference.speaker import EncoderClassifier
+        from speechbrain.utils.fetching import LocalStrategy
+        folder = str(MODELS / "ecapa")
+        self.voices = EncoderClassifier.from_hparams(source=folder, savedir=str(TAKES / "ecapa"), overrides={"pretrained_path": folder}, local_strategy=LocalStrategy.COPY)
+        self.ears = whisper.load_model("small.en", device="cpu")
+
+    def print(self, audio, rate):
+        audio = resample_poly(audio, 16000, rate).astype(np.float32)
+        vector = self.voices.encode_batch(torch.from_numpy(audio)[None]).flatten()
+        return vector / vector.norm()
+
+    def hear(self, audio, rate):
+        heard = self.ears.transcribe(resample_poly(audio, 16000, rate).astype(np.float32), word_timestamps=True, fp16=False, language="en")
+        timing = [{"w": w["word"].strip(), "a": round(float(w["start"]), 3), "b": round(float(w["end"]), 3)} for s in heard["segments"] for w in s["words"]]
+        return heard["text"].strip(), timing
+
+
+def key(name):
+    return name.split()[0].lower() if not name.startswith("Madame") else "tarantella"
+
+
+def audition(cast, judge):
+    missing = {n: v for n, v in cast.items() if not (CAST / f"{key(n)}.wav").exists()}
+    if not missing:
+        return
+    CAST.mkdir(parents=True, exist_ok=True)
+    actor = load("Qwen3-TTS-12Hz-1.7B-VoiceDesign")
+    for name, voice in missing.items():
+        torch.manual_seed(sum(map(ord, name)))
+        clips = []
+        for _ in range(AUDITIONS // 2):
+            with torch.inference_mode():
+                audio, rate = actor.generate_voice_design(text=[voice["sample"]] * 2, language=["English"] * 2, instruct=[voice["persona"]] * 2, max_new_tokens=300)
+            clips += [trim(np.asarray(a, dtype=np.float32), rate) for a in audio]
+            release()
+        prints = [judge.print(c, rate) for c in clips]
+        centre = sum(prints) / len(prints)
+        if "like" in voice:
+            centre = judge.print(*sf.read(CAST / f"{key(voice['like'])}.wav", dtype="float32"))
+        ranked = []
+        for index, clip in enumerate(clips):
+            exact, spread, alike = accuracy(voice["sample"], judge.hear(clip, rate)[0]), melody(clip, rate)[1], float(prints[index] @ centre)
+            ranked.append((exact * 4 + alike + .05 * min(spread, 12), index, exact, alike, spread))
+            sf.write(TAKES / f"audition_{key(name)}_{index}.wav", clip, rate)
+        best = max(ranked)
+        sf.write(CAST / f"{key(name)}.wav", clips[best[1]], rate)
+        (CAST / f"{key(name)}.txt").write_text(voice["sample"], "utf8")
+        print(f"CAST {name} clip {best[1]} words {best[2]:.2f} alike {best[3]:.2f} range {best[4]:.1f}", flush=True)
+    del actor
+    release()
 
 
 def main():
     script = json.loads(pathlib.Path(sys.argv[1]).read_text("utf8"))
     only = set(sys.argv[2:])
     TAKES.mkdir(parents=True, exist_ok=True)
-    cast = {name: v["acted"] for name, v in script["voices"].items() if "acted" in v}
+    cast = {name: v for name, v in script["voices"].items() if "persona" in v}
     lines = [l for l in script["lines"] if l["speaker"] in cast and (not only or l["id"] in only)]
+    judge = Judge()
+    audition(cast, judge)
 
-    actor = load("Qwen3-TTS-12Hz-1.7B-VoiceDesign")
-
-    def perform(text, instruct, count):
-        takes = []
-        while len(takes) < count:
-            batch = min(3, count - len(takes))
-            with torch.inference_mode():
-                audio, rate = actor.generate_voice_design(text=[text] * batch, language=["English"] * batch, instruct=[instruct] * batch, max_new_tokens=300)
-            takes += [trim(np.asarray(a, dtype=np.float32), rate) for a in audio]
-            torch.cuda.empty_cache()
-        return takes, rate
-    for name, persona in cast.items():
-        path = TAKES / f"reference_{name.split()[0].lower()}.wav"
-        if not path.exists():
-            audio, rate = perform(REFERENCE, persona + " Fond, a little tired, quietly proud.", 1)
-            sf.write(path, audio[0], rate)
-    for line in lines:
-        note = TAKES / f"{line['id']}_takes.txt"
-        brief = line["text"] + line["direction"] + cast[line["speaker"]]
-        if note.exists() and note.read_text("utf8") == brief:
+    stage, batch = None, 2
+    for name in cast:
+        mine = [l for l in lines if l["speaker"] == name]
+        clip, sample = CAST / f"{key(name)}.wav", (CAST / f"{key(name)}.txt").read_text("utf8")
+        stamp = f"{clip.stat().st_size}"
+        due = []
+        for line in mine:
+            note = TAKES / f"{line['id']}_takes.txt"
+            if not note.exists() or note.read_text("utf8") != stamp + line["text"]:
+                due.append(line)
+        if not due:
             continue
-        torch.manual_seed(sum(map(ord, line["id"])))
-        audio, rate = perform(line["text"], cast[line["speaker"]] + " " + line["direction"], COUNT)
-        for index, take in enumerate(audio):
-            sf.write(TAKES / f"{line['id']}_take{index}.wav", take, rate)
-        note.write_text(brief, "utf8")
-        print("PERFORMED", line["id"], [round(len(a) / rate, 1) for a in audio], flush=True)
-    del actor
-    torch.cuda.empty_cache()
+        stage = stage or load("Qwen3-TTS-12Hz-1.7B-Base")
+        with torch.inference_mode():
+            prompt = stage.create_voice_clone_prompt(ref_audio=str(clip), ref_text=sample)
+        for line in due:
+            torch.manual_seed(sum(map(ord, line["id"])))
+            takes = []
+            while len(takes) < COUNT:
+                try:
+                    with torch.inference_mode():
+                        audio, rate = stage.generate_voice_clone(text=[line["text"]] * batch, language=["English"] * batch, voice_clone_prompt=prompt * batch, max_new_tokens=260)
+                    takes += [trim(np.asarray(a, dtype=np.float32), rate) for a in audio]
+                except torch.OutOfMemoryError:
+                    if batch == 1:
+                        raise
+                    batch = 1
+                release()
+            for index, take in enumerate(takes[:COUNT]):
+                sf.write(TAKES / f"{line['id']}_take{index}.wav", take, rate)
+            (TAKES / f"{line['id']}_takes.txt").write_text(stamp + line["text"], "utf8")
+            (TAKES / f"{line['id']}.json").unlink(missing_ok=True)
+            print("PERFORMED", line["id"], [round(len(a) / rate, 1) for a in takes], flush=True)
+    del stage
+    release()
 
-    torch.cuda.empty_cache()
-    judge = load("Qwen3-TTS-12Hz-0.6B-Base")
-    ears = whisper.load_model("small.en", device="cpu")
-    takes = {}
-    for line in lines:
-        target = voiceprint(judge, *sf.read(TAKES / f"reference_{line['speaker'].split()[0].lower()}.wav", dtype="float32"))
-        for index in range(COUNT):
-            audio, rate = sf.read(TAKES / f"{line['id']}_take{index}.wav", dtype="float32")
-            heard = ears.transcribe(resample_poly(audio, 16000, rate).astype(np.float32), word_timestamps=True, fp16=False, language="en")
-            timing = [{"w": w["word"].strip(), "a": round(float(w["start"]), 3), "b": round(float(w["end"]), 3)} for s in heard["segments"] for w in s["words"]]
-            height, spread = melody(audio, rate)
-            takes.setdefault(line["id"], []).append({"index": index, "exact": accuracy(line["text"], heard["text"]), "alike": float(voiceprint(judge, audio, rate) @ target),
-                                                     "height": height, "spread": spread, "length": len(audio) / rate, "timing": timing, "heard": heard["text"].strip()})
-    for speaker in cast:
-        home = np.median([t["height"] for l in lines if l["speaker"] == speaker for t in takes[l["id"]]] or [0])
-        for line in (l for l in lines if l["speaker"] == speaker):
-            usual = np.median([t["length"] for t in takes[line["id"]]])
-            for take in takes[line["id"]]:
-                take["score"] = (take["exact"] * 4 + take["alike"] - .10 * max(0, abs(take["height"] - home) - 1) + .05 * min(take["spread"], 11)
-                                 - .15 * misread(line["text"], take["heard"]) - .6 * abs(take["length"] / usual - 1))
-            best = max(takes[line["id"]], key=lambda t: t["score"])
+    for name in cast:
+        mine = [l for l in lines if l["speaker"] == name]
+        if all((TAKES / f"{l['id']}.json").exists() for l in mine):
+            continue
+        audio, rate = sf.read(CAST / f"{key(name)}.wav", dtype="float32")
+        target, home = judge.print(audio, rate), melody(audio, rate)[0]
+        likeness = []
+        for line in mine:
+            takes = []
+            for index in range(COUNT):
+                audio, rate = sf.read(TAKES / f"{line['id']}_take{index}.wav", dtype="float32")
+                heard, timing = judge.hear(audio, rate)
+                height, spread = melody(audio, rate)
+                takes.append({"index": index, "exact": accuracy(line["text"], heard), "alike": float(judge.print(audio, rate) @ target), "height": height - home,
+                              "spread": spread, "length": len(audio) / rate, "timing": timing, "heard": heard, "asks": abs(line["text"].count("?") - heard.count("?"))})
+            usual = np.median([t["length"] for t in takes])
+            for take in takes:
+                take["score"] = (take["exact"] * 4 + take["alike"] * 1.6 - .08 * max(0, abs(take["height"]) - 2) + .03 * min(take["spread"], 11)
+                                 - .12 * take["asks"] - .6 * abs(take["length"] / usual - 1))
+            best = max(takes, key=lambda t: t["score"])
             audio, rate = sf.read(TAKES / f"{line['id']}_take{best['index']}.wav", dtype="float32")
             sf.write(TAKES / f"{line['id']}.wav", audio, rate)
             (TAKES / f"{line['id']}.json").write_text(json.dumps({"text": line["text"], "words": best["timing"]}), "utf8")
-            others = " ".join("%+.1f/%.0f" % (t["height"] - home, t["spread"]) for t in takes[line["id"]])
-            print(f"KEPT {line['id']} take {best['index']} words {best['exact']:.2f} pitch {best['height'] - home:+.1f} range {best['spread']:.1f} "
-                  f"(all {others}) {best['heard']}", flush=True)
+            likeness.append(best["alike"])
+            flag = " CHECK" if best["exact"] < .93 or best["alike"] < .5 else ""
+            print(f"KEPT {line['id']} words {best['exact']:.2f} alike {best['alike']:.2f} pitch {best['height']:+.1f} range {best['spread']:.1f}{flag} | {best['heard']}", flush=True)
+        print(f"VOICE {name}: likeness min {min(likeness):.2f} mean {np.mean(likeness):.2f}", flush=True)
     print("ACTING_OK", len(lines))
 
 

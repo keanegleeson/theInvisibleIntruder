@@ -76,7 +76,6 @@ namespace TheInvisibleIntruder.UI
             Place(rt, x, y, diameter, diameter);
             Image image = go.GetComponent<Image>();
             image.sprite = Pill;
-            image.type = Image.Type.Sliced;
             image.color = color;
             image.raycastTarget = false;
             return image;

@@ -13,7 +13,7 @@ namespace TheInvisibleIntruder.Tests
         {
             VoiceLibrary.Load("office");
             IEnumerable<string> ids = OfficeContent.Greeting.Concat(OfficeContent.Goodbye).Concat(OfficeContent.PhoneCall)
-                .Concat(new[] { OfficeContent.ReturnLine, OfficeContent.DeductionLine })
+                .Concat(new[] { OfficeContent.ReturnLine, OfficeContent.DeductionLine, "lena_phone" })
                 .Concat(OfficeContent.Questions.SelectMany(q => q.Lines))
                 .Concat(OfficeContent.Hotspots.Where(h => h.Line != null).Select(h => h.Line));
             foreach (string id in ids)

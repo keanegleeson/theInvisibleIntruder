@@ -1,37 +1,39 @@
 {
   "voices": {
     "Lena Hart": {
-      "acted": "A woman of about thirty with a warm, slightly husky alto voice and a light American Midwestern accent. Natural, intimate film acting, as if talking across a counter to one person. Conversational, never like a narrator or an announcer."
+      "persona": "A woman of about thirty with a warm, slightly husky alto voice and a light American Midwestern accent. Natural, intimate film acting, as if talking across a counter to one person. Conversational, never like a narrator. A little tired, a little worried, with a dry sense of humor.",
+      "sample": "Well, I grew up right here on the lake. My father built the dock, and I painted it, every single summer. It isn't much, I know. But it's mine. So who would want to scare me off it?"
     },
     "Nancy Drew": { "voice": "af_heart", "speed": 1.0 },
     "A Polite Voice": { "voice": "bm_george", "speed": 0.82, "telephone": true }
   },
   "lines": [
-    { "id": "lena_greet_1", "speaker": "Lena Hart", "mood": "worried", "text": "Oh, thank goodness. You're Nancy, aren't you? I'd about decided you saw the gate and kept right on driving.", "direction": "Flooded with relief, a little breathless, then half joking at her own nerves." },
-    { "id": "lena_greet_2", "speaker": "Lena Hart", "mood": "wry", "text": "Don't laugh. The last two did.", "direction": "Dry and rueful, a tired smile in the voice, quick." },
+    { "id": "lena_greet_1", "speaker": "Lena Hart", "mood": "worried", "text": "Oh, thank goodness. You're Nancy, aren't you? I'd about decided you saw the gate and kept right on driving." },
+    { "id": "lena_greet_2", "speaker": "Lena Hart", "mood": "wry", "text": "Don't laugh. The last two did." },
     { "id": "nancy_greet_1", "speaker": "Nancy Drew", "mood": "neutral", "text": "It'd take more than a gate, Miss Hart. Helen says you've been having some trouble out on the lake." },
-    { "id": "lena_greet_3", "speaker": "Lena Hart", "mood": "worried", "text": "Trouble. Well, that's a nice way to put it. Go on, ask me anything. I could sure use somebody who'll listen.", "direction": "A short humorless laugh on the first word, then weary, then sincere and grateful." },
+    { "id": "lena_greet_3", "speaker": "Lena Hart", "mood": "worried", "text": "Trouble. Well, that's a nice way to put it. Go on, ask me anything. I could sure use somebody who'll listen." },
 
     { "id": "nancy_ask_canoe", "speaker": "Nancy Drew", "mood": "neutral", "text": "What did you see out there?" },
-    { "id": "lena_canoe_1", "speaker": "Lena Hart", "mood": "worried", "text": "It was my own canoe. It went right out past the dock, just as it was getting dark. And there wasn't a soul in it.", "direction": "Quiet and uneasy, remembering it, slowing down on the last sentence as if she still can't believe it." },
-    { "id": "lena_canoe_2", "speaker": "Lena Hart", "mood": "worried", "text": "I kept waiting for the wind to explain it. But there wasn't any wind. The lake was flat as a plate.", "direction": "Hushed, puzzled and troubled, almost talking to herself." },
+    { "id": "lena_canoe_1", "speaker": "Lena Hart", "mood": "worried", "text": "It was my own canoe. It went right out past the dock, just as it was getting dark. And there wasn't a soul in it." },
+    { "id": "lena_canoe_2", "speaker": "Lena Hart", "mood": "worried", "text": "I kept waiting for the wind to explain it. But there wasn't any wind. The water was perfectly still." },
 
     { "id": "nancy_ask_offer", "speaker": "Nancy Drew", "mood": "neutral", "text": "Helen says somebody's trying to buy the camp." },
-    { "id": "lena_offer_1", "speaker": "Lena Hart", "mood": "stern", "text": "Oh, they sure are. Something goes wrong on the lake, and the very next day, I get another letter. And every time, they offer me a little less.", "direction": "Fed up and sarcastic at first, then simmering with controlled anger." },
-    { "id": "lena_offer_2", "speaker": "Lena Hart", "mood": "stern", "text": "The last one came the morning after the canoe. I hadn't told anybody yet. So how did they know?", "direction": "Low and suspicious, leaning in, a pointed real question at the end." },
+    { "id": "lena_offer_1", "speaker": "Lena Hart", "mood": "stern", "text": "Oh, they sure are. Something goes wrong on the lake, and the very next day, I get another letter. And every time, they offer me a little less." },
+    { "id": "lena_offer_2", "speaker": "Lena Hart", "mood": "stern", "text": "The last one came the morning after the canoe. I hadn't told anybody yet. So how did they know?" },
 
     { "id": "nancy_ask_guests", "speaker": "Nancy Drew", "mood": "neutral", "text": "Who's staying here now?" },
-    { "id": "lena_guests_1", "speaker": "Lena Hart", "mood": "wry", "text": "Besides your bunch? Hardly anybody. There's Miss Pruitt, she paints. And old Mister Prizer, in twelve, with his shells.", "direction": "Lighter and casual, a bit embarrassed at how short the list is, fond at the end." },
-    { "id": "lena_guests_2", "speaker": "Lena Hart", "mood": "warm", "text": "He's a sweetheart. He's so quiet, half the time I forget he's even here.", "direction": "Affectionate and amused, a soft chuckle in the voice." },
+    { "id": "lena_guests_1", "speaker": "Lena Hart", "mood": "wry", "text": "Besides your bunch? Hardly anybody. There's Miss Pruitt, she paints. And old Mister Prizer, in twelve, with his shells." },
+    { "id": "lena_guests_2", "speaker": "Lena Hart", "mood": "warm", "text": "He's a sweetheart. He's so quiet, half the time I forget he's even here." },
 
     { "id": "nancy_ask_seven", "speaker": "Nancy Drew", "mood": "neutral", "text": "Your register says Cabin Seven's closed for repairs. So where's the key?" },
-    { "id": "lena_seven_1", "speaker": "Lena Hart", "mood": "surprised", "text": "It's on the board, same as all the others. It's right...", "direction": "Breezy and certain, then the voice falters and trails off as she turns and sees the empty hook." },
-    { "id": "lena_seven_2", "speaker": "Lena Hart", "mood": "afraid", "text": "No. No, that was there this morning. I dusted that board myself. Nancy, I haven't left this room all day.", "direction": "Frightened, voice tight and unsteady, dropping close to a whisper on the last sentence." },
+    { "id": "lena_seven_1", "speaker": "Lena Hart", "mood": "surprised", "text": "It's on the board, same as all the others. It's right..." },
+    { "id": "lena_seven_2", "speaker": "Lena Hart", "mood": "afraid", "text": "No. No, that was there this morning. I dusted that board myself. Nancy, I haven't left this room all day." },
     { "id": "nancy_seven_1", "speaker": "Nancy Drew", "mood": "neutral", "text": "Then somebody walked in, took it, and walked right out again. And you never saw a thing." },
 
     { "id": "nancy_bye", "speaker": "Nancy Drew", "mood": "neutral", "text": "Mind if I take a look around?" },
-    { "id": "lena_bye", "speaker": "Lena Hart", "mood": "warm", "text": "Please, go right ahead. Oh, and Nancy? If that phone rings, just let me get it.", "direction": "Friendly and easy, then a small nervous hesitation, trying to sound casual about the phone." },
-    { "id": "lena_again", "speaker": "Lena Hart", "mood": "warm", "text": "Find anything? I'd love a sensible explanation. Honestly, at this point, I'd take a silly one.", "direction": "Hopeful, then self-mocking and warm, smiling through tiredness." },
+    { "id": "lena_bye", "speaker": "Lena Hart", "mood": "warm", "text": "Please, go right ahead. Oh, and Nancy? I've had some strange calls today. If that phone rings, I may ask you to get it." },
+    { "id": "lena_phone", "speaker": "Lena Hart", "mood": "afraid", "text": "Nancy, could you answer that for me? Please? I just can't." },
+    { "id": "lena_again", "speaker": "Lena Hart", "mood": "warm", "text": "Find anything? I'd love a sensible explanation. Honestly, at this point, I'd take a silly one." },
 
     { "id": "look_keys", "speaker": "Nancy Drew", "mood": "neutral", "text": "Twelve cabins, eleven keys. Number seven is missing." },
     { "id": "look_register", "speaker": "Nancy Drew", "mood": "neutral", "text": "So many cancellations. And Cabin Seven is closed for repairs." },

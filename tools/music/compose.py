@@ -202,8 +202,9 @@ def effects():
     save("sfx_ring", reverb(np.stack([ring, ring], 1), .7, .2)[: 4 * RATE], .4)
 
 
-pine_grove()
-discovery()
-ambience()
-effects()
-print("SOUND_OK")
+if __name__ == "__main__":
+    pine_grove()
+    discovery()
+    ambience()
+    effects()
+    print("SOUND_OK")

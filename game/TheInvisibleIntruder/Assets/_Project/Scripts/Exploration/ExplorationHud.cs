@@ -11,6 +11,7 @@ namespace TheInvisibleIntruder.Exploration
     public sealed class ExplorationHud
     {
         public const float BarHeight = 178f;
+        public const string LeaveLabel = "I'll take a look around.";
         private const float ViewHeight = Ui.DesignHeight - BarHeight;
 
         private readonly RectTransform _canvas;
@@ -18,6 +19,7 @@ namespace TheInvisibleIntruder.Exploration
         private readonly RectTransform _bar;
         private readonly RectTransform _words;
         private readonly RectTransform _modal;
+        private readonly RectTransform _menu;
         private readonly Image _fade;
         private readonly Text _caption;
         private readonly RawImage _cursor;
@@ -27,7 +29,7 @@ namespace TheInvisibleIntruder.Exploration
         public bool CloseUpOpen { get; private set; }
         public bool JournalOpen { get; private set; }
 
-        public ExplorationHud(RectTransform canvas, Action openJournal, Action quit)
+        public ExplorationHud(RectTransform canvas, Action openJournal, Action openMenu)
         {
             _canvas = canvas;
             _serif = Font.CreateDynamicFontFromOSFont(new[] { "Georgia", "Times New Roman" }, 32);
@@ -35,6 +37,7 @@ namespace TheInvisibleIntruder.Exploration
             _view.offsetMin = new Vector2(0, BarHeight);
             _bar = Frame("Bar");
             _modal = Frame("Modal");
+            _menu = Frame("Menu");
             RectTransform fadeLayer = Layer("Fade");
             RectTransform cursorLayer = Layer("Cursor");
 
@@ -44,7 +47,7 @@ namespace TheInvisibleIntruder.Exploration
             Ui.Box(_bar, "BrassLine", -1920, ViewHeight + 8, 5760, 1, new Color(.66f, .47f, .22f, .45f), false);
             Ui.Box(_bar, "Slate", 210, ViewHeight + 20, 1500, BarHeight - 38, new Color(.012f, .02f, .022f), true);
             BarButton("Journal", 28, openJournal, brass);
-            BarButton("Quit", 1738, quit, brass);
+            BarButton("Menu", 1738, openMenu, brass);
             GameObject words = new GameObject("Words", typeof(RectTransform));
             _words = words.GetComponent<RectTransform>();
             _words.SetParent(_bar, false);
@@ -98,11 +101,68 @@ namespace TheInvisibleIntruder.Exploration
                 float x = 236 + i % 2 * 740;
                 float y = ViewHeight + 26 + i / 2 * 42;
                 bool old = question != null && asked.Contains(question.Id);
-                Button button = Ui.Button(_words, question == null ? "I'll take a look around." : question.Text, x, y, 726, 38,
+                Button button = Ui.Button(_words, question == null ? LeaveLabel : question.Text, x, y, 726, 38,
                     () => { if (question == null) { leave(); } else { ask(question); } },
                     new Color(.10f, .16f, .165f, .9f), old ? new Color(.55f, .60f, .58f) : Ui.Cream, 23, false, TextAnchor.MiddleLeft);
                 Style(button.GetComponentInChildren<Text>());
             }
+        }
+
+        public void ShowChoices(string[] options, Action<int> choose)
+        {
+            Ui.DestroyChildren(_words);
+            for (int i = 0; i < options.Length; i++)
+            {
+                int index = i;
+                Button button = Ui.Button(_words, options[i], 236 + i % 2 * 740, ViewHeight + 26 + i / 2 * 42, 726, 38, () => choose(index),
+                    new Color(.10f, .16f, .165f, .9f), Ui.Cream, 23, false, TextAnchor.MiddleLeft);
+                Style(button.GetComponentInChildren<Text>());
+            }
+        }
+
+        public void ShowMenu(Action resume, Action office, Action tent, Action quit)
+        {
+            _bar.gameObject.SetActive(false);
+            Ui.DestroyChildren(_menu);
+            Ui.Box(_menu, "Shade", -1920, -1080, 2400, 3240, new Color(.01f, .015f, .03f, .7f), false);
+            for (int i = 0; i < 60; i++)
+            {
+                Ui.Box(_menu, "Shade", 480 + i * 10, -1080, 10, 3240, new Color(.01f, .015f, .03f, .7f * Mathf.SmoothStep(1f, 0f, (i + 1) / 60f)), false);
+            }
+
+            Style(Ui.Label(_menu, "Series", "Nancy Drew", 130, 150, 600, 60, 40, new Color(.90f, .74f, .42f), TextAnchor.MiddleLeft, FontStyle.Italic));
+            Style(Ui.Label(_menu, "Title", "The Invisible\nIntruder", 126, 212, 640, 190, 78, Ui.Cream));
+            Ui.Box(_menu, "Line", 130, 424, 420, 2, new Color(.66f, .47f, .22f), false);
+            float y = 470;
+            if (resume != null)
+            {
+                y = MenuButton("Continue", y, resume);
+            }
+
+            y = MenuButton("Stop One: Pine Grove Camp", y, office);
+            y = MenuButton("Stop Two: Madame Tarantella", y, tent);
+            MenuButton("Quit", y, quit);
+        }
+
+        public void HideMenu()
+        {
+            Ui.DestroyChildren(_menu);
+            _bar.gameObject.SetActive(true);
+        }
+
+        private float MenuButton(string label, float y, Action action)
+        {
+            Button button = Ui.Button(_menu, label, 126, y, 480, 64, () => action(), new Color(.075f, .13f, .135f, .92f), new Color(.95f, .86f, .68f), 27, false, TextAnchor.MiddleLeft);
+            Style(button.GetComponentInChildren<Text>());
+            return y + 80;
+        }
+
+        /// <summary>Clears the space above the bar for a puzzle sheet.</summary>
+        public RectTransform OpenPuzzle()
+        {
+            CloseModal();
+            Ui.Box(_modal, "Dim", -1920, -1080, 5760, 2160, new Color(0, 0, 0, .55f), false, true);
+            return _modal;
         }
 
         public void ClearWords()
@@ -115,14 +175,13 @@ namespace TheInvisibleIntruder.Exploration
             CloseUpOpen = true;
             Ui.DestroyChildren(_view);
             Texture texture = Resources.Load<Texture2D>("Rooms/close_" + name);
-            RawImage picture = Ui.Background(_view, "CloseUp", texture);
-            float shape = _view.rect.width / _view.rect.height / ((float)texture.width / texture.height);
-            float across = Mathf.Min(1f, shape);
-            float down = Mathf.Min(1f, 1f / shape);
-            picture.uvRect = new Rect((1 - across) / 2, (1 - down) / 2, across, down);
+            Ui.Background(_view, "Desk", Texture2D.whiteTexture, new Color(.035f, .018f, .013f));
+            float scale = Mathf.Min(_view.rect.width / texture.width, _view.rect.height / texture.height);
+            Vector2 size = new Vector2(texture.width, texture.height) * scale;
+            Ui.Picture(_view, "CloseUp", texture, (_view.rect.width - size.x) / 2, (_view.rect.height - size.y) / 2, size.x, size.y);
         }
 
-        public void OpenJournal(List<string> notes, string objective)
+        public void OpenJournal(string title, List<string> notes, string objective)
         {
             JournalOpen = true;
             Ui.DestroyChildren(_modal);
@@ -131,15 +190,15 @@ namespace TheInvisibleIntruder.Exploration
             RectTransform page = Ui.Box(_modal, "Page", 234, 88, 1452, 744, new Color(.93f, .88f, .76f), true);
             Ui.Box(page, "Fold", 724, 0, 3, 744, new Color(.35f, .25f, .15f, .35f), false);
             Color ink = new Color(.10f, .13f, .25f);
-            Style(Ui.Label(page, "Title", "Pine Grove Camp", 60, 34, 900, 50, 38, ink, TextAnchor.MiddleLeft, FontStyle.Italic));
+            Style(Ui.Label(page, "Title", title, 60, 34, 660, 50, 38, ink, TextAnchor.MiddleLeft, FontStyle.Italic));
             Style(Ui.Label(page, "Objective", objective, 60, 92, 620, 60, 23, new Color(.52f, .16f, .10f)));
             for (int i = 0; i < notes.Count; i++)
             {
-                bool left = i < 6;
+                bool left = i < 7;
                 float x = left ? 60 : 780;
-                float y = left ? 166 + i * 92 : 52 + (i - 6) * 92;
+                float y = left ? 166 + i * 81 : 36 + (i - 7) * 78;
                 Ui.Box(page, "Rule", x, y - 8, 620, 1, new Color(.3f, .4f, .5f, .3f), false);
-                Style(Ui.Label(page, "Note", notes[i], x, y, 620, 80, 22, ink));
+                Style(Ui.Label(page, "Note", notes[i], x, y, 640, 68, 20, ink));
             }
         }
 
@@ -175,7 +234,7 @@ namespace TheInvisibleIntruder.Exploration
             return rect;
         }
 
-        private Text Style(Text text)
+        public Text Style(Text text)
         {
             text.font = _serif;
             text.raycastTarget = false;

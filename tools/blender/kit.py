@@ -220,7 +220,7 @@ def cycles(samples, exposure=0.0):
         if any(device.use for device in prefs.devices):
             break
     print("DEVICE", backend, [device.name for device in prefs.devices if device.use] or "CPU ONLY - this will be slow")
-    scene.cycles.device = "GPU"
+    scene.cycles.device = "CPU" if os.environ.get("TI_CPU") else "GPU"
     scene.cycles.samples = samples
     scene.cycles.use_denoising = True
     scene.cycles.max_bounces = 10

@@ -32,8 +32,57 @@ CAST = {
         "brow_tint": (0.52, 0.32, 0.22),
         "barrette": True,
     },
+    "tarantella": {
+        "macro": {"gender": 0.0, "age": 0.74, "muscle": 0.40, "weight": 0.62, "proportions": 0.55, "height": 0.50,
+                  "cupsize": 0.65, "firmness": 0.35, "race": {"asian": 0.0, "caucasian": 1.0, "african": 0.0}},
+        "targets": {"head/head-oval": 0.4, "nose/nose-hump-incr": 0.45, "nose/nose-scale-vert-incr": 0.3, "mouth/mouth-scale-horiz-incr": 0.35,
+                    "mouth/mouth-upperlip-volume-incr": 0.25, "cheek/l-cheek-bones-incr": 0.7, "cheek/r-cheek-bones-incr": 0.7,
+                    "chin/chin-jaw-drop-incr": 0.2, "eyebrows/eyebrows-angle-down": 0.05, "eyebrows/eyebrows-trans-up": 0.4},
+        "skin": "toigo_light_skin_female_with_violet_makeup",
+        "hair": "elvs_50s_updo",
+        "hair_tint": (0.030, 0.020, 0.022),
+        "eyes": "green",
+        "eyebrows": "eyebrow003",
+        "brow_tint": (0.16, 0.11, 0.10),
+        "clothes": ["mindfront_kimono", "toigo_flats"],
+        "dye": {"mindfront_kimono": (0.105, 0.008, 0.022)},
+        "earrings": 0.021,
+        "bare_arms": True,
+        "sleeved": True,
+    },
+    "bess": {
+        "macro": {"gender": 0.0, "age": 0.44, "muscle": 0.38, "weight": 0.56, "proportions": 0.75, "height": 0.48,
+                  "cupsize": 0.55, "firmness": 0.7, "race": {"asian": 0.0, "caucasian": 1.0, "african": 0.0}},
+        "targets": {"head/head-round": 0.55, "nose/nose-scale-horiz-decr": 0.3, "nose/nose-point-up": 0.55, "nose/nose-hump-decr": 0.4,
+                    "mouth/mouth-angles-up": 0.4, "mouth/mouth-upperlip-volume-incr": 0.35, "mouth/mouth-lowerlip-volume-incr": 0.3,
+                    "eyes/l-eye-scale-incr": 0.55, "eyes/r-eye-scale-incr": 0.55, "eyebrows/eyebrows-trans-up": 0.5, "eyebrows/eyebrows-angle-down": 0.2},
+        "skin": "toigo_light_skin_with_natural_makeup",
+        "hair": "elvs_wavy_bob",
+        "hair_tint": (0.30, 0.175, 0.062),
+        "hair_gain": 9.0,
+        "eyes": "blue",
+        "eyebrows": "mindfront_eyebrows_01",
+        "brow_tint": (0.50, 0.37, 0.22),
+        "clothes": ["toigo_camisole_dress_with_full_skirt", "toigo_flats"],
+        "earrings": 0.006,
+        "bare_arms": True,
+    },
+    "george": {
+        "macro": {"gender": 0.0, "age": 0.45, "muscle": 0.62, "weight": 0.40, "proportions": 0.65, "height": 0.62,
+                  "cupsize": 0.35, "firmness": 0.7, "race": {"asian": 0.0, "caucasian": 1.0, "african": 0.0}},
+        "targets": {"head/head-oval": 0.4, "nose/nose-scale-horiz-decr": 0.25, "chin/chin-width-incr": 0.2, "chin/chin-jaw-drop-incr": 0.15,
+                    "mouth/mouth-scale-horiz-incr": 0.2, "cheek/l-cheek-bones-incr": 0.6, "cheek/r-cheek-bones-incr": 0.6,
+                    "eyebrows/eyebrows-trans-up": 0.25},
+        "skin": "toigo_light_skin_female_freckles",
+        "hair": "short02",
+        "hair_tint": (0.040, 0.022, 0.014),
+        "eyes": "brownlight",
+        "eyebrows": "eyebrow001",
+        "brow_tint": (0.20, 0.13, 0.09),
+        "clothes": ["toigo_fisherman_sweater", "toigo_wool_pants", "toigo_flats"],
+        "dye": {"toigo_fisherman_sweater": (0.62, 0.40, 0.12)},
+    },
 }
-
 
 def dyn(suffix, key):
     for name in list(sys.modules):
@@ -64,7 +113,7 @@ def rotate_bone(rig, name, axis, degrees):
     bpy.context.view_layer.update()
 
 
-def tint(obj, colour):
+def tint(obj, colour, gain=1.0):
     for slot in obj.material_slots:
         nodes, links = slot.material.node_tree.nodes, slot.material.node_tree.links
         for shader in [n for n in nodes if n.type == "BSDF_PRINCIPLED"]:
@@ -75,7 +124,7 @@ def tint(obj, colour):
                 ramp = nodes.new("ShaderNodeValToRGB")
                 ramp.color_ramp.elements[0].color = (*[c * 0.12 for c in colour], 1)
                 ramp.color_ramp.elements[1].color = (*[min(1, c * 2.6) for c in colour], 1)
-                ramp.color_ramp.elements[1].position = 0.75
+                ramp.color_ramp.elements[1].position = 0.75 / gain
                 links.new(source, grey.inputs[0])
                 links.new(grey.outputs[0], ramp.inputs[0])
                 links.new(ramp.outputs[0], base)
@@ -203,7 +252,84 @@ def plaid(obj, size=2048, check=.031):
             tree.links.new(node.outputs[0], shader.inputs["Base Color"])
 
 
-def build(key,  skin_type="ENHANCED_SSS"):
+def dye(obj, colour):
+    """Recolours a garment while keeping its weave, folds and trim shading."""
+    import numpy as np
+    for slot in obj.material_slots:
+        tree = slot.material.node_tree
+        for shader in [n for n in tree.nodes if n.type == "BSDF_PRINCIPLED"]:
+            queue = [l.from_node for l in shader.inputs["Base Color"].links]
+            while queue and queue[0].type != "TEX_IMAGE":
+                queue += [l.from_node for i in queue.pop(0).inputs for l in i.links]
+            if not queue:
+                continue
+            source = queue[0].image
+            pixels = np.empty(len(source.pixels), dtype=np.float32)
+            source.pixels.foreach_get(pixels)
+            pixels = pixels.reshape(-1, 4)
+            grey = pixels[:, :3] @ np.array([.2126, .7152, .0722], dtype=np.float32)
+            shade = np.clip(grey / max(.05, np.median(grey[pixels[:, 3] > .5])), 0, 1.9)[:, None]
+            pixels[:, :3] = np.clip(np.power(np.array(colour), 1 / 2.2) * shade, 0, 1)
+            image = bpy.data.images.new("dyed", *source.size)
+            image.pixels.foreach_set(pixels.ravel())
+            image.pack()
+            node = tree.nodes.new("ShaderNodeTexImage")
+            node.image = image
+            tree.links.new(node.outputs[0], shader.inputs["Base Color"])
+
+
+def earrings(body, rig, radius):
+    """Gold hoops, or small studs, hung from the ear lobes and moving with the head."""
+    head = rig.matrix_world @ rig.data.bones["head"].head_local
+    group = body.vertex_groups["head"].index
+    blocks = body.data.shape_keys.key_blocks
+    skin = body.vertex_groups["body"].index if "body" in body.vertex_groups else None
+    points = []
+    for vertex in body.data.vertices:
+        owners = {g.group: g.weight for g in vertex.groups}
+        if owners.get(group, 0) < .5 or (skin is not None and skin not in owners):
+            continue
+        co = blocks[0].data[vertex.index].co.copy()
+        for block in blocks[1:]:
+            if block.value:
+                co += (block.data[vertex.index].co - blocks[0].data[vertex.index].co) * block.value
+        points.append(body.matrix_world @ co)
+    metal = bpy.data.materials.new("earrings")
+    metal.use_nodes = True
+    shader = next(n for n in metal.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    shader.inputs["Base Color"].default_value, shader.inputs["Metallic"].default_value, shader.inputs["Roughness"].default_value = (.85, .58, .20, 1), 1, .22
+    verts, faces = [], []
+    for sign in (-1, 1):
+        side = [p for p in points if (p.x - head.x) * sign > 0 and p.z > head.z - .01]
+        widest = max(side, key=lambda p: p.x * sign)
+        ear = [p for p in side if abs(p.x) > abs(widest.x) - .022 and abs(p.y - widest.y) < .03 and abs(p.z - widest.z) < .06]
+        lobe = min(ear, key=lambda p: p.z)
+        print("LOBE", sign, [round(c, 3) for c in lobe - head])
+        tube = .0016 if radius > .01 else radius * .55
+        centre = lobe + Vector((sign * .003, 0, -radius * .85 + .004))
+        start, big, small = len(verts), 28, 8
+        for i in range(big):
+            a = math.tau * i / big
+            for j in range(small):
+                b = math.tau * j / small
+                r = radius + tube * math.cos(b)
+                verts.append(centre + Vector((tube * math.sin(b), r * math.sin(a), r * math.cos(a))))
+        for i in range(big):
+            for j in range(small):
+                k, l = (i + 1) % big, (j + 1) % small
+                faces.append((start + i * small + j, start + i * small + l, start + k * small + l, start + k * small + j))
+    mesh = bpy.data.meshes.new("earrings")
+    mesh.from_pydata(verts, [], faces)
+    mesh.uv_layers.new(name="UVMap")
+    mesh.materials.append(metal)
+    pair = bpy.data.objects.new("Human.earrings", mesh)
+    bpy.context.collection.objects.link(pair)
+    pair.vertex_groups.new(name="head").add(list(range(len(verts))), 1.0, "REPLACE")
+    pair.parent = rig
+    pair.modifiers.new("Armature", "ARMATURE").object = rig
+
+
+def build(key, skin_type="ENHANCED_SSS"):
     spec = CAST[key]
     macro = TargetService.get_default_macro_info_dict()
     macro.update(spec["macro"])
@@ -219,9 +345,17 @@ def build(key,  skin_type="ENHANCED_SSS"):
     for sub, name, kind in parts:
         obj = HumanService.add_mhclo_asset(asset(sub, name), body, asset_type=kind, material_type="GAMEENGINE" if skin_type == "GAMEENGINE" else "MAKESKIN")
         if kind == "Hair" and "hair_tint" in spec and obj:
-            tint(obj, spec["hair_tint"])
+            tint(obj, spec["hair_tint"], spec.get("hair_gain", 1.0))
         if name == spec.get("plaid"):
             plaid(obj)
+        if name in spec.get("dye", {}):
+            dye(obj, spec["dye"][name])
+        if kind == "Eyes" and "eyes" in spec:
+            iris = bpy.data.images.load(asset("eyes", spec["eyes"] + "_eye", "png"))
+            for slot in obj.material_slots:
+                for node in slot.material.node_tree.nodes:
+                    if node.type == "TEX_IMAGE":
+                        node.image = iris
         if kind == "Clothes":
             garments.append(obj)
     bpy.context.view_layer.update()
@@ -231,6 +365,8 @@ def build(key,  skin_type="ENHANCED_SSS"):
     rig = rig or next(o for o in bpy.data.objects if o.type == "ARMATURE")
     if spec.get("barrette"):
         barrette(body, rig, next(o for o in bpy.data.objects if o.name.endswith(spec["hair"])))
+    if spec.get("earrings"):
+        earrings(body, rig, spec["earrings"])
     return body, rig
 
 
@@ -376,7 +512,7 @@ def main():
         for style in hair_test:
             for old in [o for o in bpy.data.objects if o.name.endswith(tuple(hair_test + [CAST[key]["hair"]]))]:
                 bpy.data.objects.remove(old)
-            tint(HumanService.add_mhclo_asset(asset("hair", style), body, asset_type="Hair"), CAST[key]["hair_tint"])
+            tint(HumanService.add_mhclo_asset(asset("hair", style), body, asset_type="Hair"), CAST[key]["hair_tint"], CAST[key].get("hair_gain", 1.0))
             scene.render.filepath = os.path.join(WORK, "previews", f"hair_{style}.png")
             bpy.ops.render.render(write_still=True)
         print("CHARACTER_OK hair", [o.name for o in bpy.data.objects])

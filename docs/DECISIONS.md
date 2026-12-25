@@ -41,6 +41,12 @@
 | 34 | 2026-12-24 | Lena's look follows the user's reference photo | Requested by user | Auburn side-swept waves, silver clip, red, white and blue check sleeveless shirt |
 | 35 | 2026-12-24 | The full game gets a proper opening before Pine Grove | Requested by user | Build the prologue in VERTICAL_SLICE_PINEGROVE.md 3.1 as a first-person sequence, with titles |
 | 36 | 2026-12-24 | Furniture that looks usable should be usable | Requested by user | Bookshelf has its own standpoint and four readable books |
+| 37 | 2026-12-24 | Lena's look and the office style are approved | Accepted by user | The room style is now the standard for every stop |
+| 38 | 2026-12-24 | Every acted character is locked to one voice clip | Requested by user after hearing Lena drift | Replaces the per-line voice directions in #33. Clips live in tools/voice/cast. A speaker recogniser checks each line against the clip |
+| 39 | 2026-12-24 | Lena asks Nancy to answer the telephone | Requested by user | Also removed the "flat as a plate" simile |
+| 40 | 2026-12-24 | Build one stop at a time and review it before the next | Requested by user | Madame Tarantella first, then Red Barn, Mountaintop Inn and the finale |
+| 41 | 2026-12-24 | Madame Tarantella is Mabel Grubb of Trenton, a former vaudeville performer | Default | She was paid by notes and never met the man behind them. "Mr. Shore" is Elias Prizer, never said aloud |
+| 42 | 2026-12-24 | Main menu with chapter choice and automatic saving | Default | The save is "tour.json" in the game's saves folder |
 
 ## Revision policy
 

@@ -1,14 +1,14 @@
 # Production Pipeline
 
-How a room goes from script to playable. The office at Pine Grove is the reference example.
+How a room goes from script to playable. The office at Pine Grove is the reference example; Madame Tarantella's tent follows the same steps with `room_tent.py`, `tent_papers.py`, `tent.json`, `tools/music/tent.py` and `TentContent.cs`.
 
 | Step | Source | Output in `Assets/_Project/Resources` |
 |---|---|---|
 | Room | `tools/blender/room_office.py`, using `kit.py` | `Rooms/office_<standpoint>.png` (8192 x 4096), `Rooms/close_<item>.png` |
 | Character | `CAST` in `tools/blender/character.py`, exported by `export_character.py` | `Cast/<name>/` |
-| Dialogue | `tools/voice/office.json`. Lines with a `direction` are performed by `act.py`; the rest are spoken by `speak.py`, which also adds mouth cues | `Voice/*.wav`, `Voice/office_lines.json` with mouth cues |
+| Dialogue | `tools/voice/office.json`. Characters with a `persona` are performed by `act.py` in one locked voice; the rest are spoken by `speak.py`, which also adds mouth cues | `Voice/*.wav`, `Voice/office_lines.json` with mouth cues |
 | Music and sound | `tools/music/compose.py` | `Sound/*.wav` |
-| Interaction | `Scripts/Exploration/OfficeContent.cs` | Hotspots, questions and journal notes |
+| Interaction | `Scripts/Exploration/OfficeContent.cs` | Hotspots, questions and journal notes. `OfficeChapter.cs` and `TentChapter.cs` hold the story beats, `PuzzlePanel.cs` the puzzles |
 
 ## Commands
 
@@ -35,6 +35,9 @@ Copy approved views from `tools\_work\draft` or `final` into `Resources/Rooms`.
 
 ## Things to know
 
+- **One voice per character.** `act.py` invents a voice from the persona once and keeps the clip in `tools/voice/cast`. Every later line is cloned from that clip. Delete the clip only to recast the character everywhere.
+- **Quick set previews** can run on the processor while voices use the graphics card: set `TI_CPU=1` before running Blender. It slows the voices a lot.
+- **Seated characters** are standing models lowered behind a table. The floor and table occluders hide the rest.
 - **Two Blenders.** Blender 5.3 needs NVIDIA driver 580 or newer to use the GPU. This laptop has 526.47, so 5.3 silently renders on the CPU. The portable 4.5 LTS copy uses the GPU with the current driver.
 - **PyTorch is pinned to 2.8.0** in `tools/.venv`; newer versions break the voice engine.
 - **Acting needs its own environment.** `tools/.venv-acting` holds PyTorch 2.7.1 (cu118) and `qwen-tts`. It needs about 5 GB of graphics memory, so do not render at the same time.
@@ -49,7 +52,7 @@ Copy approved views from `tools\_work\draft` or `final` into `Resources/Rooms`.
 |---|---|
 | Poly Haven props, surfaces, skies | CC0 |
 | MakeHuman system assets and most packs listed in `fetch_characters.py` | CC0 |
-| "Adrienne" hair by Elvaerwyn (hair02 pack) | CC-BY, credit required |
+| "Adrienne", "50s Updo" and "Wavy Bob" hair by Elvaerwyn | CC-BY, credit required |
 | Sleeveless shirt and short jeans by punkduck (shirts03 and pants03 packs); the check pattern is ours | CC-BY, credit required |
 | Qwen3-TTS voice models | Apache 2.0 |
 | Kokoro voice model | Apache 2.0 |

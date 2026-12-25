@@ -52,7 +52,9 @@ Shader "Intruder/Panorama"
                 half3 colour = SAMPLE_TEXTURE2D_LOD(_MainTex, sampler_MainTex, uv, 0).rgb;
                 float glow = saturate(dot(direction, normalize(_FireDirection.xyz)));
                 colour *= 1 + _FireDirection.w * pow(glow, 5) * half3(1, 0.72, 0.45);
-                return half4(colour * _Brightness, 1);
+                // Flames and bulbs stay bright while a room dims, and go out only in full darkness.
+                float ember = smoothstep(0.86, 0.98, min(colour.r, colour.g)) * saturate(_Brightness * 5);
+                return half4(colour * lerp(_Brightness, 1, ember), 1);
             }
             ENDHLSL
         }

@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using TheInvisibleIntruder.Core;
 using TheInvisibleIntruder.UI;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -11,48 +12,63 @@ using UnityEngine.UI;
 
 namespace TheInvisibleIntruder.Exploration
 {
-    /// <summary>First-person exploration of a pre-rendered room, with real-time characters and spoken dialogue.</summary>
+    /// <summary>First-person exploration of pre-rendered rooms, with real-time characters and spoken dialogue. Chapters supply the story.</summary>
     public sealed class ExplorationRoot : MonoBehaviour
     {
+        [Serializable]
+        private sealed class Progress
+        {
+            public string chapter;
+            public string place;
+            public List<string> known;
+            public List<string> asked;
+            public List<string> notes;
+        }
+
         private const float WideView = 52f;
         private const float TalkView = 23f;
 
-        private readonly HashSet<string> _known = new HashSet<string>();
         private readonly HashSet<string> _asked = new HashSet<string>();
         private readonly List<string> _notes = new List<string>();
-        private readonly List<Hotspot> _hits = new List<Hotspot>();
+        private readonly Dictionary<string, CastMember> _cast = new Dictionary<string, CastMember>();
+        private readonly Dictionary<GameObject, string> _blocks = new Dictionary<GameObject, string>();
 
+        private Chapter _chapter;
         private Camera _camera;
         private Material _view;
         private Material _occluder;
-        private CastMember _lena;
-        private ExplorationHud _hud;
         private AudioSource _voice;
         private AudioSource _music;
         private AudioSource _ambience;
         private AudioSource _effects;
         private AudioSource _phone;
-        private string _place = "door";
+        private string _place = "";
         private float _yaw;
         private float _pitch = -3f;
+        private float _shake;
         private float _fade = 1f;
-        private float _lamps = 1f;
-        private bool _busy = true;
         private bool _choosing;
-        private bool _ringing;
+        private bool _scene;
         private bool _skip;
+        private bool _touring;
         private Vector2 _pressedAt;
         private bool _dragged;
 
-        private string Objective
+        public HashSet<string> Known { get; private set; }
+        public ExplorationHud Hud { get; private set; }
+        public PuzzlePanel Puzzle { get; private set; }
+        public float Lamps { get; set; }
+        public bool LeaveTalk { get; set; }
+        public bool Hush { get; set; }
+        public bool Busy { get; private set; }
+        public bool Solving { get { return Puzzle != null; } }
+        public bool InMenu { get; private set; }
+        public bool Speaking { get { return _voice.isPlaying; } }
+        public string SpokenId { get; private set; }
+
+        private static string SavePath
         {
-            get
-            {
-                if (_ringing) { return "The office telephone is ringing."; }
-                if (_known.Contains("seven")) { return "Find out who took the key to Cabin 7."; }
-                if (_known.Contains("keys") && _known.Contains("register")) { return "Ask Lena about Cabin 7."; }
-                return _known.Contains("met_lena") ? "Look around the office, and ask Lena questions." : "Speak to Lena Hart at the counter.";
-            }
+            get { return Path.Combine(SaveService.SaveDirectory, "tour.json"); }
         }
 
         private void Start()
@@ -61,18 +77,25 @@ namespace TheInvisibleIntruder.Exploration
             QualitySettings.skinWeights = SkinWeights.FourBones;
             QualitySettings.antiAliasing = 4;
             Cursor.visible = false;
+            Known = new HashSet<string>();
+            Lamps = 1f;
+            Busy = true;
             Ui.Init();
             VoiceLibrary.Load("office");
+            VoiceLibrary.Load("tent");
             BuildCamera();
-            BuildRoom();
+            Shader shader = Resources.Load<Shader>("Shaders/Panorama");
+            _view = new Material(shader);
+            _occluder = new Material(shader) { renderQueue = 2000 };
+            _occluder.SetFloat("_ZWrite", 1f);
+            Block("View", new Bounds(Vector3.zero, Vector3.one * 100f), BlockShape.Box, _view);
             BuildHud();
             _voice = Source(1f, false);
             _effects = Source(.8f, false);
             _phone = Source(.75f, true);
             _phone.clip = Resources.Load<AudioClip>("Sound/sfx_ring");
-            _music = Loop("music_pinegrove", .34f);
-            _ambience = Loop("amb_office", .55f);
-            Arrive("door");
+            _music = Source(0f, true);
+            _ambience = Source(.55f, true);
 
             string[] arguments = Environment.GetCommandLineArgs();
             int tour = Array.IndexOf(arguments, "-tour");
@@ -82,7 +105,7 @@ namespace TheInvisibleIntruder.Exploration
             }
             else
             {
-                StartCoroutine(Open());
+                ShowMenu();
             }
         }
 
@@ -103,31 +126,27 @@ namespace TheInvisibleIntruder.Exploration
             backdrop.depth = _camera.depth - 1;
         }
 
-        /// <summary>Fills everything above the bar with the view, in any window shape.</summary>
+        /// <summary>Fills everything above the bar with the view, in any window shape. The menu uses the whole window.</summary>
         private void FitWindow()
         {
             float scale = Mathf.Min(Screen.width / Ui.DesignWidth, Screen.height / Ui.DesignHeight);
-            float bar = ExplorationHud.BarHeight * scale / Screen.height;
+            float bar = InMenu ? 0f : ExplorationHud.BarHeight * scale / Screen.height;
             _camera.rect = new Rect(0, bar, 1, 1 - bar);
         }
 
-        private void BuildRoom()
+        private static GameObject Block(string name, Bounds bounds, BlockShape shape, Material material)
         {
-            Shader shader = Resources.Load<Shader>("Shaders/Panorama");
-            _view = new Material(shader);
-            _occluder = new Material(shader) { renderQueue = 2000 };
-            _occluder.SetFloat("_ZWrite", 1f);
-            Block("View", new Bounds(Vector3.zero, Vector3.one * 100f), _view);
-            foreach (Bounds bounds in OfficeContent.Occluders)
+            if (shape != BlockShape.Box)
             {
-                Block("Occluder", bounds, _occluder);
+                GameObject solid = GameObject.CreatePrimitive(shape == BlockShape.Cylinder ? PrimitiveType.Cylinder : PrimitiveType.Sphere);
+                solid.name = name;
+                Destroy(solid.GetComponent<Collider>());
+                solid.transform.position = bounds.center;
+                solid.transform.localScale = Vector3.Scale(bounds.size, shape == BlockShape.Cylinder ? new Vector3(1f, .5f, 1f) : Vector3.one);
+                solid.GetComponent<MeshRenderer>().sharedMaterial = material;
+                return solid;
             }
 
-            _lena = CastMember.Create("lena", OfficeContent.LenaFeet, OfficeContent.Viewpoints["counter"]);
-        }
-
-        private static void Block(string name, Bounds bounds, Material material)
-        {
             GameObject go = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
             Vector3[] corners = new Vector3[8];
             for (int i = 0; i < 8; i++)
@@ -139,6 +158,7 @@ namespace TheInvisibleIntruder.Exploration
             mesh.RecalculateBounds();
             go.GetComponent<MeshFilter>().sharedMesh = mesh;
             go.GetComponent<MeshRenderer>().sharedMaterial = material;
+            return go;
         }
 
         private void BuildHud()
@@ -151,7 +171,7 @@ namespace TheInvisibleIntruder.Exploration
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
             GameObject events = new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
             events.GetComponent<InputSystemUIInputModule>().AssignDefaultActions();
-            _hud = new ExplorationHud(canvas.GetComponent<RectTransform>(), ToggleJournal, Application.Quit);
+            Hud = new ExplorationHud(canvas.GetComponent<RectTransform>(), ToggleJournal, LeaveToMenu);
         }
 
         private AudioSource Source(float volume, bool loop)
@@ -164,43 +184,224 @@ namespace TheInvisibleIntruder.Exploration
             return source;
         }
 
-        private AudioSource Loop(string clip, float volume)
+        private static void SwapLoop(AudioSource source, string clip)
         {
-            AudioSource source = Source(volume, true);
+            if (source.clip != null && source.clip.name == clip)
+            {
+                return;
+            }
+
+            float time = source.clip != null ? source.time : 0f;
             source.clip = Resources.Load<AudioClip>("Sound/" + clip);
+            source.time = time < source.clip.length ? time : 0f;
             source.Play();
-            return source;
         }
 
-        private void Play(string clip)
+        public void Play(string clip)
         {
             _effects.PlayOneShot(Resources.Load<AudioClip>("Sound/" + clip));
+        }
+
+        public void Ring(bool on)
+        {
+            if (on && !_phone.isPlaying)
+            {
+                _phone.Play();
+            }
+            else if (!on)
+            {
+                _phone.Stop();
+            }
         }
 
         private void Update()
         {
             FitWindow();
-            _music.volume = Mathf.MoveTowards(_music.volume, _ringing || _lamps < 1f ? 0f : _voice.isPlaying ? .17f : .34f, Time.deltaTime * .3f);
-            float flicker = .10f + (Mathf.PerlinNoise(Time.time * 5.5f, 3f) - .5f) * .34f + (Mathf.PerlinNoise(Time.time * 13f, 8f) - .5f) * .12f;
-            Vector3 fire = new Vector3(2.4f, .45f, .35f) - _camera.transform.position;
-            foreach (Material material in new[] { _view, _occluder })
+            float loud = Hush || _phone.isPlaying || Lamps <= 0f || _chapter == null ? 0f : _voice.isPlaying ? .17f : .34f;
+            _music.volume = Mathf.MoveTowards(_music.volume, loud, Time.deltaTime * .3f);
+            _phone.volume = _voice.isPlaying ? .18f : .75f;
+            if (_chapter != null)
             {
-                material.SetVector("_FireDirection", new Vector4(fire.x, fire.y, fire.z, flicker));
-                material.SetFloat("_Brightness", _lamps);
+                LightRoom(_chapter.Light(_place));
             }
 
-            _lena.SetBrightness(_lamps);
-            LightCast(flicker);
-            HandleInput();
-            _camera.transform.rotation = Quaternion.Euler(-_pitch, _yaw, 0f);
+            if (InMenu)
+            {
+                _yaw += Time.deltaTime * 1.1f;
+                Hud.SetPointer(PointerKind.Default);
+            }
+            else
+            {
+                HandleInput();
+            }
+
+            Vector3 jolt = _shake * new Vector3(Mathf.PerlinNoise(Time.time * 17f, 1f) - .5f, Mathf.PerlinNoise(Time.time * 19f, 5f) - .5f, (Mathf.PerlinNoise(Time.time * 11f, 9f) - .5f) * .6f);
+            _camera.transform.rotation = Quaternion.Euler(-_pitch + jolt.x, _yaw + jolt.y, jolt.z);
         }
 
-        private static void LightCast(float flicker)
+        private void LightRoom(RoomLight light)
         {
-            Shader.SetGlobalVectorArray("_RoomLampPosition", new[] { new Vector4(-.15f, 2.12f, 1.35f), new Vector4(-3.3f, 1.65f, .2f), new Vector4(0f, 2.48f, -.4f), new Vector4(1.15f, 2.6f, 2.75f) });
-            Shader.SetGlobalVectorArray("_RoomLampColour", new[] { new Vector4(1.7f, 1.15f, .70f), new Vector4(5.4f, 3.5f, 2.3f), new Vector4(1.7f, 1.2f, .78f), new Vector4(.95f, .62f, .36f) });
-            Shader.SetGlobalVector("_RoomAmbientTop", new Vector4(.12f, .088f, .062f));
-            Shader.SetGlobalVector("_RoomAmbientBottom", new Vector4(.075f + flicker * .1f, .043f + flicker * .04f, .027f));
+            float flicker = .10f + (Mathf.PerlinNoise(Time.time * 5.5f, 3f) - .5f) * .34f + (Mathf.PerlinNoise(Time.time * 13f, 8f) - .5f) * .12f;
+            Vector3 fire = light.Fire - _camera.transform.position;
+            foreach (Material material in new[] { _view, _occluder })
+            {
+                material.SetVector("_FireDirection", new Vector4(fire.x, fire.y, fire.z, flicker * light.Flicker));
+                material.SetFloat("_Brightness", Lamps);
+            }
+
+            foreach (CastMember member in _cast.Values)
+            {
+                member.SetBrightness(Lamps);
+            }
+
+            Shader.SetGlobalVectorArray("_RoomLampPosition", light.Positions);
+            Shader.SetGlobalVectorArray("_RoomLampColour", light.Colours);
+            Shader.SetGlobalVector("_RoomAmbientTop", light.AmbientTop);
+            Shader.SetGlobalVector("_RoomAmbientBottom", light.AmbientBottom + new Vector4(.1f, .04f, 0f) * flicker * light.Flicker);
+        }
+
+        // ------------------------------------------------------------------ CHAPTERS
+
+        public void ShowMenu()
+        {
+            StopAllCoroutines();
+            Ring(false);
+            _voice.Stop();
+            Forget();
+            Mount(new TentChapter());
+            foreach (CastMember member in _cast.Values)
+            {
+                member.gameObject.SetActive(false);
+            }
+
+            Hush = _scene = _choosing = false;
+            Puzzle = null;
+            Busy = true;
+            InMenu = true;
+            Lamps = .8f;
+            _shake = 0f;
+            _camera.fieldOfView = WideView;
+            Turn(-6f, 7f);
+            SetFade(0f);
+            Hud.CloseModal();
+            Hud.ClearWords();
+            Progress saved = Load();
+            Hud.ShowMenu(saved != null ? (Action)(() => Resume(saved)) : null, () => Begin(new OfficeChapter()), () => Begin(new TentChapter()), Application.Quit);
+        }
+
+        private void LeaveToMenu()
+        {
+            Play("sfx_click");
+            if (!Solving)
+            {
+                ShowMenu();
+            }
+        }
+
+        private void Forget()
+        {
+            Known.Clear();
+            _asked.Clear();
+            _notes.Clear();
+        }
+
+        public void Begin(Chapter chapter)
+        {
+            StopAllCoroutines();
+            Forget();
+            StartCoroutine(Open(chapter, chapter.StartPlace, chapter.StartYaw));
+        }
+
+        private void Resume(Progress saved)
+        {
+            StopAllCoroutines();
+            Forget();
+            Known.UnionWith(saved.known);
+            _asked.UnionWith(saved.asked);
+            _notes.AddRange(saved.notes);
+            Chapter chapter = saved.chapter == "tent" ? (Chapter)new TentChapter() : new OfficeChapter();
+            StartCoroutine(Open(chapter, saved.place, 0f));
+        }
+
+        private IEnumerator Open(Chapter chapter, string place, float yaw)
+        {
+            string caption = chapter.Title + "\n<size=26>" + chapter.Subtitle + "</size>";
+            Busy = true;
+            SetFade(1f, caption);
+            yield return null;
+            InMenu = false;
+            Hud.HideMenu();
+            Lamps = 1f;
+            Hush = _scene = _choosing = false;
+            Mount(chapter, place);
+            Turn(yaw, -3f);
+            yield return new WaitForSeconds(_touring ? .5f : 2.6f);
+            yield return Fade(0f, _touring ? .3f : 1.6f, caption);
+            Save();
+            yield return chapter.Arrived(place);
+            Busy = false;
+        }
+
+        private void Mount(Chapter chapter, string place = null)
+        {
+            foreach (GameObject block in _blocks.Keys)
+            {
+                Destroy(block);
+            }
+
+            foreach (CastMember member in _cast.Values)
+            {
+                Destroy(member.gameObject);
+            }
+
+            _blocks.Clear();
+            _cast.Clear();
+            _chapter = chapter;
+            chapter.Attach(this);
+            foreach (Occluder occluder in chapter.Occluders)
+            {
+                _blocks[Block("Occluder", occluder.Area, occluder.Shape, _occluder)] = occluder.Set;
+            }
+
+            foreach (Performer performer in chapter.Cast)
+            {
+                _cast[performer.Key] = CastMember.Create(performer.Key, performer.Feet, performer.LooksAt, performer.Posture);
+            }
+
+            Arrive(place ?? chapter.StartPlace);
+        }
+
+        private void Save()
+        {
+            if (_touring || Known.Contains("finished"))
+            {
+                return;
+            }
+
+            try
+            {
+                Directory.CreateDirectory(SaveService.SaveDirectory);
+                Progress progress = new Progress { chapter = _chapter.Key, place = _place, known = new List<string>(Known), asked = new List<string>(_asked), notes = _notes };
+                File.WriteAllText(SavePath, JsonUtility.ToJson(progress));
+            }
+            catch (IOException exception)
+            {
+                Debug.LogWarning("Could not save: " + exception.Message);
+            }
+        }
+
+        private static Progress Load()
+        {
+            try
+            {
+                Progress saved = File.Exists(SavePath) ? JsonUtility.FromJson<Progress>(File.ReadAllText(SavePath)) : null;
+                return saved == null || string.IsNullOrEmpty(saved.place) ? null : saved;
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning("Could not read the save: " + exception.Message);
+                return null;
+            }
         }
 
         // ------------------------------------------------------------------ INPUT
@@ -236,30 +437,41 @@ namespace TheInvisibleIntruder.Exploration
                 _skip = true;
             }
 
-            if (_hud.CloseUpOpen || _hud.JournalOpen)
+            if (Solving)
             {
-                _hud.SetPointer(overBar ? PointerKind.Default : PointerKind.Back);
-                if (clicked && !overBar && !_voice.isPlaying && !_busy)
+                Hud.SetPointer(PointerKind.Default);
+                return;
+            }
+
+            if (Hud.CloseUpOpen || Hud.JournalOpen)
+            {
+                Hud.SetPointer(overBar ? PointerKind.Default : PointerKind.Back);
+                if (clicked && !overBar && !_voice.isPlaying && !Busy)
                 {
-                    _hud.CloseModal();
+                    Hud.CloseModal();
                     Play("sfx_paper");
                 }
 
                 return;
             }
 
-            if (_busy || _choosing)
+            if (Busy || _choosing)
             {
-                _hud.SetPointer(PointerKind.Default);
+                Hud.SetPointer(PointerKind.Default);
                 return;
             }
 
             Look(mouse, keyboard, point);
-            Hotspot target = overBar ? null : Pick(point);
-            _hud.SetPointer(target == null ? PointerKind.Default : target.Pointer);
-            if (clicked && target != null)
+            Performer person = null;
+            Hotspot target = overBar ? null : Pick(_camera.ScreenPointToRay(point), out person);
+            Hud.SetPointer(person != null ? PointerKind.Talk : target == null ? PointerKind.Default : target.Pointer);
+            if (clicked && person != null)
             {
-                StartCoroutine(Use(target));
+                StartCoroutine(Run(Talk(person)));
+            }
+            else if (clicked && target != null)
+            {
+                StartCoroutine(Run(Use(target)));
             }
         }
 
@@ -288,57 +500,64 @@ namespace TheInvisibleIntruder.Exploration
             _pitch = Mathf.Clamp(_pitch, -48f, 40f);
         }
 
-        private Hotspot Pick(Vector2 point)
+        /// <summary>The nearest person or thing under the pointer. Things listed first win ties between themselves.</summary>
+        private Hotspot Pick(Ray ray, out Performer person)
         {
-            Ray ray = _camera.ScreenPointToRay(point);
-            Bounds body = new Bounds(OfficeContent.LenaFeet + Vector3.up * 1.38f, new Vector3(.55f, .75f, .4f));
-            if ((_place == "door" || _place == "counter") && body.IntersectRay(ray))
+            person = null;
+            foreach (Performer performer in _chapter.Cast)
             {
-                return new Hotspot { Id = "lena", Pointer = PointerKind.Talk, WalkTo = _place == "counter" ? null : "counter" };
-            }
-
-            foreach (Hotspot hotspot in OfficeContent.Hotspots)
-            {
-                if (hotspot.From == _place && hotspot.Area.IntersectRay(ray))
+                float floor = performer.Posture == Posture.Standing ? .1f : 1.0f;
+                Bounds body = new Bounds(performer.Feet + Vector3.up * (floor + 1.76f) / 2f, new Vector3(.5f, 1.76f - floor, .4f));
+                if (Visible(performer) && body.IntersectRay(ray))
                 {
-                    return hotspot;
+                    person = performer;
+                    return null;
                 }
             }
 
-            return null;
+            return Array.Find(_chapter.Hotspots, h => h.From == _place && _chapter.Available(h) && h.Area.IntersectRay(ray));
+        }
+
+        private bool Visible(Performer performer)
+        {
+            return Array.IndexOf(performer.Places, _place) >= 0 && _chapter.Present(performer);
         }
 
         // ------------------------------------------------------------------ ACTIONS
 
-        private IEnumerator Open()
+        private IEnumerator Run(IEnumerator action)
         {
-            _hud.SetFade(1f, "Pine Grove Camp\n<size=26>Lake Sevanee, August 1969</size>");
-            yield return new WaitForSeconds(2.6f);
-            yield return Fade(0f, 1.6f, "Pine Grove Camp\n<size=26>Lake Sevanee, August 1969</size>");
-            _busy = false;
+            Busy = true;
+            yield return action;
+            Busy = false;
+            Save();
+        }
+
+        private IEnumerator Talk(Performer performer)
+        {
+            if (_place != performer.TalkFrom)
+            {
+                yield return Walk(performer.TalkFrom, false);
+            }
+
+            yield return Converse(performer);
         }
 
         private IEnumerator Use(Hotspot hotspot)
         {
-            _busy = true;
-            if (!string.IsNullOrEmpty(hotspot.WalkTo))
+            IEnumerator special = _chapter.Use(hotspot);
+            if (special != null)
             {
-                yield return Walk(hotspot.WalkTo);
+                yield return special;
             }
-            else if (hotspot.Id == "lena")
+            else if (!string.IsNullOrEmpty(hotspot.WalkTo))
             {
-                yield return Converse();
-            }
-            else if (hotspot.Id == "phone" && _ringing)
-            {
-                yield return AnswerPhone();
+                yield return Walk(hotspot.WalkTo, true);
             }
             else
             {
                 yield return Examine(hotspot);
             }
-
-            _busy = false;
         }
 
         private IEnumerator Examine(Hotspot hotspot)
@@ -350,147 +569,171 @@ namespace TheInvisibleIntruder.Exploration
 
             if (!string.IsNullOrEmpty(hotspot.CloseUp))
             {
-                _hud.OpenCloseUp(hotspot.CloseUp);
+                Hud.OpenCloseUp(hotspot.CloseUp);
             }
 
-            bool deduced = _known.Contains("deduced");
             Learn(hotspot.Id);
             if (!string.IsNullOrEmpty(hotspot.Line))
             {
                 yield return Say(hotspot.Line);
             }
 
-            if (!deduced && _known.Contains("keys") && _known.Contains("register"))
-            {
-                _known.Add("deduced");
-                Play("sting_discovery");
-                yield return Say(OfficeContent.DeductionLine);
-            }
-
-            _hud.ClearWords();
+            yield return _chapter.Looked(hotspot.Id);
+            Hud.ClearWords();
         }
 
-        private void Learn(string id)
+        public void Learn(string id)
         {
             string note;
-            if (_known.Add(id) && OfficeContent.JournalNotes.TryGetValue(id, out note))
+            if (Known.Add(id) && _chapter.Notes.TryGetValue(id, out note))
             {
                 _notes.Add(note);
             }
         }
 
-        private IEnumerator Walk(string place)
+        private IEnumerator Walk(string place, bool story)
         {
-            Play("sfx_steps");
-            Vector3 from = _camera.transform.position;
-            Vector3 heading = (OfficeContent.Viewpoints[place] - from).normalized;
+            Play(_chapter.Steps(_place, place));
+            Vector3 heading = _chapter.Viewpoints[place] - _camera.transform.position;
+            bool newSet = _chapter.Set(place) != _chapter.Set(_place);
             for (float t = 0; t < 1f; t += Time.deltaTime / .45f)
             {
                 _camera.fieldOfView = Mathf.Lerp(WideView, WideView * .74f, t * t);
-                _yaw = Mathf.LerpAngle(_yaw, Mathf.Atan2(heading.x, heading.z) * Mathf.Rad2Deg, Time.deltaTime * 3f);
+                if (!newSet)
+                {
+                    _yaw = Mathf.LerpAngle(_yaw, Mathf.Atan2(heading.x, heading.z) * Mathf.Rad2Deg, Time.deltaTime * 3f);
+                }
+
                 SetFade(t);
                 yield return null;
+            }
+
+            if (newSet)
+            {
+                Turn(_chapter.Set(_place) == "back" ? -20f : 0f, -4f);
             }
 
             Arrive(place);
             _camera.fieldOfView = WideView;
             yield return Fade(0f, .4f, null);
-            if (place == "counter" && !_known.Contains("met_lena"))
+            if (story)
             {
-                yield return Converse();
+                yield return _chapter.Arrived(place);
             }
         }
 
-        private void Arrive(string place)
+        public void Turn(float yaw, float pitch)
         {
-            _place = place;
-            _camera.transform.position = OfficeContent.Viewpoints[place];
-            Texture2D texture = Resources.Load<Texture2D>("Rooms/office_" + place);
-            _view.mainTexture = texture;
-            _occluder.mainTexture = texture;
+            _yaw = yaw;
+            _pitch = pitch;
         }
 
-        private IEnumerator Converse()
+        public void Arrive(string place)
         {
-            yield return Focus(_lena.FacePosition + Vector3.down * .10f, TalkView);
-            if (_known.Add("met_lena"))
+            _place = place;
+            _camera.fieldOfView = WideView;
+            _camera.transform.position = _chapter.Viewpoints[place];
+            Texture2D texture = Resources.Load<Texture2D>("Rooms/" + _chapter.Key + "_" + place);
+            _view.mainTexture = texture;
+            _occluder.mainTexture = texture;
+            foreach (KeyValuePair<GameObject, string> block in _blocks)
             {
-                yield return SayAll(OfficeContent.Greeting);
+                block.Key.SetActive(block.Value == _chapter.Set(place));
+            }
+
+            foreach (Performer performer in _chapter.Cast)
+            {
+                _cast[performer.Key].gameObject.SetActive(Visible(performer));
+            }
+
+            SwapLoop(_music, _chapter.Music(place));
+            SwapLoop(_ambience, _chapter.Ambience(place));
+        }
+
+        public IEnumerator Converse(Performer performer)
+        {
+            CastMember member = _cast[performer.Key];
+            LeaveTalk = false;
+            _scene = true;
+            yield return Focus(member.FacePosition + Vector3.down * .10f, TalkView, .8f);
+            if (Known.Add("met_" + performer.Key) && performer.Greeting != null)
+            {
+                yield return SayAll(performer.Greeting);
             }
             else
             {
-                yield return SayAll(new[] { OfficeContent.ReturnLine });
+                yield return Say(performer.ReturnLine);
             }
 
-            bool leaving = false;
-            while (!leaving)
+            while (!LeaveTalk)
             {
+                List<Question> available = new List<Question>(Array.FindAll(performer.Questions, q => q.Requires == null || Array.TrueForAll(q.Requires, Known.Contains)));
                 Question picked = null;
-                List<Question> available = new List<Question>();
-                foreach (Question question in OfficeContent.Questions)
-                {
-                    if (question.Requires == null || Array.TrueForAll(question.Requires, _known.Contains))
-                    {
-                        available.Add(question);
-                    }
-                }
-
-                _hud.ShowQuestions(available, _asked, q => { picked = q; _choosing = false; }, () => { leaving = true; _choosing = false; });
+                Hud.ShowQuestions(available, _asked, q => { picked = q; _choosing = false; }, () => { _choosing = false; });
                 _choosing = true;
                 yield return new WaitWhile(() => _choosing);
                 Play("sfx_click");
                 if (picked == null)
                 {
-                    continue;
+                    break;
                 }
 
                 _asked.Add(picked.Id);
                 yield return SayAll(picked.Lines);
-                bool first = !_known.Contains(picked.Id);
                 Learn(picked.Id);
-                if (first && picked.Id == OfficeContent.KeyQuestion)
-                {
-                    Play("sting_discovery");
-                    leaving = true;
-                    _ringing = true;
-                }
+                yield return _chapter.Answered(picked.Id);
             }
 
-            if (_ringing)
+            if (!_chapter.SkipsGoodbye())
             {
-                yield return new WaitForSeconds(2.2f);
-                _phone.Play();
-            }
-            else
-            {
-                yield return SayAll(OfficeContent.Goodbye);
+                yield return SayAll(performer.Goodbye);
             }
 
-            _hud.ClearWords();
-            yield return Focus(OfficeContent.LenaFeet + Vector3.up * 1.4f, WideView);
+            yield return _chapter.TalkEnded();
+            Hud.ClearWords();
+            _scene = false;
+            LeaveTalk = false;
+            if (_fade < 1f)
+            {
+                yield return Release();
+            }
         }
 
-        private IEnumerator AnswerPhone()
+        /// <summary>Lets the camera swing between speakers during a scripted scene.</summary>
+        public void Scene(bool on)
         {
-            _phone.Stop();
-            Play("sfx_click");
-            yield return Focus(new Vector3(1.25f, 1.7f, 3f), 24f);
-            yield return SayAll(OfficeContent.PhoneCall);
-            Play("sfx_click");
-            for (int i = 0; i < 5; i++)
-            {
-                _lamps = i % 2 == 0 ? .25f : .8f;
-                yield return new WaitForSeconds(.09f + i * .02f);
-            }
-
-            _lamps = 0f;
-            _hud.ClearWords();
-            yield return new WaitForSeconds(1.6f);
-            yield return Fade(1f, 1.2f, "End of the office preview\n<size=26>Click Quit to close</size>");
-            yield return new WaitWhile(() => true);
+            _scene = on;
         }
 
-        private IEnumerator SayAll(string[] lines)
+        /// <summary>Returns to the wide view after a close conversation.</summary>
+        public IEnumerator Release()
+        {
+            yield return Glide(_yaw, Mathf.Max(_pitch, -8f), WideView, .7f);
+        }
+
+        public IEnumerator Choose(string[] options, Action<int> chosen)
+        {
+            int picked = -1;
+            Hud.ShowChoices(options, i => { picked = i; _choosing = false; });
+            _choosing = true;
+            yield return new WaitWhile(() => _choosing);
+            Play("sfx_click");
+            Hud.ClearWords();
+            chosen(picked);
+        }
+
+        /// <summary>Opens a puzzle and waits until it is solved or put down.</summary>
+        public IEnumerator Solve(Func<Action, PuzzlePanel> open)
+        {
+            bool done = false;
+            Play("sfx_paper");
+            Puzzle = open(() => done = true);
+            yield return new WaitUntil(() => done);
+            Puzzle = null;
+            Hud.CloseModal();
+        }
+
+        public IEnumerator SayAll(string[] lines)
         {
             foreach (string id in lines)
             {
@@ -498,39 +741,63 @@ namespace TheInvisibleIntruder.Exploration
             }
         }
 
-        private IEnumerator Say(string id)
+        public IEnumerator Say(string id)
         {
             SpokenLine line = VoiceLibrary.Get(id);
+            Performer speaker = Array.Find(_chapter.Cast, p => Array.IndexOf(p.Speakers, line.speaker) >= 0 && Visible(p));
+            if (_scene && speaker != null)
+            {
+                Vector3 face = _cast[speaker.Key].FacePosition + Vector3.down * .10f;
+                Vector3 heading = (face - _camera.transform.position).normalized;
+                if (Vector3.Angle(_camera.transform.forward, heading) > 4f || _camera.fieldOfView > TalkView + 6f)
+                {
+                    float distance = Vector3.Distance(face, _camera.transform.position);
+                    yield return Focus(face, Mathf.Clamp(2f * Mathf.Atan(.47f / distance) * Mathf.Rad2Deg, 15f, 30f), .55f);
+                }
+            }
+
             _voice.clip = VoiceLibrary.Clip(id);
-            _hud.ShowLine(line);
+            Hud.ShowLine(line);
+            SpokenId = id;
             _skip = false;
             _voice.Play();
-            if (line.speaker == "Lena Hart")
+            foreach (KeyValuePair<string, CastMember> member in _cast)
             {
-                _lena.Speak(line, _voice);
-            }
-            else
-            {
-                _lena.Listen();
+                if (speaker != null && member.Key == speaker.Key)
+                {
+                    member.Value.Speak(line, _voice);
+                }
+                else
+                {
+                    member.Value.Listen();
+                }
             }
 
             float end = Time.time + line.duration;
             yield return new WaitUntil(() => _skip || Time.time >= end);
             _voice.Stop();
             _skip = false;
-            _lena.Listen();
-            yield return new WaitForSeconds(.3f);
+            SpokenId = null;
+            if (speaker != null)
+            {
+                _cast[speaker.Key].Listen();
+            }
+
+            yield return new WaitForSeconds(_touring ? .02f : .3f);
         }
 
-        private IEnumerator Focus(Vector3 target, float fieldOfView)
+        public IEnumerator Focus(Vector3 target, float fieldOfView, float seconds)
         {
             Vector3 heading = (target - _camera.transform.position).normalized;
-            float yaw = Mathf.Atan2(heading.x, heading.z) * Mathf.Rad2Deg;
-            float pitch = Mathf.Asin(heading.y) * Mathf.Rad2Deg;
+            yield return Glide(Mathf.Atan2(heading.x, heading.z) * Mathf.Rad2Deg, Mathf.Asin(heading.y) * Mathf.Rad2Deg, fieldOfView, seconds);
+        }
+
+        private IEnumerator Glide(float yaw, float pitch, float fieldOfView, float seconds)
+        {
             float fromYaw = _yaw;
             float fromPitch = _pitch;
             float fromView = _camera.fieldOfView;
-            for (float t = 0; t < 1f; t += Time.deltaTime / .8f)
+            for (float t = 0; t < 1f; t += Time.deltaTime / seconds)
             {
                 float s = Mathf.SmoothStep(0, 1, t);
                 _yaw = Mathf.LerpAngle(fromYaw, yaw, s);
@@ -544,13 +811,47 @@ namespace TheInvisibleIntruder.Exploration
             _camera.fieldOfView = fieldOfView;
         }
 
+        public IEnumerator Dim(float target, float seconds)
+        {
+            float start = Lamps;
+            for (float t = 0; t < 1f; t += Time.deltaTime / seconds)
+            {
+                Lamps = Mathf.Lerp(start, target, t);
+                yield return null;
+            }
+
+            Lamps = target;
+        }
+
+        /// <summary>Shakes the view, building and dying away, as the great pipe sounds.</summary>
+        public IEnumerator Tremble(float seconds, float degrees)
+        {
+            for (float t = 0; t < seconds; t += Time.deltaTime)
+            {
+                _shake = degrees * Mathf.Sin(Mathf.PI * Mathf.Clamp01(t / seconds));
+                yield return null;
+            }
+
+            _shake = 0f;
+        }
+
+        public void StopTremble(Coroutine tremor)
+        {
+            if (tremor != null)
+            {
+                StopCoroutine(tremor);
+            }
+
+            _shake = 0f;
+        }
+
         private void SetFade(float amount, string caption = null)
         {
             _fade = Mathf.Clamp01(amount);
-            _hud.SetFade(_fade, caption);
+            Hud.SetFade(_fade, caption);
         }
 
-        private IEnumerator Fade(float target, float seconds, string caption)
+        public IEnumerator Fade(float target, float seconds, string caption)
         {
             float start = _fade;
             for (float t = 0; t < 1f; t += Time.deltaTime / seconds)
@@ -562,15 +863,27 @@ namespace TheInvisibleIntruder.Exploration
             SetFade(target, caption);
         }
 
-        private void ToggleJournal()
+        /// <summary>Shows words on black until clicked or timed out.</summary>
+        public IEnumerator Card(string caption, float seconds)
         {
-            if (_hud.JournalOpen)
+            SetFade(1f, caption);
+            yield return new WaitForSeconds(_touring ? .5f : seconds);
+        }
+
+        public void ToggleJournal()
+        {
+            if (_chapter == null || InMenu || Solving)
             {
-                _hud.CloseModal();
+                return;
             }
-            else if (!_busy && !_hud.CloseUpOpen)
+
+            if (Hud.JournalOpen)
             {
-                _hud.OpenJournal(_notes, Objective);
+                Hud.CloseModal();
+            }
+            else if (!Busy && !Hud.CloseUpOpen)
+            {
+                Hud.OpenJournal(_chapter.Title, _notes, _chapter.Objective);
             }
 
             Play("sfx_paper");
@@ -578,100 +891,54 @@ namespace TheInvisibleIntruder.Exploration
 
         // ------------------------------------------------------------------ SELF-RUNNING CHECK
 
-        /// <summary>Plays the scene through its real code paths and saves screenshots. Run with: -tour folder</summary>
+        /// <summary>Plays both chapters through their real code paths and saves screenshots. Run with: -tour folder</summary>
         private IEnumerator Tour(string folder)
         {
+            _touring = true;
             Directory.CreateDirectory(folder);
-            SetFade(0f);
-            yield return new WaitForSeconds(3f);
-            yield return Shot(folder, "01_door");
-            _yaw = -75f;
-            yield return Shot(folder, "02_door_west");
-            _yaw = 0f;
-            StartCoroutine(Use(Array.Find(OfficeContent.Hotspots, h => h.Id == "to_counter")));
-            yield return new WaitUntil(() => _voice.isPlaying);
-            yield return new WaitForSeconds(1.1f);
-            yield return Shot(folder, "03_lena_speaks");
-            yield return new WaitForSeconds(1.7f);
-            yield return Shot(folder, "04_lena_speaks");
-            yield return SkipUntilChoice();
-            yield return Shot(folder, "05_questions");
-            Press("I'll take a look around.");
-            yield return SkipUntilFree();
-            yield return Shot(folder, "06_counter");
-            foreach (string id in new[] { "keys", "register" })
-            {
-                StartCoroutine(Use(Array.Find(OfficeContent.Hotspots, h => h.Id == id)));
-                yield return new WaitForSeconds(.6f);
-                yield return Shot(folder, "07_" + id);
-                yield return SkipUntilFree();
-                _hud.CloseModal();
-            }
-
-            ToggleJournal();
-            yield return Shot(folder, "08_journal");
-            _hud.CloseModal();
-            StartCoroutine(Use(new Hotspot { Id = "lena" }));
-            yield return SkipUntilChoice();
-            yield return Shot(folder, "09_new_question");
-            Press("Cabin Seven is closed for repairs. So where's the key?");
-            yield return new WaitUntil(() => _voice.isPlaying && _voice.clip.name == "lena_seven_2" || SkipNow());
-            yield return new WaitForSeconds(1.2f);
-            yield return Shot(folder, "10_lena_afraid");
-            yield return SkipUntilFree();
-            StartCoroutine(Use(Array.Find(OfficeContent.Hotspots, h => h.Id == "to_stove")));
-            yield return new WaitForSeconds(1.6f);
-            _yaw = 35f;
-            yield return Shot(folder, "11_stove");
-            StartCoroutine(Use(Array.Find(OfficeContent.Hotspots, h => h.Id == "to_shelf" && h.From == "stove")));
-            yield return SkipUntilFree();
-            _yaw = 90f;
-            _pitch = -14f;
-            yield return Shot(folder, "11_shelf");
-            foreach (Hotspot book in Array.FindAll(OfficeContent.Hotspots, h => h.CloseUp != null && h.From == "shelf"))
-            {
-                StartCoroutine(Use(book));
-                yield return new WaitForSeconds(.6f);
-                yield return Shot(folder, "11_" + book.Id);
-                yield return SkipUntilFree();
-                _hud.CloseModal();
-            }
-
-            ToggleJournal();
-            yield return Shot(folder, "11_journal_full");
-            _hud.CloseModal();
-            _pitch = -3f;
-            StartCoroutine(Use(Array.Find(OfficeContent.Hotspots, h => h.Id == "to_stove" && h.From == "shelf")));
-            yield return SkipUntilFree();
-            StartCoroutine(Use(Array.Find(OfficeContent.Hotspots, h => h.Id == "to_counter" && h.From == "stove")));
-            yield return SkipUntilFree();
-            StartCoroutine(Use(Array.Find(OfficeContent.Hotspots, h => h.Id == "phone")));
-            yield return new WaitUntil(() => _voice.isPlaying);
-            yield return Shot(folder, "12_phone_call");
-            yield return new WaitUntil(() => _fade >= 1f || SkipNow());
-            yield return Shot(folder, "13_end");
-            Debug.Log("[Tour] TOUR_OK notes=" + _notes.Count + " ringing=" + _ringing);
-            Application.Quit();
+            string[] arguments = Environment.GetCommandLineArgs();
+            Chapter first = Array.IndexOf(arguments, "-tent") >= 0 ? (Chapter)new TentChapter() : new OfficeChapter();
+            gameObject.AddComponent<TourGuide>().Lead(this, first, folder);
+            yield break;
         }
 
-        private bool SkipNow()
+        public Chapter Current { get { return _chapter; } }
+
+        public int NoteCount { get { return _notes.Count; } }
+
+        /// <summary>Uses a hotspot or talks to a person as a click would.</summary>
+        public IEnumerator Do(string id)
+        {
+            Performer performer = Array.Find(_chapter.Cast, p => p.Key == id);
+            Hotspot hotspot = Array.Find(_chapter.Hotspots, h => h.Id == id && h.From == _place && _chapter.Available(h));
+            if (performer == null && hotspot == null)
+            {
+                Debug.LogError("[Tour] Nothing called " + id + " at " + _place);
+                yield break;
+            }
+
+            StartCoroutine(Run(performer != null ? Talk(performer) : Use(hotspot)));
+            yield return null;
+        }
+
+        public bool SkipNow()
         {
             _skip = _voice.isPlaying;
             return false;
         }
 
-        private IEnumerator SkipUntilChoice()
+        public IEnumerator UntilChoice()
         {
             yield return new WaitUntil(() => _choosing || SkipNow());
             yield return null;
         }
 
-        private IEnumerator SkipUntilFree()
+        public IEnumerator UntilFree()
         {
-            yield return new WaitUntil(() => !_busy || SkipNow());
+            yield return new WaitUntil(() => !Busy || SkipNow());
         }
 
-        private static void Press(string label)
+        public void Press(string label)
         {
             foreach (Button button in FindObjectsByType<Button>())
             {
@@ -686,13 +953,40 @@ namespace TheInvisibleIntruder.Exploration
             Debug.LogError("[Tour] No button labelled: " + label);
         }
 
-        private static IEnumerator Shot(string folder, string name)
+        public IEnumerator Shot(string folder, string name)
         {
             yield return null;
             yield return new WaitForEndOfFrame();
             Texture2D image = ScreenCapture.CaptureScreenshotAsTexture();
             File.WriteAllBytes(Path.Combine(folder, name + ".png"), image.EncodeToPNG());
             Destroy(image);
+        }
+    }
+
+    /// <summary>Drives the self-running check from outside the root, so chapter changes cannot stop it.</summary>
+    public sealed class TourGuide : MonoBehaviour
+    {
+        public void Lead(ExplorationRoot root, Chapter first, string folder)
+        {
+            StartCoroutine(Guide(root, first, folder));
+        }
+
+        private static IEnumerator Guide(ExplorationRoot root, Chapter first, string folder)
+        {
+            yield return null;
+            root.Begin(first);
+            yield return new WaitUntil(() => root.Current == first && !root.Busy);
+            yield return first.Tour(folder);
+            if (first is OfficeChapter)
+            {
+                int notes = root.NoteCount;
+                yield return new WaitUntil(() => root.Current is TentChapter || root.SkipNow());
+                Debug.Log("[Tour] OFFICE_OK notes=" + notes);
+                yield return root.Current.Tour(folder);
+            }
+
+            Debug.Log("[Tour] TOUR_OK");
+            Application.Quit();
         }
     }
 }
