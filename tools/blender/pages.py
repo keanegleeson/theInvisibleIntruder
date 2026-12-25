@@ -49,12 +49,13 @@ def ornament(draw, y):
     draw.regular_polygon((620, y, 13), 4, fill=INK)
 
 
-def plate(image, name, area, fill=False):
-    """Prints an engraving from tools/art in the book's ink. fill crops it to the area instead of fitting it inside."""
+def plate(image, name, area, fill=False, weight=1.5):
+    """Prints an engraving from tools/art in the book's ink. fill crops it to the area instead of fitting it inside.
+    weight above 1 inks the middle tones more heavily, since the reading lamp washes them out."""
     x0, y0, x1, y1 = area
     size = (x1 - x0, y1 - y0)
     art = ImageOps.autocontrast(Image.open(next(ART.glob(f"{name}.*"))).convert("L"), cutoff=(1, 3))
-    art = art.point(lambda v: min(255, int(v * 255 / 238)))
+    art = art.point(lambda v: int(255 * min(1, v / 238) ** weight))
     if fill:
         art = ImageOps.fit(art, size, Image.LANCZOS)
     else:
@@ -166,7 +167,7 @@ def boats():
 
 def ghosts():
     image, draw = sheet()
-    plate(image, "white_lady", (150, 190, 1090, 1178), fill=True)
+    plate(image, "white_lady", (150, 190, 1090, 1178), fill=True, weight=3.2)
     draw.rectangle((150, 190, 1090, 1178), outline=INK, width=8)
     centred(draw, "The White Lady of Lake Sevanee", 1260, 50, "i")
     centred(draw, "from a sketch made in 1911", 1325, 40, "i")
