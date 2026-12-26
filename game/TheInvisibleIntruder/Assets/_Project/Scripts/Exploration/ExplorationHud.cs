@@ -128,7 +128,7 @@ namespace TheInvisibleIntruder.Exploration
             }
         }
 
-        public void ShowMenu(Action resume, Action office, Action tent, Action barn, Action inn, Action quit)
+        public void ShowMenu(Action resume, Action office, Action tent, Action barn, Action inn, Action finale, Action quit)
         {
             _bar.gameObject.SetActive(false);
             Ui.DestroyChildren(_menu);
@@ -151,6 +151,7 @@ namespace TheInvisibleIntruder.Exploration
             y = MenuButton("Stop Two: Madame Tarantella", y, tent);
             y = MenuButton("Stop Three: The Red Barn", y, barn);
             y = MenuButton("Stop Four: The Mountaintop Inn", y, inn);
+            y = MenuButton("Stop Five: The Shell Collection", y, finale);
             MenuButton("Quit", y, quit);
         }
 

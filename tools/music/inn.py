@@ -116,29 +116,29 @@ def breath(pitch, seconds, stopped=False, wobble=0.0):
     swell = np.clip(t / .16, 0, 1) ** .8 * np.clip((seconds - t) / .30, 0, 1)
     drift = pitch * (1 + .003 * np.sin(2 * np.pi * 4.6 * t) + wobble * np.sin(2 * np.pi * .9 * t + 1) - .02 * np.exp(-t * 18))
     phase = 2 * np.pi * np.cumsum(drift) / RATE
-    parts = ((1, 1.0), (3, .22), (5, .07)) if stopped else ((1, 1.0), (2, .34), (3, .16), (4, .06))
+    parts = ((1, 1.0), (3, .34), (5, .12)) if stopped else ((1, 1.0), (2, .50), (3, .26), (4, .12))
     tone = sum(level * np.sin(n * phase) for n, level in parts)
     air = noise(seconds + .02, pitch * (.9 if stopped else 1.5), pitch * (2.2 if stopped else 5))[: len(t)]
     air /= np.abs(air).max() or 1
     return (tone * .8 + air * (.34 if stopped else .22)) * swell
 
 
-LOW = 140.7
+LOW = 261.6  # an octave above what a four-foot pipe really plays, because laptop speakers lose anything lower
 NOTES = {"c": LOW, "e": LOW * 1.25, "g": LOW * 1.5, "top": LOW * 2, "stuffy": LOW}
 
 
 def pipes():
     for name, pitch in NOTES.items():
-        save(f"sfx_pipe_{name}", reverb(stereo(breath(pitch, 1.5, name == "stuffy"), 200), 1.8, .3), .55)
+        save(f"sfx_pipe_{name}", reverb(stereo(breath(pitch, 1.5, name == "stuffy"), 200), 1.8, .22), .95)
     right = np.zeros(int(6.4 * RATE))
     for k, name in enumerate(("e", "c", "g", "top", "stuffy")):
         place(right, breath(NOTES[name], 1.05 if k < 4 else 2.0, name == "stuffy"), .1 + k * .82)
-    save("sfx_song_right", reverb(stereo(right, 320), 2.8, .42), .7)
+    save("sfx_song_right", reverb(stereo(right, 320), 2.8, .36), .92)
     # The same wind through an empty wall: five notes that nearly agree, sliding about like voices
     wrong = np.zeros(int(6.6 * RATE))
-    for at, pitch, length in ((.0, 132, 2.6), (.5, 187, 2.4), (1.3, 149, 2.9), (2.1, 222, 2.2), (2.9, 140, 3.2), (3.4, 176, 2.6)):
+    for at, pitch, length in ((.0, 246, 2.6), (.5, 349, 2.4), (1.3, 278, 2.9), (2.1, 415, 2.2), (2.9, 262, 3.2), (3.4, 330, 2.6)):
         place(wrong, breath(pitch, length, at % 1 > .4, .035), at, .7)
-    save("sfx_song_wrong", reverb(stereo(wrong, 420), 3.6, .5), .75)
+    save("sfx_song_wrong", reverb(stereo(wrong, 420), 3.6, .5), .9)
 
 
 # ------------------------------------------------------------------ AMBIENCE AND EFFECTS

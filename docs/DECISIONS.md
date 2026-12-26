@@ -60,6 +60,11 @@
 | 53 | 2026-12-25 | Every puzzle can be left and returned to | Requested by user | A "Leave it for now" button, or Escape |
 | 54 | 2026-12-25 | Learning means surprising facts, not basics | Requested by user | The shell page is the model. Lodge and boat pages rewritten |
 | 55 | 2026-12-25 | The Mountaintop Inn is built as Stop Four | Requested by user | The player swaps between Nancy in the inn and Ned in the fort by radio. Pipes, hoist, shadow and signal-log puzzles |
+| 56 | 2026-12-25 | Helen has short dark curls and a violet dress with a blue bow | Requested by user, awaiting review | Matches the book illustration the user sent |
+| 57 | 2026-12-25 | Music and room sound fade while the pipe puzzle is open | Requested by user | The pipes are also louder, and an octave higher |
+| 58 | 2026-12-25 | The finale is built with the default twist: Elias Prizer is the Intruder, and his wife is a dress form and a tape | Awaiting user review | User asked for the finale to begin. See #48. Only the parlor scene depends on the wife |
+| 59 | 2026-12-25 | Wilbur, Beatrice and Jeffers are caught off-screen, and the friends tell it | Default | Keeps the last scene on Nancy, Ned and Elias |
+| 60 | 2026-12-25 | No telephone help once Nancy is locked in | Default | Nancy or Ned gives a quiet hint instead. Neither last puzzle can fail |
 
 ## Revision policy
 

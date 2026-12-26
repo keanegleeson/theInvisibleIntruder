@@ -7,10 +7,28 @@
       "transparent": false
     },
     {
+      "mesh": "bow",
+      "albedo": "bow_albedo",
+      "normal": "",
+      "transparent": false
+    },
+    {
+      "mesh": "collar",
+      "albedo": "collar_albedo",
+      "normal": "",
+      "transparent": false
+    },
+    {
       "mesh": "earrings",
       "albedo": "",
       "normal": "",
       "transparent": false
+    },
+    {
+      "mesh": "elvs_wavy_bob",
+      "albedo": "elvs_wavy_bob_albedo",
+      "normal": "",
+      "transparent": true
     },
     {
       "mesh": "eyebrow009",
@@ -37,14 +55,8 @@
       "transparent": false
     },
     {
-      "mesh": "toigo_curled_under_bob",
-      "albedo": "toigo_curled_under_bob_albedo",
-      "normal": "toigo_curled_under_bob_normal",
-      "transparent": true
-    },
-    {
-      "mesh": "toigo_fisherman_sweater",
-      "albedo": "toigo_fisherman_sweater_albedo",
+      "mesh": "toigo_basic_tucked_t-shirt",
+      "albedo": "toigo_basic_tucked_t-shirt_albedo",
       "normal": "",
       "transparent": false
     },

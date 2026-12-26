@@ -366,8 +366,10 @@ namespace TheInvisibleIntruder.Exploration
         {
             if (Knows("gatekey"))
             {
+                Root.Listening = true;
                 Root.Play("sfx_song_right");
-                yield return new WaitForSeconds(4f);
+                yield return new WaitForSeconds(5f);
+                Root.Listening = false;
                 yield break;
             }
 
@@ -378,9 +380,11 @@ namespace TheInvisibleIntruder.Exploration
             }
 
             bool solved = false;
+            Root.Listening = true;
             yield return Root.Solve(done => new PipePanel(Root.Hud, Root.Play, Root.PlayLater, () => { solved = true; done(); }, done));
             if (!solved)
             {
+                Root.Listening = false;
                 yield break;
             }
 
@@ -389,6 +393,7 @@ namespace TheInvisibleIntruder.Exploration
             Root.Play("sfx_song_right");
             yield return new WaitForSeconds(4.6f);
             Root.Learn("gatekey");
+            Root.Listening = false;
             yield return Root.SayAll(InnContent.PipesSolved);
             Root.Hush = false;
             Root.Hud.ClearWords();
@@ -518,11 +523,9 @@ namespace TheInvisibleIntruder.Exploration
             Root.Hud.ClearWords();
             yield return Root.Focus(InnContent.LakeLamp, 30f, 2.5f);
             yield return new WaitForSeconds(2f);
-            Root.Known.Add("finished");
             yield return Root.Fade(1f, 2f, null);
             Object.Destroy(_lakeLamp);
-            yield return Root.Card("The tour continues at the Shell Collection\n<size=26>End of this section. Thank you for playing.</size>", 6f);
-            Root.ShowMenu();
+            Root.Begin(new FinaleChapter());
         }
 
         /// <summary>The lamp across the lake, flashing HOME in Morse code until the scene ends.</summary>
@@ -742,9 +745,6 @@ namespace TheInvisibleIntruder.Exploration
             yield return new WaitUntil(() => Root.SpokenId == "ned_p_5" || Root.SkipNow());
             yield return new WaitForSeconds(1f);
             yield return Root.Shot(folder, "i34_together");
-            yield return new WaitUntil(() => Root.InMenu || Root.SkipNow());
-            yield return new WaitForSeconds(1f);
-            yield return Root.Shot(folder, "i35_menu");
         }
 
         private IEnumerator Radio(string label)

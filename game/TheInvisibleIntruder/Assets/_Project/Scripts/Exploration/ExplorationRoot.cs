@@ -63,6 +63,9 @@ namespace TheInvisibleIntruder.Exploration
         public float Lamps { get; set; }
         public bool LeaveTalk { get; set; }
         public bool Hush { get; set; }
+
+        /// <summary>Fades out the music and the weather so that a quiet sound can be heard.</summary>
+        public bool Listening { get; set; }
         public string Place { get { return _place; } }
         public bool Busy { get; private set; }
         public bool Solving { get { return Puzzle != null; } }
@@ -89,6 +92,7 @@ namespace TheInvisibleIntruder.Exploration
             VoiceLibrary.Load("tent");
             VoiceLibrary.Load("barn");
             VoiceLibrary.Load("inn");
+            VoiceLibrary.Load("finale");
             VoiceLibrary.Load("hints");
             BuildCamera();
             Shader shader = Resources.Load<Shader>("Shaders/Panorama");
@@ -235,8 +239,9 @@ namespace TheInvisibleIntruder.Exploration
         private void Update()
         {
             FitWindow();
-            float loud = Hush || _phone.isPlaying || Lamps <= 0f || _chapter == null ? 0f : _voice.isPlaying ? .17f : .34f;
+            float loud = Hush || Listening || _phone.isPlaying || Lamps <= 0f || _chapter == null ? 0f : _voice.isPlaying ? .17f : .34f;
             _music.volume = Mathf.MoveTowards(_music.volume, loud, Time.deltaTime * .3f);
+            _ambience.volume = Mathf.MoveTowards(_ambience.volume, Listening ? .03f : .55f, Time.deltaTime * .8f);
             _phone.volume = _voice.isPlaying ? .18f : .75f;
             if (_chapter != null)
             {
@@ -292,7 +297,7 @@ namespace TheInvisibleIntruder.Exploration
                 member.gameObject.SetActive(false);
             }
 
-            Hush = _scene = _choosing = false;
+            Hush = Listening = _scene = _choosing = false;
             Puzzle = null;
             Busy = true;
             InMenu = true;
@@ -304,7 +309,7 @@ namespace TheInvisibleIntruder.Exploration
             Hud.CloseModal();
             Hud.ClearWords();
             Progress saved = Load();
-            Hud.ShowMenu(saved != null ? (Action)(() => Resume(saved)) : null, () => Begin(new OfficeChapter()), () => Begin(new TentChapter()), () => Begin(new BarnChapter()), () => Begin(new InnChapter()), Application.Quit);
+            Hud.ShowMenu(saved != null ? (Action)(() => Resume(saved)) : null, () => Begin(new OfficeChapter()), () => Begin(new TentChapter()), () => Begin(new BarnChapter()), () => Begin(new InnChapter()), () => Begin(new FinaleChapter()), Application.Quit);
         }
 
         private void LeaveToMenu()
@@ -339,7 +344,7 @@ namespace TheInvisibleIntruder.Exploration
             Known.UnionWith(saved.known);
             _asked.UnionWith(saved.asked);
             _notes.AddRange(saved.notes);
-            Chapter chapter = saved.chapter == "inn" ? new InnChapter() : saved.chapter == "barn" ? new BarnChapter() : saved.chapter == "tent" ? (Chapter)new TentChapter() : new OfficeChapter();
+            Chapter chapter = saved.chapter == "finale" ? new FinaleChapter() : saved.chapter == "inn" ? new InnChapter() : saved.chapter == "barn" ? new BarnChapter() : saved.chapter == "tent" ? (Chapter)new TentChapter() : new OfficeChapter();
             StartCoroutine(Open(chapter, saved.place, 0f));
         }
 
@@ -352,7 +357,7 @@ namespace TheInvisibleIntruder.Exploration
             InMenu = false;
             Hud.HideMenu();
             Lamps = 1f;
-            Hush = _scene = _choosing = false;
+            Hush = Listening = _scene = _choosing = false;
             Mount(chapter, place);
             Turn(yaw, -3f);
             yield return new WaitForSeconds(_touring ? .5f : 2.6f);
@@ -1015,7 +1020,7 @@ namespace TheInvisibleIntruder.Exploration
             _touring = true;
             Directory.CreateDirectory(folder);
             string[] arguments = Environment.GetCommandLineArgs();
-            Chapter first = Array.IndexOf(arguments, "-inn") >= 0 ? new InnChapter() : Array.IndexOf(arguments, "-barn") >= 0 ? new BarnChapter() : Array.IndexOf(arguments, "-tent") >= 0 ? (Chapter)new TentChapter() : new OfficeChapter();
+            Chapter first = Array.IndexOf(arguments, "-finale") >= 0 ? new FinaleChapter() : Array.IndexOf(arguments, "-inn") >= 0 ? new InnChapter() : Array.IndexOf(arguments, "-barn") >= 0 ? new BarnChapter() : Array.IndexOf(arguments, "-tent") >= 0 ? (Chapter)new TentChapter() : new OfficeChapter();
             gameObject.AddComponent<TourGuide>().Lead(this, first, folder);
             yield break;
         }
@@ -1116,6 +1121,14 @@ namespace TheInvisibleIntruder.Exploration
             {
                 yield return new WaitUntil(() => root.Current is InnChapter && !root.InMenu || root.SkipNow());
                 Debug.Log("[Tour] BARN_OK");
+                first = root.Current;
+                yield return first.Tour(folder);
+            }
+
+            if (first is InnChapter)
+            {
+                yield return new WaitUntil(() => root.Current is FinaleChapter && !root.InMenu || root.SkipNow());
+                Debug.Log("[Tour] INN_OK");
                 yield return root.Current.Tour(folder);
             }
 

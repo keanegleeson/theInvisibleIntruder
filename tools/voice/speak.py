@@ -102,6 +102,25 @@ def acted_line(line, pipeline):
     return audio, cues
 
 
+def tape(audio):
+    """A worn home recording: no deep notes, no sparkle, a slow waver, and a little hiss."""
+    clock = np.arange(len(audio))
+    waver = clock + 9 * np.sin(2 * np.pi * .8 * clock / RATE) + 1.6 * np.sin(2 * np.pi * 6.3 * clock / RATE)
+    audio = np.interp(waver, clock, audio) / max(1e-4, np.abs(audio).max())
+    audio = sosfilt(butter(2, [210, 3300], "band", fs=RATE, output="sos"), audio)
+    return np.tanh(audio * 1.6) * .6 + np.random.default_rng(7).normal(0, .0035, len(audio))
+
+
+def hall(audio):
+    """A voice that comes from every side of a round stone room."""
+    wet = np.concatenate([audio, np.zeros(int(.9 * RATE))])
+    dry = wet.copy()
+    for delay, level in ((.031, .42), (.047, .38), (.071, .32), (.113, .26), (.167, .20), (.241, .15), (.353, .10), (.487, .06)):
+        step = int(delay * RATE)
+        wet[step:] += dry[:-step] * level
+    return sosfilt(butter(2, 5200, "low", fs=RATE, output="sos"), wet)
+
+
 def main():
     script_path = pathlib.Path(sys.argv[1])
     script = json.loads(script_path.read_text("utf8"))
@@ -123,6 +142,10 @@ def main():
         elif cast.get("telephone") or line.get("radio"):
             band = butter(4, [380, 3100], "band", fs=RATE, output="sos")
             audio = np.tanh(sosfilt(band, audio) * 5) * .5 + np.random.default_rng(7).normal(0, .004, len(audio))
+        if line.get("tape"):
+            audio = tape(audio)
+        elif line.get("hall"):
+            audio = hall(audio)
         audio = audio / max(1e-4, np.abs(audio).max()) * .82
         sf.write(OUT / f"{line['id']}.wav", audio, RATE, subtype="PCM_16")
         lines.append({**{k: v for k, v in line.items() if k != "direction"}, "duration": round(len(audio) / RATE, 3), "cues": cues})

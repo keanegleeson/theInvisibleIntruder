@@ -1,14 +1,14 @@
 namespace TheInvisibleIntruder.Exploration
 {
-    /// <summary>Groundwork for the finale. Not playable yet, and full of spoilers. See docs/STOP_FIVE_ROOM_OF_SKULLS.md.</summary>
+    /// <summary>The finale's last logic puzzle. Full of spoilers. See docs/STOP_FIVE_ROOM_OF_SKULLS.md.</summary>
     public static class StopFive
     {
-        public static readonly string[] HintSteps = { "f_meet", "f_shells", "f_grid", "f_stairs", "f_doors" };
+        public static readonly string[] HintSteps = { "f_meet", "f_shells", "f_grid", "f_stairs" };
 
         public static readonly GridPuzzle FiveHaunts = new GridPuzzle
         {
-            Title = "Five Haunts", Task = "Five places, five tricks, five people. Work out how each haunting was done, and who was there to do it.", Heading = "What we know",
-            Aside = "One of them was seen at every stop.", Gap = "We haven't placed everyone yet.", Source = "Remember: ",
+            Title = "Five Haunts", Task = "Five places, five tricks, and five names in the wage book. Work out how each haunting was done, and who was there to do it.", Heading = "From the wage book, and from what we've seen",
+            Aside = "One of the five never gets an envelope on Friday.", Gap = "We haven't placed everyone yet.", Source = "Remember: ",
             Slots = new[] { "Pine Grove", "The tent", "The barn", "The inn", "The collection" },
             First = new[] { "Beatrice Prizer", "Jeffers", "Mabel Grubb", "Mr. Shore", "Wilbur Prizer" },
             Second = new[] { "A balloon on a line", "A lamp and cut-outs", "A lantern slide", "Bellows and a pipe", "Doors in the walls" },

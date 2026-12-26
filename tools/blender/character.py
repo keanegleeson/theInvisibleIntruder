@@ -136,15 +136,19 @@ CAST = {
         "targets": {"head/head-oval": 0.6, "nose/nose-scale-horiz-decr": 0.35, "nose/nose-hump-decr": 0.2, "mouth/mouth-scale-horiz-incr": 0.3, "mouth/mouth-angles-up": 0.3,
                     "chin/chin-width-decr": 0.2, "cheek/l-cheek-bones-incr": 0.4, "cheek/r-cheek-bones-incr": 0.4, "eyebrows/eyebrows-trans-up": 0.35, "eyes/l-eye-scale-incr": 0.25, "eyes/r-eye-scale-incr": 0.25},
         "skin": "toigo_light_skin_with_natural_makeup",
-        "hair": "toigo_curled_under_bob",
-        "hair_tint": (0.105, 0.052, 0.024),
+        "hair": "elvs_wavy_bob",
+        "hair_tint": (0.018, 0.012, 0.013),
+        "hair_gain": .8,
         "eyes": "brownlight",
         "eyebrows": "eyebrow009",
         "brow_tint": (0.30, 0.19, 0.12),
-        "clothes": ["toigo_fisherman_sweater", "toigo_shift_dress", "toigo_flats"],
-        "dye": {"toigo_fisherman_sweater": (0.045, 0.135, 0.125), "toigo_shift_dress": (0.30, 0.235, 0.15)},
-        "skirt": "toigo_shift_dress",
-        "plain_shoes": (0.10, 0.045, 0.022),
+        "clothes": ["toigo_shift_dress", "toigo_basic_tucked_t-shirt", "toigo_flats"],
+        "solid": {"toigo_shift_dress": (0.150, 0.070, 0.330), "toigo_basic_tucked_t-shirt": (0.150, 0.070, 0.330)},
+        "ease": {"toigo_shift_dress": .013, "toigo_basic_tucked_t-shirt": .006},
+        "bare_arms": True,
+        "collar": (0.165, 0.080, 0.355),
+        "bow": (0.030, 0.130, 0.260),
+        "plain_shoes": (0.030, 0.022, 0.040),
         "earrings": 0.006,
     },
     "jim": {
@@ -161,6 +165,20 @@ CAST = {
         "brow_tint": (0.20, 0.14, 0.10),
         "clothes": ["male_elegantsuit01", "spamrakuen_tbm_glasses_frames_01", "shoes04"],
         "tweed": (0.135, 0.085, 0.048),
+    },
+    "elias": {
+        "macro": {"gender": 1.0, "age": 1.0, "muscle": 0.18, "weight": 0.46, "proportions": 0.35, "height": 0.42,
+                  "race": {"asian": 0.0, "caucasian": 1.0, "african": 0.0}},
+        "targets": {"head/head-age-incr": 0.8, "head/head-oval": 0.35, "head/head-round": 0.2, "torso/torso-scale-horiz-decr": 0.25, "nose/nose-scale-vert-incr": 0.35, "nose/nose-point-down": 0.2, "mouth/mouth-angles-up": 0.45, "chin/chin-width-decr": 0.25,
+                    "eyebrows/eyebrows-trans-up": 0.35, "ears/l-ear-scale-incr": 0.4, "ears/r-ear-scale-incr": 0.4, "cheek/l-cheek-bones-incr": 0.35, "cheek/r-cheek-bones-incr": 0.35},
+        "skin": "old_caucasian_male",
+        "hair": "short02",
+        "hair_tint": (0.80, 0.78, 0.74),
+        "hair_gain": 2.6,
+        "eyes": "blue",
+        "eyebrows": "eyebrow001",
+        "brow_tint": (0.62, 0.60, 0.56),
+        "clothes": ["toigo_suit_with_jacket_and_bowtie", "spamrakuen_tbm_glasses_frames_01", "shoes04"],
     },
 }
 
@@ -441,6 +459,11 @@ def build(key, skin_type="ENHANCED_SSS"):
                 import tailor
                 tailor.trousers_only(obj, spec["trousers"])
                 obj["trousers"] = True
+            if name in spec.get("solid", {}):
+                import tailor
+                obj.data.materials.clear()
+                obj.data.materials.append(tailor.cotton(spec["solid"][name]))
+                tailor.ease(obj, spec["ease"][name])
             if "tweed" in spec and "suit" in name:
                 import tailor
                 tailor.tweed(obj, spec["tweed"])
@@ -463,6 +486,9 @@ def build(key, skin_type="ENHANCED_SSS"):
     if "trousers" in spec:
         import tailor
         tailor.tuck(next(g for g in garments if "trousers" in g), garments[0])
+    if "collar" in spec:
+        import tailor
+        tailor.collar_and_bow(body, rig, garments[0], spec["collar"], spec["bow"])
     if "rollneck" in spec:
         import tailor
         tailor.turtleneck(body, rig, spec["rollneck"])

@@ -1,6 +1,6 @@
 # Stop Five: The Room of Skulls
 
-Groundwork only. Nothing here is playable yet. **This page gives away the ending.**
+Built as `FinaleChapter.cs`, `FinaleContent.cs` and `FinalePuzzles.cs`, with sets in `tools/blender/room_finale.py`. **This page gives away the ending.**
 
 ## In one paragraph
 
@@ -9,11 +9,11 @@ A private shell museum in a tidy white house by the lake. The kind old man who r
 ## The twist
 
 1. **Elias Prizer is Mr. Shore, the polite voice, and the Invisible Intruder.** He designed every haunting and lives inside the walls of all five places.
-2. **Mrs. Shore does not exist.** Guests at every stop have mentioned a sweet old couple. Players will hear her through a door, answering him. She is a dress form in a chair by the window and a tape recorder in a sewing basket. His real wife left in 1948. He has been having the same conversation ever since.
+2. **Mrs. Prizer does not exist.** Guests at every stop have mentioned a sweet old couple. Players will hear her through a door, answering him. She is a dress form in a chair by the window and a tape recorder in a sewing basket. His real wife left in 1948. He has been having the same conversation ever since.
 
 The second part is our nod to *Psycho*: the chair, the window, the slow turn. It stays sad and frightening, never gory. The skulls are carved, cast or animal museum pieces.
 
-**This is a default, and the biggest story choice left. It needs a yes from Keane before voices are recorded.**
+**This is a default, and the biggest story choice left. It was built when the finale got the go-ahead, and still needs a verdict from Keane.** Changing it means new lines for the parlor scene only: `adelaide_*`, `nancy_chair_*` and `look_fletter`.
 
 ### Clues that must exist before this stop
 
@@ -24,7 +24,7 @@ The second part is our nod to *Psycho*: the chair, the window, the slow turn. It
 | Shell pin, Mr. Shore, at Mrs. Halloran's left | Tent | In the game |
 | Slow footsteps, "like somebody's grandfather" | Barn loft | In the game |
 | Tidy to a fault: re-locked box, folded blanket, crusts cut off | Barn | In the game |
-| Tray for two, one cup always clean | Inn | Planned |
+| Tray for two, one cup always clean | Upstairs parlor | In the game |
 | Meeting Elias in person, liking him | Pine Grove, before the tent | **Missing. Add with the opening and the rest of Pine Grove** |
 | Someone mentions "that nice old couple" | Pine Grove, tent and inn | **Missing. One line each** |
 
@@ -39,8 +39,6 @@ The second part is our nod to *Psycho*: the chair, the window, the slow turn. It
 | `walls` | The passage between the rooms, peepholes | Each peephole looks into a room we have already searched |
 | `skulls` | Round room, eight doors, mirrors | No handles on the inside |
 | `dock` | Epilogue. Evening, lake, porch lamp | Two chairs, one bowl of apple crisp |
-
-Downloaded and ready: chemistry set, microscope, display shelves, hand plane, desk lamp, armchair, dark panelling, red brick.
 
 ## Beats
 
@@ -57,8 +55,8 @@ Downloaded and ready: chemistry set, microscope, display shelves, hand plane, de
 ## Puzzles
 
 1. **Real or Cast?** Six shells, a lens and a lamp. Seams, repeated growth lines, wrong weight.
-2. **Five Haunts.** Five stops, five methods, five people. Data and a one-answer proof are already in `StopFive.cs` and its test. The logic-grid panel holds four columns now and will need a fifth.
-3. **Eight Doors.** The player hears Ned's knocks and turns the mirrors so light falls on the door he is behind. Then the view switches to Ned, who can see only light under a door and must answer. Each half is easy. Trusting the other half is the puzzle.
+2. **Five Haunts.** Five stops, five methods, five people. Framed as the wage book. Data and a one-answer proof are in `StopFive.cs` and its test.
+3. **Eight Doors.** The player hears Ned's knocks and turns the mirrors so light falls on the door he is behind. Then the view switches to Ned, who can see only light under a door and must answer. Each half is easy. Trusting the other half is the puzzle. The doors are numbered as the guest sees them, so Ned, standing behind them, has to count from the other end.
 
 ## Wilbur, Beatrice and Jeffers
 
@@ -67,12 +65,12 @@ They are caught by the rest of the team while Nancy is in the round room, using 
 ## Voices
 
 - **Elias in person** keeps the Polite Voice exactly, without the telephone filter. That is the moment players should go cold.
-- **Mrs. Shore** is his recording of an actress, faintly worn, with the same three sentences in a different order.
+- **Mrs. Prizer** is his recording of an actress, faintly worn, with the same three sentences in a different order.
 
 ## Hint steps
 
-`f_meet`, `f_shells`, `f_grid`, `f_stairs`, `f_doors`. Once the door clicks there is no telephone. The silence is the point.
+`f_meet`, `f_shells`, `f_grid`, `f_stairs`. Once the door clicks there is no telephone. The silence is the point.
 
 ## Music
 
-The Intruder's semitone has been in every stop's music. Here it is a real tune: a music-box waltz on the tape behind Mrs. Shore. When the machine is switched off, the score stops too.
+The Intruder's semitone has been in every stop's music. Here it is a real tune: a music-box waltz on the tape behind Mrs. Prizer. When the machine is switched off, the score stops too.

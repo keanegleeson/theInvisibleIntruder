@@ -226,7 +226,7 @@ namespace TheInvisibleIntruder.Exploration
         }
     }
 
-    /// <summary>A two-part logic grid: four slots, each needing one name from two lists, with rules that must all hold.</summary>
+    /// <summary>A two-part logic grid: four or five slots, each needing one name from two lists, with rules that must all hold.</summary>
     public sealed class GridPuzzle
     {
         public string Title;
@@ -248,10 +248,10 @@ namespace TheInvisibleIntruder.Exploration
     public sealed class GridPanel : PuzzlePanel
     {
         private readonly GridPuzzle _puzzle;
-        private readonly int[] _first = { -1, -1, -1, -1 };
-        private readonly int[] _second = { -1, -1, -1, -1 };
-        private readonly Button[] _firstButtons = new Button[4];
-        private readonly Button[] _secondButtons = new Button[4];
+        private readonly int[] _first;
+        private readonly int[] _second;
+        private readonly Button[] _firstButtons;
+        private readonly Button[] _secondButtons;
         private readonly Action _solved;
 
         public GridPanel(ExplorationHud hud, Action<string> play, GridPuzzle puzzle, Action solved, Action leave)
@@ -259,21 +259,31 @@ namespace TheInvisibleIntruder.Exploration
         {
             _puzzle = puzzle;
             _solved = solved;
+            int slots = puzzle.Slots.Length;
+            bool tight = puzzle.Rules.Length > 5;
+            float card = 1392f / slots;
+            float top = tight ? 508 : 456;
+            _first = new int[slots];
+            _second = new int[slots];
+            _firstButtons = new Button[slots];
+            _secondButtons = new Button[slots];
             Write(puzzle.Heading, 60, 138, 700, 36, 27, Red, FontStyle.Italic);
             for (int i = 0; i < puzzle.Rules.Length; i++)
             {
-                Write("\u2022  " + puzzle.Rules[i].Text, 60, 180 + i * 44, 1380, 40, 26, Ink);
+                Write("\u2022  " + puzzle.Rules[i].Text, 60, 180 + i * (tight ? 35 : 44), 1380, 40, tight ? 24 : 26, Ink);
             }
 
-            Write(puzzle.Aside, 60, 402, 1380, 36, 24, Brown, FontStyle.Italic);
-            for (int i = 0; i < 4; i++)
+            Write(puzzle.Aside, 60, tight ? 466 : 402, 1380, 36, 24, Brown, FontStyle.Italic);
+            for (int i = 0; i < slots; i++)
             {
                 int slot = i;
-                float x = 60 + i * 348;
-                Ui.Box(Page, "Card", x, 456, 336, 270, new Color(.82f, .75f, .60f), true);
-                Write(puzzle.Slots[i], x, 468, 336, 36, 24, Brown, FontStyle.Italic, TextAnchor.MiddleCenter);
-                _firstButtons[i] = Press(puzzle.FirstBlank, x + 18, 514, 300, 86, () => Turn(_first, slot, puzzle.First, _firstButtons, puzzle.FirstBlank), false, 27);
-                _secondButtons[i] = Press(puzzle.SecondBlank, x + 18, 618, 300, 86, () => Turn(_second, slot, puzzle.Second, _secondButtons, puzzle.SecondBlank), false, 25);
+                float x = 60 + i * card;
+                float high = (726 - top - 98) / 2;
+                _first[i] = _second[i] = -1;
+                Ui.Box(Page, "Card", x, top, card - 12, 726 - top, new Color(.82f, .75f, .60f), true);
+                Write(puzzle.Slots[i], x, top + 12, card - 12, 36, 24, Brown, FontStyle.Italic, TextAnchor.MiddleCenter);
+                _firstButtons[i] = Press(puzzle.FirstBlank, x + 18, top + 58, card - 48, high, () => Turn(_first, slot, puzzle.First, _firstButtons, puzzle.FirstBlank), false, tight ? 24 : 27);
+                _secondButtons[i] = Press(puzzle.SecondBlank, x + 18, top + 76 + high, card - 48, high, () => Turn(_second, slot, puzzle.Second, _secondButtons, puzzle.SecondBlank), false, tight ? 22 : 25);
             }
 
             Press("Leave it for now", 1000, Tall - 86, 210, 60, leave, false, 21);
@@ -282,7 +292,7 @@ namespace TheInvisibleIntruder.Exploration
 
         public void Fill()
         {
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < _first.Length; i++)
             {
                 while (_first[i] != _puzzle.FirstAnswer[i]) { Turn(_first, i, _puzzle.First, _firstButtons, _puzzle.FirstBlank); }
                 while (_second[i] != _puzzle.SecondAnswer[i]) { Turn(_second, i, _puzzle.Second, _secondButtons, _puzzle.SecondBlank); }
@@ -319,7 +329,7 @@ namespace TheInvisibleIntruder.Exploration
         private void Check()
         {
             Dictionary<string, int> places = new Dictionary<string, int>();
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < _first.Length; i++)
             {
                 if (_first[i] < 0 || _second[i] < 0)
                 {

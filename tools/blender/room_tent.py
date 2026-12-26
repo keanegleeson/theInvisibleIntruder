@@ -722,7 +722,7 @@ def papers(names):
         kit.camera((0, -need * .12, need * .95), (0, 0, 0), 36 * .95)
         for group in props:
             for obj in group:
-                obj.hide_render = obj.hide_render or name in ("map", "sale", "note", "machine", "tunes", "signals", "ways")
+                obj.hide_render = obj.hide_render or name in ("map", "sale", "note", "machine", "tunes", "signals", "ways", "wages", "letter")
         kit.render(os.path.join(target, f"close_{name}.png"), 1920, 1200)
         for sheet in sheets:
             sheet.hide_render = True

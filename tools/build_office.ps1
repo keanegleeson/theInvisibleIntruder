@@ -1,5 +1,5 @@
 # Builds the office preview, plays its self-running tour and collects screenshots.
-param([int]$Width = 1600, [int]$Height = 1000, [switch]$SkipBuild, [switch]$TentOnly, [switch]$BarnOnly, [switch]$InnOnly)
+param([int]$Width = 1600, [int]$Height = 1000, [switch]$SkipBuild, [switch]$TentOnly, [switch]$BarnOnly, [switch]$InnOnly, [switch]$FinaleOnly)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 $unity = 'C:\Program Files\Unity\Hub\Editor\6000.7.1f1\Editor\Unity.exe'
@@ -16,6 +16,6 @@ if ($code -ne 0) { exit $code }
 
 if (Test-Path $tour) { Remove-Item $tour -Recurse }
 $playerLog = Join-Path $env:TEMP 'ti-tour.log'
-$player = Start-Process (Join-Path $project 'Builds\Office\TheInvisibleIntruder.exe') -PassThru -ArgumentList "-screen-width $Width -screen-height $Height -screen-fullscreen 0 -logFile `"$playerLog`" -tour `"$tour`" $(if ($InnOnly) { '-inn' } elseif ($BarnOnly) { '-barn' } elseif ($TentOnly) { '-tent' })"
+$player = Start-Process (Join-Path $project 'Builds\Office\TheInvisibleIntruder.exe') -PassThru -ArgumentList "-screen-width $Width -screen-height $Height -screen-fullscreen 0 -logFile `"$playerLog`" -tour `"$tour`" $(if ($FinaleOnly) { '-finale' } elseif ($InnOnly) { '-inn' } elseif ($BarnOnly) { '-barn' } elseif ($TentOnly) { '-tent' })"
 if (-not $player.WaitForExit(1500000)) { $player.Kill(); 'TOUR TIMED OUT' }
-Select-String -Path $playerLog -Pattern 'Exception|Error|OFFICE_OK|TENT_OK|BARN_OK|TOUR_OK' | Select-Object -First 12 | ForEach-Object { $_.Line }
+Select-String -Path $playerLog -Pattern 'Exception|Error|OFFICE_OK|TENT_OK|BARN_OK|INN_OK|TOUR_OK' | Select-Object -First 12 | ForEach-Object { $_.Line }

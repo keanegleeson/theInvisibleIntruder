@@ -143,6 +143,27 @@ def tweed(obj, colour):
                 node.image = image
 
 
+def cotton(colour, size=512):
+    """Plain cotton with a faint weave."""
+    x = np.arange(size)
+    weave = 1 + .025 * np.sin(x * 1.9)[None, :] * np.sin(x * 1.9)[:, None]
+    return cloth("cotton", np.power(np.array(colour), 1 / 2.2)[None, None] * weave[..., None])
+
+
+def ease(obj, amount):
+    """Lets a garment out, so that whatever is worn under it stays under it."""
+    points = shaped(obj)
+    if obj.data.shape_keys:
+        obj.shape_key_clear()
+    turn = obj.matrix_world.inverted()
+    for v, p in zip(obj.data.vertices, points):
+        v.co = turn @ p
+    obj.data.update()
+    normals = [(obj.matrix_world.to_3x3() @ v.normal).normalized() for v in obj.data.vertices]
+    for v, p, n in zip(obj.data.vertices, points, normals):
+        v.co = turn @ (p + n * amount)
+
+
 def leather(colour):
     material = cloth("leather", np.ones((64, 64, 3)) * np.power(np.array(colour), 1 / 2.2))
     next(n for n in material.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Roughness"].default_value = .4
@@ -229,6 +250,71 @@ def turtleneck(body, rig, colour):
     neck = Neck(body, rig)
     rings = [neck.ring(-.45, .012), neck.ring(-.20, .012), neck.ring(.02, .010), neck.ring(.22, .007), neck.ring(.46, .006), neck.ring(.62, .007), neck.ring(.68, .0105), neck.ring(.64, .0145), neck.ring(.46, .0165), neck.ring(.24, .018), neck.ring(.08, .0195), neck.ring(.05, .015)]
     return rings_to_mesh("rollneck", rings, ribbed("rollneck", colour, 64), rig, neck)
+
+
+def collar_and_bow(body, rig, dress, colour, ribbon):
+    """A small turned-down collar with a ribbon bow at the throat, and buttons down the front of the dress."""
+    from mathutils.bvhtree import BVHTree
+    neck, count = Neck(body, rig), 48
+    rings = []
+    for up, gap, drop in ((-.10, .014, 0), (.15, .010, 0), (.32, .010, 0), (.36, .014, 0), (.28, .020, 0), (.12, .028, .004), (-.04, .037, .010), (-.05, .033, .010)):
+        ring = neck.ring(up, gap, count)
+        kept = [ring[k % count] for k in range(2, count - 1)]
+        rings.append([p + Vector((0, 0, -drop * (abs(k - len(kept) / 2) / (len(kept) / 2)) ** 3)) for k, p in enumerate(kept)])
+    plain = np.ones((128, 128, 3)) * np.power(np.array(colour), 1 / 2.2)
+    collar = rings_to_mesh("collar", rings, cloth("collar", plain), rig, neck, closed=False)
+    throat = neck.ring(-.02, .034, count)[0]
+    verts, faces = [], []
+
+    def blob(centre, size, tilt=0.0):
+        start = len(verts)
+        for i in range(9):
+            a = math.pi * i / 8
+            for j in range(14):
+                b = math.tau * j / 14
+                x, z = size[0] * math.cos(a), size[2] * math.sin(a) * math.cos(b)
+                y = size[1] * math.sin(a) * math.sin(b)
+                verts.append(centre + Vector((x * math.cos(tilt) - z * math.sin(tilt), y, x * math.sin(tilt) + z * math.cos(tilt))))
+        for i in range(8):
+            for j in range(14):
+                k = (j + 1) % 14
+                faces.append((start + i * 14 + j, start + i * 14 + k, start + i * 14 + 14 + k, start + i * 14 + 14 + j))
+
+    for side in (-1, 1):
+        blob(throat + Vector((side * .017, -.002, .001)), (.016, .006, .0095), side * .25)
+        blob(throat + Vector((side * .009, -.001, -.014)), (.013, .003, .005), side * -1.05)
+    blob(throat + Vector((0, -.005, 0)), (.0055, .006, .006))
+    bow_faces = len(faces)
+    graph = bpy.context.evaluated_depsgraph_get()
+    tree = BVHTree.FromPolygons(shaped(dress), [p.vertices[:] for p in dress.data.polygons])
+    del graph
+    for k in range(4):
+        hit = tree.ray_cast(Vector((0, throat.y - 1, throat.z - .055 - k * .062)), Vector((0, 1, 0)))[0]
+        if hit:
+            blob(hit + Vector((0, -.002, 0)), (.0058, .0035, .0058))
+    mesh = bpy.data.meshes.new("bow")
+    mesh.from_pydata(verts, [], faces)
+    mesh.uv_layers.new(name="UVMap")
+    mesh.materials.append(cloth("ribbon", np.ones((32, 32, 3)) * np.power(np.array(ribbon), 1 / 2.2)))
+    mesh.materials.append(cloth("buttons", np.ones((32, 32, 3)) * np.power(np.array(colour) * .55, 1 / 2.2)))
+    for index, polygon in enumerate(mesh.polygons):
+        polygon.material_index, polygon.use_smooth = (0 if index < bow_faces else 1), True
+    bow = bpy.data.objects.new("Human.bow", mesh)
+    bpy.context.collection.objects.link(bow)
+    near = KDTree(len(dress.data.vertices))
+    for i, p in enumerate(shaped(dress)):
+        near.insert(p, i)
+    near.balance()
+    names = {g.index: g.name for g in dress.vertex_groups}
+    bones = {b.name for b in rig.data.bones}
+    for index, point in enumerate(verts):
+        source = dress.data.vertices[near.find(point if index >= bow_faces else throat)[1]]
+        for g in source.groups:
+            if names[g.group] in bones:
+                (bow.vertex_groups.get(names[g.group]) or bow.vertex_groups.new(name=names[g.group])).add([index], g.weight, "REPLACE")
+    bow.parent = rig
+    bow.modifiers.new("Armature", "ARMATURE").object = rig
+    return collar, bow
 
 
 def jacket(source, body, rig, colour, lining, hem=None):

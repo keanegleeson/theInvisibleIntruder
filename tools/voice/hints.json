@@ -72,6 +72,14 @@
     { "id": "hannah_i_log", "speaker": "Hannah Gruen", "mood": "neutral", "text": "Somebody sat up there and wrote it all down. Tidy people can't help it. Go up and read it. And wait for Ned." },
     { "id": "carson_i_log", "speaker": "Carson Drew", "mood": "neutral", "text": "Go through the door by the clock. In the log, it's the camp at one, the barn at one-fifteen, the field at one-thirty, and the collection last. Boat is ready, guest has gone, all quiet, come home." },
     { "id": "hannah_i_porch", "speaker": "Hannah Gruen", "mood": "warm", "text": "The case will keep for five minutes, Nancy. He's on the porch. Go on." },
-    { "id": "carson_i_porch", "speaker": "Carson Drew", "mood": "warm", "text": "You have the evidence. What you need now is on the porch, and I'd say you know what to tell him. Your mother always made me go first." }
+    { "id": "carson_i_porch", "speaker": "Carson Drew", "mood": "warm", "text": "You have the evidence. What you need now is on the porch, and I'd say you know what to tell him. Your mother always made me go first." },
+    {"id": "hannah_f_meet", "speaker": "Hannah Gruen", "mood": "neutral", "text": "You've been asked to somebody's house, dear. So go in, wipe your feet, and look at his treasures. All of them. Twice."},
+    {"id": "carson_f_meet", "speaker": "Carson Drew", "mood": "neutral", "text": "Talk to Mr. Prizer at his desk. Then look at the left-handed shell in the tall cabinet, and in the drawers across from it. After that, Bess can keep him busy while you try the staff door."},
+    {"id": "hannah_f_shells", "speaker": "Hannah Gruen", "mood": "neutral", "text": "I can always tell store bread from homemade. The homemade never comes out the same way twice."},
+    {"id": "carson_f_shells", "speaker": "Carson Drew", "mood": "neutral", "text": "Use the workbench. The seams give away the scallop and the whelk. The two chanks are twins, and the warm one is the copy. The other three grew in the sea."},
+    {"id": "hannah_f_grid", "speaker": "Hannah Gruen", "mood": "neutral", "text": "Start with the thing you're surest of, and pin that down. That's how I do a jigsaw. I do the corners first."},
+    {"id": "carson_f_grid", "speaker": "Carson Drew", "mood": "neutral", "text": "The wage book is on the table. Beatrice flew the balloon at Pine Grove. Mabel had the bellows in the tent. Mr. Shore ran the slide in the barn, Wilbur did the cut-outs at the inn, and Jeffers worked the doors at the collection."},
+    {"id": "hannah_f_stairs", "speaker": "Hannah Gruen", "mood": "worried", "text": "You want to see that poor woman, don't you? So do I. Have you told Ned how you mean to do it?"},
+    {"id": "carson_f_stairs", "speaker": "Carson Drew", "mood": "worried", "text": "Agree on a plan with Ned, in the workshop. Then go up the stairs behind the desk. The sheriff is on his way, Nancy. Leave a door open behind you."}
   ]
 }

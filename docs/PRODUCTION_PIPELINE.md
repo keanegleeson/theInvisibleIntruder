@@ -1,6 +1,6 @@
 # Production Pipeline
 
-How a room goes from script to playable. The office at Pine Grove is the reference example; Madame Tarantella's tent follows the same steps with `room_tent.py`, `tent_papers.py`, `tent.json`, `tools/music/tent.py` and `TentContent.cs`. The Red Barn uses `room_barn.py`, `barn_papers.py`, `barn.json`, `tools/music/barn.py` and `BarnContent.cs`. The Mountaintop Inn uses `room_inn.py`, `inn_papers.py`, `inn.json`, `tools/music/inn.py` and `InnContent.cs`. Telephones are in `phones.py`, and clothes the asset packs lack are cut in `tailor.py`. Telephone hints for every stop live in `hints.json`.
+How a room goes from script to playable. The office at Pine Grove is the reference example; Madame Tarantella's tent follows the same steps with `room_tent.py`, `tent_papers.py`, `tent.json`, `tools/music/tent.py` and `TentContent.cs`. The Red Barn uses `room_barn.py`, `barn_papers.py`, `barn.json`, `tools/music/barn.py` and `BarnContent.cs`. The Mountaintop Inn uses `room_inn.py`, `inn_papers.py`, `inn.json`, `tools/music/inn.py` and `InnContent.cs`. The Shell Collection uses `room_finale.py`, `finale_papers.py`, `shells.py` (every shell and skull is grown by formula), `finale.json`, `tools/music/finale.py` and `FinaleContent.cs`. Telephones are in `phones.py`, and clothes the asset packs lack are cut in `tailor.py`. Telephone hints for every stop live in `hints.json`.
 
 | Step | Source | Output in `Assets/_Project/Resources` |
 |---|---|---|
